@@ -25,7 +25,7 @@ export default function Button({ variant = "primary", children, url, padding = "
             appearance = "bg-transparent border-blue-600 text-blue-600 font-medium hover:bg-blue-600/15 active:bg-blue-600/25";
             break;
         case "destructive":
-            appearance = "bg-red-500 text-white text-shadow-red-700 font-semibold hover:bg-red-600 active:bg-red-700";
+            appearance = "bg-transparent border-red-600 text-red-600 font-medium hover:bg-red-600/15 active:bg-red-600/25";
             break;
     }
 

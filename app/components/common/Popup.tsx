@@ -29,10 +29,10 @@ export default function Popup({ title, onClose, children, classes, ...rest }: Pr
                 className={`bg-white border border-gray-300 rounded-md ${classes}`} 
                 {...rest}
             >
-                <div className="p-3 border-b border-gray-300 flex justify-between items-center leading-none pb-1.5">
+                <div className="p-3 border-b border-gray-300 flex justify-between items-center leading-none">
                     <strong className="font-semibold text-gray-900 select-none">{title}</strong>
 
-                    <Button variant="destructive" padding="py-2.75 px-2.25" onClick={onClose}>
+                    <Button variant="destructive" padding="py-2.25 px-1.75" onClick={onClose}>
                         <FontAwesomeIcon icon={faXmark} className="text-base" />
                     </Button>
                 </div>
