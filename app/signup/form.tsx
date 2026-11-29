@@ -11,11 +11,7 @@ import Field from "@/app/components/common/Field";
 import Label from "@/app/components/common/Label";
 import Notice from "@/app/components/common/Notice";
 
-interface Properties {
-    initialEmail?: string;
-}
-
-export default function RegistrationForm({ initialEmail = "" }: Properties) {
+export default function RegistrationForm({ initialEmail = "" }: { initialEmail?: string }) {
     const [proceed, setProceed] = useState<boolean>(false);
     
     const [name, setName] = useState<string>("");
@@ -29,7 +25,7 @@ export default function RegistrationForm({ initialEmail = "" }: Properties) {
     const [warning, setWarning] = useState<string>("");
     const [success, setSuccess] = useState<string>("");
 
-    async function resetFeedback() {
+    function resetFeedback() {
         setError("");
         setWarning("");
         setSuccess("");

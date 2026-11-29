@@ -2,15 +2,15 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { generateCode } from "@/lib/utils";
+import { updateUserAuthCode } from "@/lib/users";
 
-export async function POST(request: Request): Promise<NextResponse> {
+export async function PATCH(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
 
     const email = data.email ?? "";
     const captchaToken = data.captchaToken ?? "";
 
     if (!email.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
-
 
     const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
         method: "POST",
@@ -22,7 +22,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     try {
         const code = generateCode();
-        const updated = false;//await updateUserAccessCode(email, code);
+        const updated = await updateUserAuthCode(email, code);
 
         if (!updated) return NextResponse.json({ error: "Failed to generate authentication code." }, { status: 500 });
 

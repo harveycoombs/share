@@ -68,7 +68,6 @@ export async function verifyCredentials(emailAddress: string, password: string):
     return valid;
 }
 
-// Pass excludeUserId to ignore the caller's own account (e.g. when updating a profile).
 export async function emailExists(emailAddress: string, excludeUserId: string = ""): Promise<boolean> {
      const total = await db()
           .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 3")
@@ -89,7 +88,6 @@ export async function createUser(name: string, emailAddress: string, discordid: 
 
           return { success: !!meta.changes, duplicate: false, code };
      } catch (ex: any) {
-          // Backstop for two sign-ups racing past emailExists(): the unique index rejects the second one.
           if (/UNIQUE constraint failed/i.test(ex?.message ?? "")) return { success: false, duplicate: true, code: null };
           throw ex;
      }
@@ -205,4 +203,13 @@ export async function checkUserPasswordUsage(emailAddress: string): Promise<bool
           .first<number>("total");
 
      return !!total;
+}
+
+export async function resetPassword(emailAddress: string, code: number, password: string): Promise<boolean> {
+     const { meta } = await db()
+          .prepare("UPDATE users SET password = ? WHERE email_address = ? AND code = ?")
+          .bind(password, emailAddress, code)
+          .run();
+     
+     return !!meta.changes;
 }
