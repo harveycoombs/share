@@ -77,13 +77,13 @@ export async function emailExists(emailAddress: string, excludeUserId: string = 
      return !!total;
 }
 
-export async function createUser(name: string, emailAddress: string, discordid: string|null = null): Promise<{ success: boolean, duplicate: boolean, code: number|null }> {
+export async function createUser(name: string, emailAddress: string, password: string|null = null, discordid: string|null = null): Promise<{ success: boolean, duplicate: boolean, code: number|null }> {
      const code = discordid?.length ? null : generateCode();
 
      try {
           const { meta } = await db()
-               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?)")
-               .bind(crypto.randomUUID(), new Date().getTime(), name, normalizeEmail(emailAddress), code, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
+               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?)")
+               .bind(crypto.randomUUID(), new Date().getTime(), name, normalizeEmail(emailAddress), code, password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
                .run();
 
           return { success: !!meta.changes, duplicate: false, code };
@@ -206,9 +206,11 @@ export async function checkUserPasswordUsage(emailAddress: string): Promise<bool
 }
 
 export async function resetPassword(emailAddress: string, code: number, password: string): Promise<boolean> {
+    const passwordHash = await generateHash(password);
+
      const { meta } = await db()
           .prepare("UPDATE users SET password = ? WHERE email_address = ? AND auth_code = ?")
-          .bind(password, emailAddress, code)
+          .bind(passwordHash, emailAddress, code)
           .run();
      
      return !!meta.changes;
