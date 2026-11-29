@@ -24,7 +24,6 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
         setError("");
         setWarning("");
         setSuccess("");
-        setCaptchaToken("");
     }
 
     async function recover(e: any) {
@@ -52,6 +51,7 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
         }
 
         setSuccess("Recovery instructions have been sent to your email.");
+        setCaptchaToken("");
         setSent(true);
     }
 
