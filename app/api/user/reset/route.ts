@@ -40,6 +40,6 @@ export async function PATCH(request: Request): Promise<NextResponse> {
         return NextResponse.json({ success: result.data ? true : false });
     } catch (ex: any) {
         console.error(ex);
-        return NextResponse.json({ error: "Failed to send email." }, { status: 500 });
+        return NextResponse.json({ error: ex.message }, { status: 500 });
     }
 }
