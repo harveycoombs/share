@@ -207,7 +207,7 @@ export async function checkUserPasswordUsage(emailAddress: string): Promise<bool
 
 export async function resetPassword(emailAddress: string, code: number, password: string): Promise<boolean> {
      const { meta } = await db()
-          .prepare("UPDATE users SET password = ? WHERE email_address = ? AND code = ?")
+          .prepare("UPDATE users SET password = ? WHERE email_address = ? AND auth_code = ?")
           .bind(password, emailAddress, code)
           .run();
      
