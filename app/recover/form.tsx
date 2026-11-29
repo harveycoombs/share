@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { motion } from "motion/react";
 
@@ -8,6 +8,8 @@ import Label from "@/app/components/common/Label";
 import Notice from "@/app/components/common/Notice";
 
 export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
+    const captchaRef = useRef<any>(null);
+
     const [email, setEmail] = useState<string>("");
     const [code, setCode] = useState<string>("");
     const [password, setPassword] = useState<string>("");
@@ -51,8 +53,10 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
         }
 
         setSuccess("Recovery instructions have been sent to your email.");
-        setCaptchaToken("");
         setSent(true);
+
+        setCaptchaToken("");
+        captchaRef.current?.resetCaptcha();
     }
 
     async function reset(e: any) {
@@ -114,6 +118,7 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
 
             <div className="my-4 w-fit relative left-1/2 -translate-x-1/2">
                 <HCaptcha
+                    ref={captchaRef}
                     sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"
                     onVerify={(token: string, _: any) => setCaptchaToken(token)}
                 />
