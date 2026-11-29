@@ -14,7 +14,7 @@ export default function AccountPrompt({ onClose }: Properties) {
                 <div className="font-medium text-sm text-center text-gray-400 mt-1 mb-5 dark:text-zinc-500">Log in or create an account to access<br/>more features</div>
 
                 <Button url="/signin" classes="block w-full">Sign In</Button>
-                <Button url="/signup" classes="block w-full mt-2" color="gray">Sign Up</Button>
+                <Button url="/signup" classes="block w-full mt-2" variant="secondary">Sign Up</Button>
             </div>
         </Popup>
     );

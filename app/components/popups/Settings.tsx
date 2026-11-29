@@ -238,19 +238,19 @@ export default function Settings({ onClose }: Properties) {
 
                                         <div className="text-xs font-medium text-center text-gray-500">Scan the QR code with your TOTP authenticator app (Google Authenticator, Authy, Duo, etc.)</div>
                                     </div>
-                                ) : details?.has_totp ? <Button classes="block w-fit" color="red" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
+                                ) : details?.has_totp ? <Button classes="block w-fit" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
                             </SettingsFieldContainer>
 
                             <SettingsFieldContainer label="Data & GDPR">
-                                <Button color="gray" classes="block w-full min-w-44.5" loading={dataRequestLoading} onClick={requestData}>Request Data</Button>
+                                <Button variant="secondary" classes="block w-full min-w-44.5" loading={dataRequestLoading} onClick={requestData}>Request Data</Button>
                             </SettingsFieldContainer>
                         </div>
                     )}
 
                     <div className="flex mt-3.5 gap-3.5">
                         <Button classes="w-1/2" onClick={updateDetails}>Save</Button>
-                        <Button classes="w-1/2" color="gray" onClick={onClose}>Cancel</Button>
-                        {section === "security" && <Button classes="w-1/2" color="red" onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>}
+                        <Button classes="w-1/2" variant="secondary" onClick={onClose}>Cancel</Button>
+                        {section === "security" && <Button classes="w-1/2" variant="destructive" onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>}
                     </div>
 
                     <AnimatePresence>

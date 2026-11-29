@@ -314,7 +314,7 @@ export default function Home() {
                                 <Button onClick={browseFiles} classes={`inline-block align-middle${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>Browse Files</Button>
                                 
                                 <Button
-                                    color="gray"
+                                    variant="secondary"
                                     padding="py-3.25 px-2.75"
                                     title="Upload Folder"
                                     onClick={browseFolders}
@@ -324,7 +324,7 @@ export default function Home() {
                             </div>
 
                             <div className={`flex items-center gap-3 ${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>
-                                <Button color="gray" padding="py-3.25 px-2.75" title={sessionExists ? "View Upload History" : "Sign In To View Upload History"} onClick={() => sessionExists ? setHistoryVisibility(true) : setAccountPromptVisibility(true)}>
+                                <Button variant="secondary" padding="py-3.25 px-2.75" title={sessionExists ? "View Upload History" : "Sign In To View Upload History"} onClick={() => sessionExists ? setHistoryVisibility(true) : setAccountPromptVisibility(true)}>
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
@@ -343,7 +343,7 @@ export default function Home() {
                                         </div> 
                                     </div>
                                 ) : (
-                                    <Button color="gray" padding="py-3.25 px-2.75" title={sessionExists ? "Set Upload Password" : "Sign In To Set Upload Password"} onClick={() => sessionExists ? setPasswordFieldVisibility(sessionExists) : setAccountPromptVisibility(true)}>
+                                    <Button variant="secondary" padding="py-3.25 px-2.75" title={sessionExists ? "Set Upload Password" : "Sign In To Set Upload Password"} onClick={() => sessionExists ? setPasswordFieldVisibility(sessionExists) : setAccountPromptVisibility(true)}>
                                         <FontAwesomeIcon icon={faKey} className="text-base" />
                                     </Button>
                                 )}

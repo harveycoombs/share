@@ -35,11 +35,11 @@ export default function Login() {
                          </div>
           
                          <div className="grid grid-cols-2 gap-2">
-              	               <Button color="gray" padding="p-3.25" url="https://discord.com/oauth2/authorize?client_id=1394762759232819400&response_type=code&redirect_uri=https%3A%2F%2Fshare.surf%2Fapi%2Fsso%2Fdiscord&scope=identify+email">
+              	               <Button variant="secondary" padding="p-3.25" url="https://discord.com/oauth2/authorize?client_id=1394762759232819400&response_type=code&redirect_uri=https%3A%2F%2Fshare.surf%2Fapi%2Fsso%2Fdiscord&scope=identify+email">
               	                    <FontAwesomeIcon icon={faDiscord} className="text-base" />
               	               </Button>
               	
-              	               <Button color="gray" padding="p-3.25" title="Currently Unavailable" disabled={true}>
+              	               <Button variant="secondary" padding="p-3.25" title="Currently Unavailable" disabled={true}>
               	                    <FontAwesomeIcon icon={faGoogle} className="text-base" />
               	               </Button>
                          </div>

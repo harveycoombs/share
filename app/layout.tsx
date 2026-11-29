@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         description: description,
         url: "https://www.share.surf",
         images: [{
-            url: "https://www.share.surf/images/splash.jpg?v=1",
+            url: "https://www.share.surf/images/splash.png",
             width: 1200,
             height: 630,
             alt: "Share splash image"
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "Share",
         description: description,
-        creator: "",
+        creator: "theharveycoombs",
     }
 };
 
@@ -55,7 +55,7 @@ export default async function RootLayout({
     return (
         <html lang="en">
             <head>
-                <meta name="theme-color" content="#2B7FFF" />
+                <meta name="theme-color" content="#1556F5" />
 
                 <link rel="apple-touch-icon" sizes="180x180" href="/images/icon.png" />
                 <link rel="canonical" href="https://www.share.surf" />

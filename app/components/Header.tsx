@@ -80,7 +80,7 @@ export default function Header() {
                 ) : (
                     <nav className="flex items-center gap-3">
                         <Button url="/signin" classes="block max-sm:w-1/2 max-sm:px-3.25">Sign In</Button>
-                        <Button url="/signup" classes="block max-sm:w-1/2 max-sm:px-3.25" color="gray">Sign Up</Button>
+                        <Button url="/signup" classes="block max-sm:w-1/2 max-sm:px-3.25" variant="secondary">Sign Up</Button>
                     </nav>
                 )}
             </Panel>

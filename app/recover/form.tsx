@@ -89,6 +89,7 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
         }
 
         setSuccess("Success! you will be redirected shortly.");
+        window.location.href = "/signin";
     }
 
     return (

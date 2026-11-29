@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
+
+import Button from "@/app/components/common/Button";
 
 interface Properties {
     title: string;
@@ -25,27 +26,18 @@ export default function Popup({ title, onClose, children, classes, ...rest }: Pr
                 initial={{ scale: 0, opacity: 0 }} 
                 animate={{ scale: 1, opacity: 1, transition: { duration: 0.15, ease: "easeOut" }}} 
                 exit={{ scale: 0, opacity: 0, transition: { duration: 0.15, ease: "easeOut" }}}
-                className={`bg-white p-5 rounded-xl dark:bg-zinc-900 ${classes}`} 
+                className={`bg-white border border-gray-300 rounded-md ${classes}`} 
                 {...rest}
             >
-                <div className="flex justify-between items-center leading-none pb-1.5">
-                    <strong className="text-sm font-semibold text-gray-700 select-none dark:text-zinc-500">{title}</strong>
+                <div className="p-3 border-b border-gray-300 flex justify-between items-center leading-none pb-1.5">
+                    <strong className="font-semibold text-gray-900 select-none">{title}</strong>
 
-                    <motion.div 
-                        className="text-gray-400/60 text-sm cursor-pointer duration-100 hover:text-red-500 active:text-red-600 dark:text-zinc-500"
-                        onClick={onClose}
-                        whileHover={{ 
-                            scale: 1.1,
-                            rotate: 90,
-                            transition: { duration: 0.15, ease: "easeOut" }
-                        }}
-                        whileTap={{ scale: 0.9, transition: { duration: 0.15, ease: "easeOut" }}}
-                    >
-                        <FontAwesomeIcon icon={faXmark} />
-                    </motion.div>
+                    <Button variant="destructive" padding="py-2.75 px-2.25" onClick={onClose}>
+                        <FontAwesomeIcon icon={faXmark} className="text-base" />
+                    </Button>
                 </div>
 
-                <div className="max-h-[75vh] overflow-y-auto">
+                <div className="p-3 max-h-[75vh] overflow-y-auto">
                     {children}
                 </div>
             </motion.div>
