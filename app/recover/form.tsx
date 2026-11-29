@@ -68,7 +68,7 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
 
         const response = await fetch("/api/user/reset", {
             method: "PATCH",
-            body: JSON.stringify({ email, code, password })
+            body: JSON.stringify({ email, code, password, captchaToken })
         });
         const { success, error }: any = await response.json();
 
