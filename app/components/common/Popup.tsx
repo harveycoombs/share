@@ -26,11 +26,11 @@ export default function Popup({ title, onClose, children, classes, ...rest }: Pr
                 initial={{ scale: 0, opacity: 0 }} 
                 animate={{ scale: 1, opacity: 1, transition: { duration: 0.15, ease: "easeOut" }}} 
                 exit={{ scale: 0, opacity: 0, transition: { duration: 0.15, ease: "easeOut" }}}
-                className={`bg-white border border-gray-300 rounded-md ${classes}`} 
+                className={`bg-white border border-gray-300 rounded-md dark:bg-neutral-950 dark:border-neutral-700 ${classes}`} 
                 {...rest}
             >
-                <div className="p-3 border-b border-gray-300 flex justify-between items-center leading-none">
-                    <strong className="font-semibold text-gray-900 select-none">{title}</strong>
+                <div className="p-3 border-b border-gray-300 flex justify-between items-center leading-none dark:border-neutral-700">
+                    <strong className="font-semibold text-gray-900 select-none dark:text-white">{title}</strong>
 
                     <Button variant="destructive" padding="py-1.5 px-1" onClick={onClose}>
                         <FontAwesomeIcon icon={faXmark} className="text-base" />

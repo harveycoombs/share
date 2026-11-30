@@ -27,7 +27,7 @@ export default function RecoveryPage() {
                          <Logo width={240} height={34} />
                     </Link>
      
-                    <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none">Recover Your Account</strong>
+                    <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none dark:text-white">Recover Your Account</strong>
                     <p className="font-medium text-center select-none mb-7">Recover using the form below</p>
      
                     <Panel>

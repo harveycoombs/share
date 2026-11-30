@@ -10,6 +10,7 @@ import Button from "@/app/components/common/Button";
 import UploadHistory from "@/app/components/popups/UploadHistory";
 import Field from "@/app/components/common/Field";
 import Notice from "@/app/components/common/Notice";
+import Panel from "@/app/components/common/Panel";
 import AccountPrompt from "@/app/components/popups/AccountPrompt";
 import { formatTime } from "@/lib/utils";
 import { UserContext } from "./context/UserContext";
@@ -257,7 +258,7 @@ export default function Home() {
             <section className="max-sm:w-full max-sm:px-4">
                 <div className="mb-16">
                     <Logo width={300} height={42} className="w-fit mx-auto select-none" />
-                    <h2 className="block text-lg text-gray-900 font-medium mt-4 text-center">The no-frills file sharing service</h2>
+                    <h2 className="block text-lg text-gray-900 font-medium mt-4 text-center dark:text-white">The no-frills file sharing service</h2>
                 </div>
 
                 {id.length > 0 && (
@@ -309,7 +310,7 @@ export default function Home() {
                             </div>
                         )}
 
-                        <div className={`flex justify-between items-center p-3 rounded-md mt-5 mb-4.5 border border-gray-300${passwordFieldIsVisible ? " max-sm:flex-col max-sm:gap-2" : ""}`}>
+                        <Panel classes={`flex justify-between items-center mt-5 mb-4.5 ${passwordFieldIsVisible ? "max-sm:flex-col max-sm:gap-2" : ""}`}>
                             <div className="flex items-center gap-3">
                                 <Button onClick={browseFiles} classes={`inline-block align-middle${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>Browse Files</Button>
                                 
@@ -348,9 +349,9 @@ export default function Home() {
                                     </Button>
                                 )}
                             </div>
-                        </div>
+                        </Panel>
 
-                        <div className={`text-sm font-medium leading-none text-gray-400 flex ${user ? "justify-between max-sm:justify-center" : "flex-col items-center gap-2.75"} dark:text-zinc-500`}>
+                        <div className={`text-sm font-medium leading-none flex ${user ? "justify-between max-sm:justify-center" : "flex-col items-center gap-2.75"}`}>
                             <div>Expires after {user ? "48" : "24"} hours{!user && " (48 hours for registered users)"}</div>
                             <div className="hidden mx-2 max-sm:hidden">&middot;</div>
                             <div>{user ? "750MB" : "250MB"} upload limit{!user && " (750MB for registered users)"}</div>

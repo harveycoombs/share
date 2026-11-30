@@ -16,22 +16,22 @@ export default function Login() {
                          <Logo width={240} height={34} />
                     </Link>
           
-                    <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none">Welcome Back</strong>
+                    <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none dark:text-white">Welcome Back</strong>
                     <p className="font-medium text-center select-none mb-7">Sign in using the form below</p>
      
                     <Panel>
                          <LoginForm />
 
-                         <div className="text-sm text-center text-gray-400 select-none mt-5 dark:text-zinc-500">
+                         <div className="text-sm text-center select-none mt-5">
                               Don&apos;t have an account?<Link href="/signup" className="text-blue-600 font-semibold ml-1.5 hover:underline">Sign Up</Link>
                          </div>
                
-                         <div className="text-sm text-center text-gray-400 select-none mt-2.5 dark:text-zinc-500">
+                         <div className="text-sm text-center select-none mt-2.5">
                               Can&apos;t sign in?<Link href="/recover" className="text-blue-600 font-semibold ml-1.5 hover:underline">Recover Account</Link>
                          </div>
                     
-                         <div className="relative border-b border-gray-400/40 text-gray-400/60 text-xs font-medium select-none my-6">
-                              <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-center bg-white px-1.5 dark:bg-zinc-950">OR</span>
+                         <div className="relative border-b border-gray-300 text-gray-300 text-xs font-medium select-none my-6 dark:border-neutral-700 dark:text-neutral-700">
+                              <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-center bg-white px-1.5 dark:bg-neutral-950">OR</span>
                          </div>
           
                          <div className="grid grid-cols-2 gap-2">

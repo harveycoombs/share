@@ -147,8 +147,8 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
             </div>
 
             {!success.length && (
-                <div className="relative border-b border-gray-400/40 text-gray-400/60 text-xs font-medium select-none my-6">
-                    <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-center bg-white px-1.5 dark:bg-zinc-950">OR</span>
+                <div className="relative border-b border-gray-300 text-gray-300 text-xs font-medium select-none my-6 dark:border-neutral-700 dark:text-neutral-700">
+                    <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-center bg-white px-1.5 dark:bg-neutral-950">OR</span>
                 </div>
             )}
             

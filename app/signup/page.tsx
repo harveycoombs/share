@@ -27,7 +27,7 @@ export default function Register() {
                          <Logo width={240} height={34} />
                     </Link>
      
-                    <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none">Get More out of Share</strong>
+                    <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none dark:text-white">Get More out of Share</strong>
                     <p className="font-medium text-center select-none mb-7">Sign up using the form below</p>
      
                     <Panel>

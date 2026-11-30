@@ -61,7 +61,7 @@ export default async function RootLayout({
                 <link rel="canonical" href="https://www.share.surf" />
             </head>
 
-            <body className={`${font.className} antialiased h-screen bg-white text-gray-400 overflow-x-hidden`}>
+            <body className={`${font.className} antialiased h-screen bg-white text-gray-400 overflow-x-hidden dark:bg-neutral-950 dark:text-neutral-400`}>
                 <UserProvider user={user}>
                     <Header />
                     {children}

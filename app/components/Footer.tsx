@@ -24,7 +24,7 @@ export default function Footer() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 100 }}
                     transition={{ duration: 0.3, type: "spring", damping: 10, stiffness: 100, delay: 0.15 }}
-                    className="flex justify-between items-center text-gray-400 text-sm font-medium max-lg:flex-col max-lg:gap-2"
+                    className="flex justify-between items-center  text-sm font-medium max-lg:flex-col max-lg:gap-2"
                >
                     <Panel classes="max-sm:w-full max-sm:flex max-sm:justify-between max-sm:items-center relative">
                          <div className="h-9.75 flex items-center">
