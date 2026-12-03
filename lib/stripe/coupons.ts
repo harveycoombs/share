@@ -1,1 +1,1 @@
-import { stripe } from "./stripe";
+import { getStripeClient } from "./stripe";

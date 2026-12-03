@@ -5,7 +5,8 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEllipsis } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsis, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { AnimatePresence } from "motion/react";
 
 import { UserContext } from "@/app/context/UserContext";
@@ -54,15 +55,29 @@ export default function Header() {
             <Panel classes="backdrop-blur bg-white/10 max-sm:w-full">
                 {user ? (
                     <nav className="flex items-center gap-2.5 relative">
-                        <Image 
-                            src={user.avatar || "/images/default.jpg"}
-                            alt={avatarLabel} 
-                            title={avatarLabel}
-                            width={44} 
-                            height={44}
-                            className="inline-block align-middle rounded object-cover aspect-square"
-                            draggable={false}
-                        />
+                        <div className={`relative rounded outline ${user.plus ? "outline-amber-400" : "outline-gray-300"} overflow-hidden`}>
+                            {user.avatar?.length ? (
+                                <Image 
+                                    src={user.avatar}
+                                    alt={avatarLabel} 
+                                    title={avatarLabel}
+                                    width={39} 
+                                    height={39}
+                                    className="block rounded-md object-cover aspect-square border-2 border-white"
+                                    draggable={false}
+                                />
+                            ) : (
+                                <div className="w-9.75 h-9.75 rounded-md border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300">
+                                    <FontAwesomeIcon icon={faUser} />
+                                </div>
+                            )}
+
+                            {user.plus && (
+                                <div className="z-50 absolute -bottom-px -right-px w-fit h-fit text-xs py-px leading-none rounded-tl bg-amber-400 text-white">
+                                    <FontAwesomeIcon icon={faPlus} className="block" />
+                                </div>
+                            )}
+                        </div>
 
                         <div id="menu_button" className="inline-block align-middle text-xl text-gray-400/60 leading-none translate-y-px cursor-pointer duration-150 hover:text-gray-400 active:text-gray-500/85" onClick={() => setMenuVisibility(!menuIsVisible)}>
                             <FontAwesomeIcon icon={faEllipsis} />
