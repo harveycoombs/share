@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
 
 interface Properties {
-    variant?: "primary" | "secondary" | "destructive";
+    variant?: "primary" | "secondary" | "destructive" | "plus";
     children: React.ReactNode;
     url?: string;
     padding?: string;
@@ -19,17 +19,20 @@ export default function Button({ variant = "primary", children, url, padding = "
 
     switch (variant) {
         case "primary":
-            appearance = "bg-blue-600 border-blue-700 text-white font-medium hover:bg-blue-700 active:bg-blue-800";
+            appearance = "bg-blue-600 border-blue-700 text-white hover:bg-blue-700 active:bg-blue-800";
             break;
         case "secondary":
-            appearance = "bg-transparent border-blue-600 text-blue-600 font-medium hover:bg-blue-600/15 active:bg-blue-600/25";
+            appearance = "bg-transparent border-blue-600 text-blue-600 hover:bg-blue-600/15 active:bg-blue-600/25";
             break;
         case "destructive":
-            appearance = "bg-transparent border-red-600 text-red-600 font-medium hover:bg-red-600/15 active:bg-red-600/25";
+            appearance = "bg-transparent border-red-600 text-red-600 hover:bg-red-600/15 active:bg-red-600/25";
+            break;
+        case "plus":
+            appearance = "bg-amber-300 border-amber-400 text-amber-700 hover:bg-amber-400 active:bg-amber-500";
             break;
     }
 
-    const classList = `${padding || "px-4.75 py-3.5"} rounded border text-sm leading-none ${appearance} duration-150 ${loading ? "" : "cursor-pointer"} text-center select-none active:scale-96
+    const classList = `${padding || "px-4.75 py-3.5"} rounded border text-sm font-medium leading-none ${appearance} duration-150 ${loading ? "" : "cursor-pointer"} text-center select-none active:scale-96
  ${classes}`;
 
     return url?.length ? (

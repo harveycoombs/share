@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useCallback, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClockRotateLeft, faStopwatch, faKey, faXmark, faFolderPlus, faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import { faClockRotateLeft, faStopwatch, faKey, faXmark, faPlus, faFolderPlus, faCircleNotch } from "@fortawesome/free-solid-svg-icons";
 import { AnimatePresence, motion } from "motion/react";
 import JSZip from "jszip";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
@@ -341,23 +341,10 @@ export default function Home() {
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
-                                {passwordFieldIsVisible ? (
-                                    <div className={`relative${passwordFieldIsVisible ? " max-sm:w-full max-sm:grow" : ""}`}>
-                                        <Field 
-                                            type="password"
-                                            placeholder="Password"
-                                            classes={passwordFieldIsVisible ? "max-sm:w-full max-sm:grow-1" : ""}
-                                            readOnly={!sessionExists}
-                                            onChange={(e: any) => setPassword(e.target.value)}
-                                        />
-
-                                        <div className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-300 leading-none cursor-pointer duration-150 hover:text-gray-400 active:text-gray-500" onClick={() => setPasswordFieldVisibility(false)}>
-                                            <FontAwesomeIcon icon={faXmark} className="text-base" />
-                                        </div> 
-                                    </div>
-                                ) : (
-                                    <Button variant="secondary" padding="py-3.25 px-2.75" title={sessionExists ? "Set Upload Password" : "Sign In To Set Upload Password"} onClick={() => sessionExists ? setPasswordFieldVisibility(sessionExists) : setAccountPromptVisibility(true)}>
-                                        <FontAwesomeIcon icon={faKey} className="text-base" />
+                                {!user?.subscriptionStartDate && (
+                                    <Button variant="plus">
+                                        Get Plus
+                                        <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
                                     </Button>
                                 )}
                             </div>
@@ -379,6 +366,7 @@ export default function Home() {
                 ref={uploader}
                 onInput={(e: any) => setFiles(e.target.files)}
             />
+
             <AnimatePresence>
                 {historyIsVisible && sessionExists && <UploadHistory onClose={() => setHistoryVisibility(false)} />}
             </AnimatePresence>

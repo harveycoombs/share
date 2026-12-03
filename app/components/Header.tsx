@@ -72,7 +72,7 @@ export default function Header() {
                                 </div>
                             )}
 
-                            {user.subscriptionStartDate && (
+                            {!!user.subscriptionStartDate && (
                                 <div className="z-50 absolute -bottom-px -right-px w-fit h-fit text-xs py-px leading-none rounded-tl bg-amber-400 text-white">
                                     <FontAwesomeIcon icon={faPlus} className="block" />
                                 </div>
