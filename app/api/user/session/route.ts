@@ -37,10 +37,10 @@ export async function POST(request: Request): Promise<NextResponse> {
                 const metadata = await getFileMetadata(`avatars/${user.user_id}`);
                 user.avatar = metadata ? `https://uploads.share.surf/avatars/${user.user_id}` : "/images/default.jpg";
             } catch {
-                user.avatar = "/images/default.jpg";
+                user.avatar = null;
             }
 
-            const { created } = await getSubscription(user.stripe_subscription_id ?? "");
+            const { created }: any = await getSubscription(user.stripe_subscription_id);
 
             const credentials = await createJWT({
                 ...user,

@@ -63,16 +63,16 @@ export default function Header() {
                                     title={avatarLabel}
                                     width={39} 
                                     height={39}
-                                    className="block rounded-md object-cover aspect-square border-2 border-white"
+                                    className="block rounded object-cover aspect-square border-2 border-white"
                                     draggable={false}
                                 />
                             ) : (
-                                <div className="w-9.75 h-9.75 rounded-md border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300">
+                                <div className="w-9.75 h-9.75 rounded border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300">
                                     <FontAwesomeIcon icon={faUser} />
                                 </div>
                             )}
 
-                            {user.plus && (
+                            {user.subscriptionStartDate && (
                                 <div className="z-50 absolute -bottom-px -right-px w-fit h-fit text-xs py-px leading-none rounded-tl bg-amber-400 text-white">
                                     <FontAwesomeIcon icon={faPlus} className="block" />
                                 </div>
