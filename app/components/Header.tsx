@@ -1,11 +1,9 @@
 "use client";
 import { useState, useEffect, useCallback, useContext, useMemo } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEllipsis, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { AnimatePresence } from "motion/react";
 
@@ -55,7 +53,11 @@ export default function Header() {
             <Panel classes="backdrop-blur bg-white/10 max-sm:w-full">
                 {user ? (
                     <nav className="flex items-center gap-2.5 relative">
-                        <div className={`relative rounded outline ${user.plus ? "outline-amber-400" : "outline-gray-300"} overflow-hidden`}>
+                        <div className={`w-fit text-xs uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${user.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"}`}>
+                            {user.subscriptionStartDate ? "Pro" : "Free"}
+                        </div>
+
+                        <button className="relative rounded outline outline-gray-300 overflow-hidden cursor-pointer duration-150 hover:opacity-80 active:opacity-60 active:scale-97" onClick={() => setSettingsVisibility(true)}>
                             {user.avatar?.length ? (
                                 <Image 
                                     src={user.avatar}
@@ -71,26 +73,7 @@ export default function Header() {
                                     <FontAwesomeIcon icon={faUser} />
                                 </div>
                             )}
-
-                            {!!user.subscriptionStartDate && (
-                                <div className="z-50 absolute -bottom-px -right-px w-fit h-fit text-xs py-px leading-none rounded-tl bg-amber-400 text-white">
-                                    <FontAwesomeIcon icon={faPlus} className="block" />
-                                </div>
-                            )}
-                        </div>
-
-                        <div id="menu_button" className="inline-block align-middle text-xl text-gray-400/60 leading-none translate-y-px cursor-pointer duration-150 hover:text-gray-400 active:text-gray-500/85" onClick={() => setMenuVisibility(!menuIsVisible)}>
-                            <FontAwesomeIcon icon={faEllipsis} />
-                        </div>
-
-                        <AnimatePresence>
-                            {menuIsVisible && (
-                                <div id="menu" className="absolute top-[120%] right-0 overflow-hidden bg-white border border-gray-200/50 rounded-lg shadow-lg w-38">
-                                    <HeaderSubMenuItem first={true} onClick={() => setSettingsVisibility(true)}>Settings</HeaderSubMenuItem>
-                                    <HeaderSubMenuItem red={true} onClick={logout}>Log out</HeaderSubMenuItem>
-                                </div>
-                            )}
-                        </AnimatePresence> 
+                        </button>
                     </nav>
                 ) : (
                     <nav className="flex items-center gap-3">
@@ -105,11 +88,4 @@ export default function Header() {
             </AnimatePresence>
         </motion.header>
     );
-}
-
-function HeaderSubMenuItem({ url = "", children, classes = "", first = false, red = false, ...rest }: any) {
-    const color = red ? "text-red-500 hover:bg-red-50" : "text-gray-700 hover:bg-gray-100/50";
-    const classList = `block px-2.5 py-1.75 text-[0.8rem] font-medium ${first ? "" : "border-t border-gray-200/50"} ${color} duration-150 cursor-pointer${classes}`;
-
-    return url.length ? <Link href={url} target="_blank" rel="noopener noreferrer" className={classList} {...rest}>{children}</Link> : <div className={classList} {...rest}>{children}</div>;
 }

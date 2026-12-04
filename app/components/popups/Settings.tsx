@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCamera, faCheck, faCircleNotch, faExclamationCircle, faWarning } from "@fortawesome/free-solid-svg-icons";
+import { faCamera, faCheck, faCircleNotch, faExclamationCircle, faWarning, faEllipsis } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
 import { AnimatePresence } from "motion/react";
@@ -19,13 +19,15 @@ interface Properties {
 }
 
 export default function Settings({ onClose }: Properties) {
-    const [section, setSection] = useState<"account"|"general"|"notifications"|"privacy">("account");
-
-    const [details, setDetails] = useState<any>(null);
-    const [loading, setLoading] = useState<boolean>(true);
+    const [section, setSection] = useState<"account"|"general"|"subscription"|"notifications"|"privacy">("account");
 
     const [name, setName] = useState<string>("");
     const [emailAddress, setEmailAddress] = useState<string>("");
+    const [avatar, setAvatar] = useState<string>("");
+    const [subscriptionStartDate, setSubscriptionStartDate] = useState<Date|null>(null);
+    const [hasPassword, setHasPassword] = useState<boolean>(false);
+    const [hasTOTP, setHasTOTP] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
 
     const [QRCode, setQRCode] = useState<string>("");
     const [QRCodePopupIsVisible, setQRCodePopupVisibility] = useState<boolean>(false);
@@ -54,10 +56,21 @@ export default function Settings({ onClose }: Properties) {
 
         (async () => {
             const response = await fetch("/api/user");
-            const json: any = await response.json();
+            const { name, email_address, avatar, subscription_start_date, has_password, has_totp, error }: any = await response.json();
 
-            setDetails(json);
             setLoading(false);
+
+            if (!response.ok) {
+                setError(error);
+                return;
+            }
+
+            setName(name);
+            setEmailAddress(email_address);
+            setAvatar(avatar);
+            setSubscriptionStartDate(subscription_start_date?.length ? new Date(subscription_start_date) : null);
+            setHasPassword(has_password);
+            setHasTOTP(has_totp);
         })();
     }, [updating, deleting, updatingTOTP]);
 
@@ -82,13 +95,13 @@ export default function Settings({ onClose }: Properties) {
         }
 
         if (json.updated) {
-            setSuccess(newPassword.length ? (details?.has_password ? "Password changed successfully" : "Password set successfully") : "Details updated successfully");
+            setSuccess(newPassword.length ? (hasPassword ? "Password changed successfully" : "Password set successfully") : "Details updated successfully");
             setOldPassword("");
             setNewPassword("");
         } else {
             setError("Something went wrong");
         }
-    }, [name, emailAddress, oldPassword, newPassword, details, setUpdating, setError, setWarning, setSuccess]);
+    }, [name, emailAddress, oldPassword, newPassword, setUpdating, setError, setWarning, setSuccess]);
 
     const deleteAccount = useCallback(async () => {
         if (!deletionIntent) {
@@ -132,29 +145,29 @@ export default function Settings({ onClose }: Properties) {
             return;
         }
 
-        setDetails(details);
-    }, [setError, setDetails, details]);
+        setAvatar(avatar);
+    }, [setError, avatar, setAvatar]);
 
     const enableTOTP = useCallback(async () => {
         setUpdatingTOTP(true);
 
         const response = await fetch("/api/totp", {
             method: "POST",
-            body: JSON.stringify({ email: details.email_address })
+            body: JSON.stringify({ email: emailAddress })
         });
         const json: any = await response.json();
 
         setUpdatingTOTP(false);
 
         setQRCode(json.qr);
-    }, [setQRCode, details]);
+    }, [setQRCode]);
 
     const disableTOTP = useCallback(async () => {
         setUpdatingTOTP(true);
         await fetch("/api/totp", { method: "DELETE" });
         setUpdatingTOTP(false);
         setQRCode("");
-    }, [setQRCode, setDetails, details]);
+    }, [setQRCode]);
 
     const requestData = useCallback(async () => {
         setDataRequestLoading(true);
@@ -176,28 +189,18 @@ export default function Settings({ onClose }: Properties) {
         }, 4000);
     }, []);
 
-    const sectionTitle = useMemo(() => {
-        switch (section) {
-            case "account":
-                return "Account Details";
-            case "general":
-                return "General Settings";
-            case "notifications":
-                return "Notification Preferences";
-            case "privacy":
-                return "Privacy & Security";
-        }
-    }, [section]);
-
     return (
         <Popup title="Settings" classes="w-200 max-md:w-full" onClose={onClose}>
             <div className="w-full flex gap-3">
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
-                        <button className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50" : "hover:bg-gray-50"} active:bg-gray-100 active:scale-97`} onClick={() => setSection("account")}>
-                            {details?.avatar?.length ? (
+                        <button
+                            className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50" : "hover:bg-gray-50"} active:bg-gray-100 active:scale-97`} 
+                            onClick={() => setSection("account")}
+                        >
+                            {avatar?.length ? (
                                 <div className="border-2 border-white outline outline-gray-300 rounded grid place-items-center">
-                                    <Image src={details.avatar} alt="Profile picture" width={30} height={30} className="block object-cover aspect-square" />
+                                    <Image src={avatar} alt="Profile picture" width={30} height={30} className="block object-cover aspect-square" />
                                 </div>
                             ) : (
                                 <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center">
@@ -206,12 +209,15 @@ export default function Settings({ onClose }: Properties) {
                             )}
 
                             <div>
-                                <strong className="block text-sm leading-none font-semibold text-gray-800">{details?.name ?? "Unknown User"}</strong>
-                                <div className={`w-fit text-[0.6rem] uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${details?.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"} mt-1`}>{details?.subscriptonStartDate ? "Pro" : "Free"}</div>
+                                <strong className="block text-sm leading-none font-semibold text-gray-800">{name ?? "Unknown User"}</strong>
+                                <div className={`w-fit text-[0.6rem] uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"} mt-1`}>
+                                    {subscriptionStartDate ? "Pro" : "Free"}
+                                </div>
                             </div>
                         </button>
 
                         <SidebarItem text="General" selected={section === "general"} onClick={() => setSection("general")} />
+                        <SidebarItem text="Subscription" selected={section === "subscription"} onClick={() => setSection("subscription")} />
                         <SidebarItem text="Notifications" selected={section === "notifications"} onClick={() => setSection("notifications")} />
                         <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
                     </div>
@@ -220,14 +226,16 @@ export default function Settings({ onClose }: Properties) {
                 </Panel>
 
                 <div className="w-full shrink">
-                    <strong className="block mb-1.75 text-lg font-semibold text-gray-800">{sectionTitle}</strong>
+                    
 
                     {section === "account" && (
-                        <div className="flex flex-col justify-between gap-3">
+                        <div className="flex flex-col justify-between gap-3 h-full">
                             <div className="space-y-3">
+                                <strong className="block text-lg font-semibold text-gray-800">Account Details</strong>
+
                                 <div className="flex gap-3 items-center w-fit select-none">
                                     <div className="border border-dashed border-gray-300 rounded p-1.5">
-                                        <Image src={details?.avatar} alt={`${details?.name}'s avatar`} width={70} height={70} className="object-cover aspect-square rounded-xs" draggable={false} />
+                                        <Image src={avatar} alt={`${name}'s avatar`} width={70} height={70} className="object-cover aspect-square rounded-xs" draggable={false} />
                                     </div>
 
                                     <div>
@@ -239,17 +247,86 @@ export default function Settings({ onClose }: Properties) {
                                 </div>
 
                                 <SettingsFieldContainer label="Name">
-                                    <Field classes="block w-full" defaultValue={details?.name ?? ""} onChange={(e: any) => setName(e.target.value)} />
+                                    <Field classes="block w-full" defaultValue={name ?? ""} onChange={(e: any) => setName(e.target.value)} />
                                 </SettingsFieldContainer>
 
                                 <SettingsFieldContainer label="Email Address">
-                                    <Field classes="block w-full" defaultValue={details?.email_address ?? ""} onChange={(e: any) => setEmailAddress(e.target.value)} />
+                                    <Field classes="block w-full" defaultValue={emailAddress ?? ""} onChange={(e: any) => setEmailAddress(e.target.value)} />
                                 </SettingsFieldContainer>
                             </div>
 
                             <div className="w-full flex gap-3">
                                 <Button classes="w-1/2" loading={updating} onClick={updateDetails}>Save Changes</Button>
                                 <Button variant="secondary" classes="w-1/2" onClick={onClose}>Cancel</Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {section === "general" && (
+                        <div className="flex flex-col justify-between gap-3 h-full">
+                            <div className="space-y-3">
+                                <strong className="block text-lg font-semibold text-gray-800">General Settings</strong>
+                            </div>
+                        </div>
+                    )}
+
+                    {section === "subscription" && (
+                        <div className="flex flex-col justify-between gap-3 h-full">
+                            <div className="space-y-3">
+                                <strong className="block text-lg font-semibold text-gray-800">Subscription &amp; Billing</strong>
+
+                                <Panel classes="flex justify-between items-center">
+                                    <div>
+                                        <strong className="block text-gray-800 font-semibold">Free</strong>
+                                        <p className="block text-sm font-medium">Subscribed on {new Date().toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" })} &middot; Renews at $2.00/month</p>
+                                    </div>
+
+                                    <button className="text-lg cursor-pointer py-2 pl-2">
+                                        <FontAwesomeIcon icon={faEllipsis} />
+                                    </button>
+                                </Panel>
+                            </div>
+                        </div>
+                    )}
+
+                    {section === "notifications" && (
+                        <div className="flex flex-col justify-between gap-3 h-full">
+                            <div className="space-y-3">
+                                <strong className="block text-lg font-semibold text-gray-800">Notification Preferences</strong>
+                            </div>
+                        </div>
+                    )}
+
+                    {section === "privacy" && (
+                        <div className="flex flex-col justify-between gap-3 h-full">
+                            <div className="space-y-3">
+                                <strong className="block text-lg font-semibold text-gray-800">Privacy & Security</strong>
+
+                                <SettingsFieldContainer label={hasPassword ? "Change Password" : "Set Password"}>
+                                    <div className="space-y-2">
+                                        {hasPassword && <Field type="password" classes="block w-full" placeholder="Current password" autoComplete="current-password" value={oldPassword} onChange={(e: any) => setOldPassword(e.target.value)} />}
+                                        <Field type="password" classes="block w-full" placeholder="New password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} />
+                                    </div>
+                                </SettingsFieldContainer>
+
+                                <SettingsFieldContainer label="Multi-Factor Authentication">
+                                    {QRCode.length ? (
+                                        <div className="flex flex-col">
+                                            <Image src={QRCode} alt="QR Code" width={160} height={160} className="block mx-auto select-none cursor-pointer" draggable={false} onClick={() => setQRCodePopupVisibility(true)} />
+                                            <div className="text-xs font-medium text-center text-gray-500">Scan the QR code with your TOTP authenticator app (Google Authenticator, Authy, Duo, etc.)</div>
+                                        </div>
+                                    ) : hasTOTP ? <Button classes="block w-fit" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
+                                </SettingsFieldContainer>
+
+                                <SettingsFieldContainer label="Data & GDPR">
+                                    <Button variant="secondary" classes="block w-full min-w-44.5" loading={dataRequestLoading} onClick={requestData}>Request Data</Button>
+                                </SettingsFieldContainer>
+                            </div>
+
+                            <div className="w-full flex gap-3">
+                                <Button classes="w-1/3" loading={updating} onClick={updateDetails}>Save Changes</Button>
+                                <Button classes="w-1/3" variant="secondary" onClick={onClose}>Cancel</Button>
+                                <Button classes="w-1/3" variant="destructive" onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>
                             </div>
                         </div>
                     )}
