@@ -194,10 +194,16 @@ export default function Settings({ onClose }: Properties) {
             <div className="w-full flex gap-3">
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
-                        <button className="p-1.75 flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 hover:bg-gray-50 active:bg-gray-100 active:scale-97" onClick={() => setSection("account")}>
-                            <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center">
-                                <FontAwesomeIcon icon={faUser} />
-                            </div>
+                        <button className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50" : "hover:bg-gray-50"} active:bg-gray-100 active:scale-97`} onClick={() => setSection("account")}>
+                            {details?.avatar?.length ? (
+                                <div className="border-2 border-white outline outline-gray-300 rounded grid place-items-center">
+                                    <Image src={details.avatar} alt="Profile picture" width={30} height={30} className="block object-cover aspect-square" />
+                                </div>
+                            ) : (
+                                <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center">
+                                    <FontAwesomeIcon icon={faUser} />
+                                </div>
+                            )}
 
                             <div>
                                 <strong className="block text-sm leading-none font-semibold text-gray-800">{details?.name ?? "Unknown User"}</strong>
@@ -215,6 +221,38 @@ export default function Settings({ onClose }: Properties) {
 
                 <div className="w-full shrink">
                     <strong className="block mb-1.75 text-lg font-semibold text-gray-800">{sectionTitle}</strong>
+
+                    {section === "account" && (
+                        <div className="flex flex-col justify-between gap-3">
+                            <div className="space-y-3">
+                                <div className="flex gap-3 items-center w-fit select-none">
+                                    <div className="border border-dashed border-gray-300 rounded p-1.5">
+                                        <Image src={details?.avatar} alt={`${details?.name}'s avatar`} width={70} height={70} className="object-cover aspect-square rounded-xs" draggable={false} />
+                                    </div>
+
+                                    <div>
+                                        <Button classes="block w-fit" padding="px-3.25 py-2.5" onClick={() => avatarUploader.current?.click()}>Change</Button>
+                                        <p className="text-xs font-medium mt-1.25">Max: 350MB &middot; PNG, JPEG, GIF &amp; WEBP</p>
+                                    </div>
+
+                                    <input type="file" ref={avatarUploader} className="hidden" accept="image/*" onChange={handleAvatarUpload} />
+                                </div>
+
+                                <SettingsFieldContainer label="Name">
+                                    <Field classes="block w-full" defaultValue={details?.name ?? ""} onChange={(e: any) => setName(e.target.value)} />
+                                </SettingsFieldContainer>
+
+                                <SettingsFieldContainer label="Email Address">
+                                    <Field classes="block w-full" defaultValue={details?.email_address ?? ""} onChange={(e: any) => setEmailAddress(e.target.value)} />
+                                </SettingsFieldContainer>
+                            </div>
+
+                            <div className="w-full flex gap-3">
+                                <Button classes="w-1/2" loading={updating} onClick={updateDetails}>Save Changes</Button>
+                                <Button variant="secondary" classes="w-1/2" onClick={onClose}>Cancel</Button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </Popup>
