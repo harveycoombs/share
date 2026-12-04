@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { verifyUploadPassword, incrementUploadViews, checkPasswordIsSet, getUploadTitle } from "@/lib/uploads";
 
-const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/authenticate"];
+const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/authenticate", "/plus", "/checkout"];
 
 export async function proxy(request: NextRequest) {
 	const url = request.nextUrl;

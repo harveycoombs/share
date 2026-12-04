@@ -21,7 +21,7 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@hcaptcha/react-hcaptcha": "^1.17.4",
-    "@opennextjs/cloudflare": "^1.20.18",
+    "@opennextjs/cloudflare": "1.20.18",
     "@supabase/supabase-js": "^2.119.2",
     "adm-zip": "^0.6.1",
     "bcryptjs": "^3.0.3",
@@ -29,7 +29,7 @@
     "jszip": "^3.10.2",
     "mime": "^4.1.2",
     "motion": "^12.43.0",
-    "next": "^16.4.6",
+    "next": "16.4.6",
     "node-fetch": "^3.3.2",
     "otplib": "^12.0.1",
     "prettier": "^3.10.1",
@@ -57,5 +57,10 @@
     "@opennextjs/aws": {
       "cookie": "^0.7.2"
     }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "workerd@1.20261201.1": true
   }
 }
