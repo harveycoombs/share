@@ -39,6 +39,12 @@ export function formatTime(ms: number): string {
             return `${ms}ms`;
     }
 }
+
 export function normalizeEmail(emailAddress: string): string {
     return (emailAddress ?? "").trim().toLowerCase();
+}
+
+export function checkEmailDomainIsProhibited(emailAddress: string): boolean {
+    const domains = (process.env.BANNED_EMAIL_DOMAINS ?? "").split(",");
+    return domains.includes(emailAddress.trim().toLowerCase().split("@")[1]);
 }

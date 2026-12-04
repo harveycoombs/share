@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, updateUserPassword, verifyCredentials, checkUserPasswordUsage, UserStatus } from "@/lib/users";
-import { generateCode, normalizeEmail } from "@/lib/utils";
+import { generateCode, normalizeEmail, checkEmailDomainIsProhibited } from "@/lib/utils";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail from "@/lib/email";
@@ -32,7 +32,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     const captchaToken = data.captchaToken ?? "";
 
     if (!name.length || !email.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
+    if (checkEmailDomainIsProhibited(email)) return NextResponse.json({ error: "This email address cannot be used." }, { status: 400 });
 
     const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
         method: "POST",
@@ -78,7 +80,6 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     const current = await getUserDetails(user.user_id);
     if (!current) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
-    // Untouched fields fall back to the current values.
     const name = (data.name ?? "").trim() || current.name;
     const email = normalizeEmail(data.emailAddress) || current.email_address;
     const oldPassword: string = data.oldPassword ?? "";
@@ -89,7 +90,6 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     if (newPassword.length) {
         if (newPassword.length < 8) return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
 
-        // Accounts that already have a password must confirm it; passwordless accounts can set one directly.
         const hasPassword = await checkUserPasswordUsage(current.email_address);
 
         if (hasPassword && !(await verifyCredentials(current.email_address, oldPassword))) {
