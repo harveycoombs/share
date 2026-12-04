@@ -1,9 +1,9 @@
 "use client";
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChain, faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark, faEllipsis } from "@fortawesome/free-solid-svg-icons";
 
 import Popup from "@/app/components/common/Popup";
 import Field from "@/app/components/common/Field";
@@ -69,17 +69,31 @@ export default function UploadHistory({ onClose }: Properties) {
 
     return (
         <Popup title="Upload History" onClose={onClose} classes="w-125 max-sm:w-full">
-            <div className="sticky top-0 z-10 bg-white pt-1 pb-2.5 dark:bg-zinc-900">
+            <div className="sticky top-0 z-10 bg-white py-3">
                 <div className="w-full flex items-center justify-between">
                     <Field type="text" placeholder="Search" onInput={(e: any) => setSearch(e.target.value)} />
 
                     {selecting ? (
                         <div className="flex items-center gap-1">
-                            <div className="text-xs font-medium text-gray-400/75 mr-1.5 select-none">{selectedUploads.length} Selected</div>
-                            <div className="leading-none text-gray-400/75 p-1.5 rounded-md aspect-square cursor-pointer duration-150 hover:bg-gray-100 active:bg-gray-200" title="Delete Selected" onClick={deleteUploads}><FontAwesomeIcon icon={faTrashAlt} /></div>
-                            <div className="leading-none text-gray-400/75 p-1.5 rounded-md aspect-square cursor-pointer duration-150 hover:bg-gray-100 active:bg-gray-200" title="Cancel" onClick={resetSelection}><FontAwesomeIcon icon={faXmark} /></div>
+                            <div className="text-xs font-medium text-gray-400 mr-1.5 select-none">{selectedUploads.length} Selected</div>
+
+                            <button 
+                                className="leading-none text-gray-400 p-1.5 rounded-md aspect-square cursor-pointer duration-150 hover:bg-gray-100 active:bg-gray-200" 
+                                title="Delete Selected" 
+                                onClick={deleteUploads}
+                            >
+                                <FontAwesomeIcon icon={faTrashAlt} />
+                            </button>
+
+                            <button 
+                                className="leading-none text-gray-400 p-1.5 rounded-md aspect-square cursor-pointer duration-150 hover:bg-gray-100 active:bg-gray-200" 
+                                title="Cancel" 
+                                onClick={resetSelection}
+                            >
+                                <FontAwesomeIcon icon={faXmark} />
+                            </button>
                         </div>
-                    ) : <div className="leading-none cursor-pointer text-gray-400/75 text-lg hover:text-gray-500 active:text-gray-600 duration-150" title="Bulk Select" onClick={() => setSelecting(!selecting)}><FontAwesomeIcon icon={faListCheck} /></div>}
+                    ) : <div className="leading-none cursor-pointer text-gray-400 text-lg hover:text-gray-500 active:text-gray-600 duration-150" title="Bulk Select" onClick={() => setSelecting(!selecting)}><FontAwesomeIcon icon={faListCheck} /></div>}
                 </div>
 
                 {feedback.length > 0 && <div className="p-1.5 leading-none text-xs font-medium text-center bg-red-400 text-white rounded-md mt-2">{feedback}</div>}
@@ -115,21 +129,21 @@ function getTypeIcon(contentType: string) {
 }
 
 function getTypeColors(contentType: string) {
-    if (contentType == "application/zip") return { icon: "text-pink-400", background: "from-pink-50/70 to-pink-100/70", border: "border-pink-300/75" };
+    if (contentType == "application/zip") return { icon: "text-pink-400", background: "bg-pink-100", border: "border-pink-200" };
 
     switch (contentType.split("/")[0]) {
         case "image":
-            return { icon: "text-emerald-400", background: "bg-emerald-100" };
+            return { icon: "text-emerald-400", background: "bg-emerald-100", border: "border-emerald-200" };
         case "video":
-            return { icon: "text-rose-400", background: "bg-rose-100" };
+            return { icon: "text-rose-400", background: "bg-rose-100", border: "border-rose-200" };
         case "audio":
-            return { icon: "text-purple-400", background: "bg-purple-100" };
+            return { icon: "text-purple-400", background: "bg-purple-100", border: "border-purple-200" };
         case "text":
-            return { icon: "text-orange-400", background: "bg-orange-100" };
+            return { icon: "text-orange-400", background: "bg-orange-100", border: "border-orange-200" };
         case "application":
-            return { icon: "text-amber-400", background: "bg-amber-100" };
+            return { icon: "text-amber-400", background: "bg-amber-100", border: "border-amber-200" };
         default:
-            return { icon: "text-blue-400", background: "bg-blue-100" };
+            return { icon: "text-blue-400", background: "bg-blue-100", border: "border-blue-200" };
     }
 }
 
@@ -216,12 +230,15 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
-                className={`flex justify-between items-center p-2 rounded-lg bg-gray-50 relative overflow-hidden ${index ? "mt-2.5" : ""} dark:bg-zinc-800/75 dark:text-zinc-400`}
+                className={`p-1.5 rounded border border-gray-300 flex justify-between items-center relative overflow-hidden ${index ? "mt-3" : ""}`}
                 ref={uploadRef}
             >
                 {(feedback.length > 0) && <div className="absolute bottom-0 left-0 right-0 text-center text-xs font-medium p-1 bg-red-300/25 text-red-500">{feedback}</div>}
+
                 <div>
-                    <div className={`inline-grid place-items-center align-middle w-9.5 h-9.5 aspect-square mr-2.5 rounded-md ${colors.background} ${colors.icon} max-sm:hidden`}><FontAwesomeIcon icon={getTypeIcon(type)} /></div>
+                    <div className={`inline-grid place-items-center align-middle w-9 h-9 aspect-square mr-2.5 rounded-xs border ${colors.background} ${colors.icon} ${colors.border} max-sm:hidden`}>
+                        <FontAwesomeIcon icon={getTypeIcon(type)} />
+                    </div>
 
                     <div className="inline-block align-middle">
                         <strong className="flex items-center gap-1 text-sm" title={uploadTitle}>
@@ -234,40 +251,25 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
                                         className="font-semibold bg-transparent outline-hidden" 
                                         autoFocus 
                                    />
-                              ) : <div className="font-semibold text-zinc-600 dark:text-white">{uploadTitle.length > 22 ? uploadTitle.slice(0, 22) + "..." : uploadTitle}</div>}
+                              ) : <div className="font-semibold text-gray-800 dark:text-white">{uploadTitle.length > 22 ? uploadTitle.slice(0, 22) + "..." : uploadTitle}</div>}
 
                             <div className={`ml-1 cursor-pointer duration-150`} title="Edit Name" onClick={() => setEditing(!editing)}>
                                 {editLoading ? <FontAwesomeIcon icon={faCircleNotch} className="animate-spin opacity-65" /> : editing ? <FontAwesomeIcon icon={faCheck} /> : <FontAwesomeIcon icon={faPenToSquare} />}
                             </div>
                         </strong>
 
-                        <div className={`text-xs font-medium text-gray-500 opacity-65 mt-0.5 select-none dark:text-zinc-400`}>{data.files} File{data.files > 1 ? "s" : ""} &middot; {formatBytes(data.size)} &middot; {new Date(data.upload_date).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} &middot; {data.views} View{data.views != 1 ? "s" : ""}</div>
+                        <div className={`text-xs font-medium opacity-65 mt-0.5 select-none`}>{data.files} File{data.files > 1 ? "s" : ""} &middot; {formatBytes(data.size)} &middot; {new Date(data.upload_date).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} &middot; {data.views} View{data.views != 1 ? "s" : ""}</div>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-1">
-                    <UploadOption icon={faChain} title="Copy URL" target="_blank" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/${data.access_id}`)} />
-
-                    <UploadOption icon={deletionIntent ? faCheck : faTrashAlt} title={deletionIntent ? "Confirm Deletion" : "Delete"} onClick={deleteUpload} loading={deleteLoading} />
-                    {deletionIntent && !deleteLoading && <UploadOption icon={faXmark} title="Cancel Deletion" onClick={() => setDeletionIntent(false)} />}
+                    <button>
+                        <FontAwesomeIcon icon={faEllipsis} />
+                    </button>
 
                     {bulkSelect && <input type="checkbox" className="w-4 h-4 ml-1 accent-blue-500" onInput={(e: any) => onSelect(e, data.upload_id)} />}
                 </div>
             </motion.div>
         </AnimatePresence>
     ); 
-}
-
-function UploadOption({ icon, url = "", loading = false, ...rest }: any) {
-    const classList = `leading-none p-1.25 rounded-md border border-transparent bg-transparent text-gray-400 aspect-square cursor-pointer inline-grid place-items-center duration-150 hover:bg-gray-200/70 hover:text-gray-500 active:scale-95 ${loading ? "pointer-events-none" : ""} dark:text-gray-500`;
-
-    return url.length ? (
-        <Link href={url} className={classList} {...rest}>
-            <FontAwesomeIcon icon={loading ? faCircleNotch : icon} className={loading ? "animate-spin" : ""} />
-        </Link>
-    ) : (
-        <div className={classList} {...rest}>
-            <FontAwesomeIcon icon={loading ? faCircleNotch : icon} className={loading ? "animate-spin" : ""} />
-        </div>
-    );
 }

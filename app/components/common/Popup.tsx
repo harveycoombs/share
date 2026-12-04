@@ -37,7 +37,7 @@ export default function Popup({ title, onClose, children, classes, ...rest }: Pr
                     </Button>
                 </div>
 
-                <div className="p-3 max-h-[75vh] overflow-y-auto">
+                <div className="px-3 pb-3 max-h-[75vh] overflow-y-auto">
                     {children}
                 </div>
             </motion.div>

@@ -12,6 +12,7 @@ import Field from "@/app/components/common/Field";
 import Label from "@/app/components/common/Label";
 import Button from "@/app/components/common/Button";
 import Notice from "@/app/components/common/Notice";
+import Switch from "@/app/components/common/Switch";
 import QRCodeViewer from "@/app/components/popups/QRCodeViewer";
 
 interface Properties {
@@ -27,7 +28,10 @@ export default function Settings({ onClose }: Properties) {
     const [subscriptionStartDate, setSubscriptionStartDate] = useState<Date|null>(null);
     const [hasPassword, setHasPassword] = useState<boolean>(false);
     const [hasTOTP, setHasTOTP] = useState<boolean>(false);
+
     const [loading, setLoading] = useState<boolean>(true);
+
+    const [autoRenew, setAutoRenew] = useState<boolean>(true);
 
     const [QRCode, setQRCode] = useState<string>("");
     const [QRCodePopupIsVisible, setQRCodePopupVisibility] = useState<boolean>(false);
@@ -47,32 +51,58 @@ export default function Settings({ onClose }: Properties) {
 
     const [dataRequestLoading, setDataRequestLoading] = useState<boolean>(false);
 
+    const [subscription, setSubscription] = useState<any>();
+    const [invoices, setInvoices] = useState<any[]>([]);
+    const [subscriptionLoading, setSubscriptionLoading] = useState<boolean>(false);
+
     const avatarUploader = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         if (updating || deleting || updatingTOTP) return;
 
+        getAccount();
+        getSubscription();
+    }, [updating, deleting, updatingTOTP]);
+
+    async function getAccount() {
         setLoading(true);
 
-        (async () => {
-            const response = await fetch("/api/user");
-            const { name, email_address, avatar, subscription_start_date, has_password, has_totp, error }: any = await response.json();
+        const response = await fetch("/api/user");
+        const { name, email_address, avatar, subscription_start_date, has_password, has_totp, error }: any = await response.json();
 
-            setLoading(false);
+        setLoading(false);
 
-            if (!response.ok) {
-                setError(error);
-                return;
-            }
+        if (!response.ok) {
+            setError(error);
+            return;
+        }
 
-            setName(name);
-            setEmailAddress(email_address);
-            setAvatar(avatar);
-            setSubscriptionStartDate(subscription_start_date?.length ? new Date(subscription_start_date) : null);
-            setHasPassword(has_password);
-            setHasTOTP(has_totp);
-        })();
-    }, [updating, deleting, updatingTOTP]);
+        setName(name);
+        setEmailAddress(email_address);
+        setAvatar(avatar);
+        setSubscriptionStartDate(subscription_start_date?.length ? new Date(subscription_start_date) : null);
+        setHasPassword(has_password);
+        setHasTOTP(has_totp);
+    }
+
+    async function getSubscription() {
+        setSubscription(null);
+        setInvoices([]);
+        setSubscriptionLoading(true);
+
+        const response = await fetch("/api/user/subscription");
+        const { subscription, invoices, error }: any = await response.json();
+
+        setSubscriptionLoading(false);
+
+        if (!response.ok) {
+            setError(error);
+            return;
+        }
+
+        setSubscription(subscription);
+        setInvoices(invoices);
+    }
 
     const updateDetails = useCallback(async () => {
         setUpdating(true);
@@ -191,7 +221,7 @@ export default function Settings({ onClose }: Properties) {
 
     return (
         <Popup title="Settings" classes="w-200 max-md:w-full" onClose={onClose}>
-            <div className="w-full flex gap-3">
+            <div className="w-full flex gap-3 pt-3">
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
                         <button
@@ -226,8 +256,6 @@ export default function Settings({ onClose }: Properties) {
                 </Panel>
 
                 <div className="w-full shrink">
-                    
-
                     {section === "account" && (
                         <div className="flex flex-col justify-between gap-3 h-full">
                             <div className="space-y-3">
@@ -245,6 +273,8 @@ export default function Settings({ onClose }: Properties) {
 
                                     <input type="file" ref={avatarUploader} className="hidden" accept="image/*" onChange={handleAvatarUpload} />
                                 </div>
+
+                                <Divider />
 
                                 <SettingsFieldContainer label="Name">
                                     <Field classes="block w-full" defaultValue={name ?? ""} onChange={(e: any) => setName(e.target.value)} />
@@ -277,14 +307,26 @@ export default function Settings({ onClose }: Properties) {
 
                                 <Panel classes="flex justify-between items-center">
                                     <div>
-                                        <strong className="block text-gray-800 font-semibold">Free</strong>
-                                        <p className="block text-sm font-medium">Subscribed on {new Date().toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" })} &middot; Renews at $2.00/month</p>
+                                        <strong className="block text-gray-800 font-semibold">{subscription ? "Plus" : "Free"}</strong>
+                                        {subscription && <p className="block text-sm font-medium">Subscribed on {new Date(subscription.created * 1000).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" })} &middot; Renews at $2.00/month</p>}
                                     </div>
 
                                     <button className="text-lg cursor-pointer py-2 pl-2">
                                         <FontAwesomeIcon icon={faEllipsis} />
                                     </button>
                                 </Panel>
+
+                                {subscription && (
+                                    <SettingsFieldContainer label="Auto-Renew">
+                                        <Switch on={autoRenew} onChange={(checked: boolean) => setAutoRenew(checked)} classes="ml-auto mr-0" />
+                                    </SettingsFieldContainer>
+                                )}
+
+                                <Divider />
+
+                                <strong className="block font-semibold text-gray-800">Invoices</strong>
+
+
                             </div>
                         </div>
                     )}
@@ -345,6 +387,10 @@ function SidebarItem({ text, selected, onClick }: any) {
             {text}
         </button>
     );
+}
+
+function Divider() {
+    return <hr className="block w-full border-b border-t-0 border-gray-300" />;
 }
 
 function SettingsFieldContainer({ label, children }: any) {

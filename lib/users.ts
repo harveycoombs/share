@@ -14,6 +14,7 @@ interface User {
      totp_secret?: string;
      discord?: string;
      status?: UserStatus;
+     stripe_customer_id?: string;
      stripe_subscription_id?: string;
 }
 
@@ -35,7 +36,7 @@ export async function getUserByID(userid: string): Promise<User|null> {
 
 export async function getUserByEmailAddress(emailAddress: string): Promise<any> {
      const user = await db()
-          .prepare("SELECT user_id, name, email_address, stripe_subscription_id FROM users WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id, stripe_subscription_id FROM users WHERE lower(email_address) = lower(?) AND status < 3")
           .bind(emailAddress)
           .first();
 
