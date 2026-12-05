@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+
+import { authenticate } from "@/lib/jwt";
+import { determineCurrency } from "@/lib/utils";
+import { getPrices } from "@/lib/stripe/prices";
+import { createCheckout } from "@/lib/stripe/checkout";
+
+export async function POST(request: Request) {
+    const cookieJar = await cookies();
+    const token = cookieJar.get("token")?.value;
+    const user = await authenticate(token ?? "");
+
+    if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
+    
+    const currency = determineCurrency(user.country);
+    const prices = await getPrices(process.env.STRIPE_PRODUCT_ID ?? "", currency);
+
+    if (!prices.length) return NextResponse.json({ error: "Plus subscriptions are currently unavailable. Please try again later." }, { status: 500 });
+
+    const url = await createCheckout(
+        new URL(request.url).origin,
+        user.stripe_customer_id,
+        prices[0]
+    );
+
+    return NextResponse.json({ url }, { status: 200 });
+}

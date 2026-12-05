@@ -1,8 +1,32 @@
+"use client";
+import { useState } from "react";
+
 import PremiumLogo from "@/app/components/common/PremiumLogo";
 import Panel from "@/app/components/common/Panel";
 import Button from "@/app/components/common/Button";
+import Notice from "@/app/components/common/Notice";
 
 export default function PlusPage() {
+    const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string>("");
+
+    async function createCheckout() {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch("/api/checkout");
+        const { url, error }: any = await response.json();
+
+        setLoading(false);
+
+        if (!response.ok) {
+            setError(error);
+            return;
+        }
+
+        window.location.href = url;
+    }
+
     return (
         <main className="min-page-height flex flex-col items-center justify-center">
             <section className="pb-15 text-center">
@@ -11,6 +35,8 @@ export default function PlusPage() {
 
                 <p className="text-lg font-medium mt-5">Upgrade your experience with larger upload limits, longer expiration times &amp; more</p>
             </section>
+
+            {error.length > 0 && <Notice color="red">{error}</Notice>}
 
             <section className="max-w-208 grid grid-cols-2 gap-6 mx-auto">
                 <Panel>
@@ -48,7 +74,7 @@ export default function PlusPage() {
                         <li>Password protection for uploads</li>
                     </ul>
 
-                    <Button variant="plus" classes="block w-full">Subscribe</Button>
+                    <Button variant="plus" classes="block w-full" loading={loading} onClick={createCheckout}>Subscribe</Button>
                 </Panel>
             </section>
         </main>

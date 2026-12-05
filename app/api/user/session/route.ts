@@ -7,6 +7,7 @@ import sendEmail from "@/lib/email";
 import { createJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscription } from "@/lib/stripe/subscriptions";
+import { geolocateIP } from "@/lib/utils";
 
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -42,9 +43,13 @@ export async function POST(request: Request): Promise<NextResponse> {
 
             const subscription = await getSubscription(user.stripe_subscription_id);
 
+            const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
+            const country = await geolocateIP(ip);
+            
             const credentials = await createJWT({
                 ...user,
-                subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null
+                subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
+                country
             });
             
             const response = NextResponse.json({ success: true, usingPassword: true }, { status: 200 });

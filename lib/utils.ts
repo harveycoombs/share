@@ -67,6 +67,35 @@ export function getCurrencySymbol(currency: string): string {
     }
 }
 
+export function determineCurrency(countryCode: string): string {
+    switch (countryCode.trim().toLowerCase()) {
+        case "us":
+            return "usd";
+        case "ca":
+            return "cad";
+        case "au":
+            return "aud";
+        case "nz":
+            return "nzd";
+        default:
+            return "gbp";            
+    }
+}
+
 export function formatStripeDate(created: number): string {
     return new Date(created * 1000).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" });
+}
+
+export async function geolocateIP(ip: string|null): Promise<string> {
+     if (!ip?.length) return "GB";
+
+     try {
+          const response = await fetch(`https://api.country.is/${ip}`);
+          const { country }: any = await response.json();
+     
+          return country?.toUpperCase() || "GB";
+     } catch (ex: any) {
+          console.error(ex);
+          return "GB";
+     }
 }

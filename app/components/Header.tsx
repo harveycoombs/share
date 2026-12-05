@@ -54,7 +54,7 @@ export default function Header() {
         >
             <Panel classes="backdrop-blur bg-white/10">
                 <Link href="/" className="duration-150 cursor-pointer select-none group hover:opacity-80 active:opacity-60" draggable={false}>
-                    <Icon size={44} className="block duration-150 group-active:scale-97" />
+                    <Icon size={user ? 39 : 44} className="block duration-150 group-active:scale-97" />
                 </Link>
             </Panel>
 
