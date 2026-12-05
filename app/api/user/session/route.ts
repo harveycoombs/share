@@ -7,6 +7,7 @@ import sendEmail from "@/lib/email";
 import { createJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
+import { createCustomer } from "@/lib/stripe/customers";
 import { geolocateIP } from "@/lib/utils";
 
 export async function GET(_: Request): Promise<NextResponse> {
@@ -39,6 +40,10 @@ export async function POST(request: Request): Promise<NextResponse> {
                 user.avatar = metadata ? `https://uploads.share.surf/avatars/${user.user_id}` : "/images/default.jpg";
             } catch {
                 user.avatar = null;
+            }
+
+            if (!user.stripe_customer_id?.length) {
+                user.stripe_customer_id = await createCustomer(user.email_address, user.name, user.user_id);
             }
 
             const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
