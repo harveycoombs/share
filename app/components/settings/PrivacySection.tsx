@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
 
 import Field from "@/app/components/common/Field";
 import Button from "@/app/components/common/Button";
@@ -142,21 +144,30 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
 
                 <Divider />
 
-                <FieldContainer label={hasPassword ? "Change Password" : "Set Password"}>
-                    <div className="space-y-2">
-                        {hasPassword && <Field type="password" classes="block w-full" placeholder="Current password" autoComplete="current-password" value={oldPassword} onChange={(e: any) => setOldPassword(e.target.value)} />}
-                        <Field type="password" classes="block w-full" placeholder="New password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} />
-                    </div>
-                </FieldContainer>
+                {loading ? (
+                    <p className="text-sm font-medium">
+                        <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
+                        Loading your invoice history...
+                    </p>
+                ) : (
+                    <>
+                        <FieldContainer label={hasPassword ? "Change Password" : "Set Password"}>
+                            <div className="space-y-2">
+                                {hasPassword && <Field type="password" classes="block w-full" placeholder="Current password" autoComplete="current-password" value={oldPassword} onChange={(e: any) => setOldPassword(e.target.value)} />}
+                                <Field type="password" classes="block w-full" placeholder="New password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(e: any) => setNewPassword(e.target.value)} />
+                            </div>
+                        </FieldContainer>
 
-                <FieldContainer label="Multi-Factor Authentication">
-                    {QRCode.length ? (
-                        <Panel>
-                            <Image src={QRCode} alt="QR Code" width={160} height={160} className="block w-full aspect-square select-none cursor-pointer" draggable={false} />
-                            <Field defaultValue={TOTPSecret} readOnly={true} classes="block w-full" />
-                        </Panel>
-                    ) : hasTOTP ? <Button classes="block w-full" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
-                </FieldContainer>
+                        <FieldContainer label="Multi-Factor Authentication">
+                            {QRCode.length ? (
+                                <Panel>
+                                    <Image src={QRCode} alt="QR Code" width={160} height={160} className="block w-full aspect-square select-none cursor-pointer" draggable={false} />
+                                    <Field defaultValue={TOTPSecret} readOnly={true} classes="block w-full" />
+                                </Panel>
+                            ) : hasTOTP ? <Button classes="block w-full" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
+                        </FieldContainer>
+                    </>
+                )}
             </div>
 
             <div className="w-full flex gap-3">
