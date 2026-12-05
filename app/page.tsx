@@ -260,12 +260,12 @@ export default function Home() {
                 <div className="mb-16">
                     {user?.subscriptionStartDate ? (
                         <PremiumLogo 
-                            width={300} 
-                            height={42} 
+                            width={389} 
+                            height={50}
                             className="w-fit mx-auto select-none" 
                             title={`Subscriber since ${user.subscriptionStartDate.toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "long" })}`} 
                         />
-                    ) : <Logo width={300} height={42} className="w-fit mx-auto select-none" />}
+                    ) : <Logo width={364} height={50} className="w-fit mx-auto select-none" />}
 
                     <h2 className="block text-lg text-gray-900 font-medium mt-4 text-center dark:text-white">The no-frills file sharing service</h2>
                 </div>
@@ -342,7 +342,7 @@ export default function Home() {
                                 </Button>
 
                                 {!user?.subscriptionStartDate && (
-                                    <Button variant="plus">
+                                    <Button variant="plus" url="/plus">
                                         Get Plus
                                         <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
                                     </Button>

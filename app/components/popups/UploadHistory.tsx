@@ -263,7 +263,7 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
                 </div>
 
                 <div className="flex items-center gap-1">
-                    <button>
+                    <button className="py-1 px-1.5 rounded-xs text-lg cursor-pointer select-none duration-150 hover:bg-gray-50 active:bg-gray-100 active:scale-97">
                         <FontAwesomeIcon icon={faEllipsis} />
                     </button>
 

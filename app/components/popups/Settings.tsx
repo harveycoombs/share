@@ -6,6 +6,7 @@ import Image from "next/image";
 
 import Popup from "@/app/components/common/Popup";
 import Panel from "@/app/components/common/Panel";
+import Notice from "@/app/components/common/Notice";
 import { UserContext } from "@/app/context/UserContext";
 
 import AccountSection from "@/app/components/settings/AccountSection";
@@ -61,6 +62,10 @@ export default function Settings({ onClose }: Properties) {
                 </Panel>
 
                 <div className="w-full shrink">
+                    {success.length > 0 && <Notice color="green">{success}</Notice>}
+                    {warning.length > 0 && <Notice color="amber">{warning}</Notice>}
+                    {error.length > 0 && <Notice color="red">{error}</Notice>}
+
                     {section === "account" && <AccountSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "subscription" && <SubscriptionSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "notifications" && <NotificationsSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}

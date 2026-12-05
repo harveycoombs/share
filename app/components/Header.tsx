@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useContext, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,6 +12,7 @@ import { UserContext } from "@/app/context/UserContext";
 import Button from "@/app/components/common/Button";
 import Settings from "@/app/components/popups/Settings";
 import Panel from "@/app/components/common/Panel";
+import Icon from "@/app/components/common/Icon";
 
 export default function Header() {
     const path = usePathname();
@@ -48,9 +50,15 @@ export default function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -100 }}
             transition={{ duration: 0.3, type: "spring", damping: 10, stiffness: 100 }}
-            className="p-5 flex justify-end items-center select-none"
+            className="p-5 flex justify-between items-center select-none"
         >
-            <Panel classes="backdrop-blur bg-white/10 max-sm:w-full">
+            <Panel classes="backdrop-blur bg-white/10">
+                <Link href="/" className="duration-150 cursor-pointer select-none group hover:opacity-80 active:opacity-60" draggable={false}>
+                    <Icon size={44} className="block duration-150 group-active:scale-97" />
+                </Link>
+            </Panel>
+
+            <Panel classes="backdrop-blur bg-white/10">
                 {user ? (
                     <nav className="flex items-center gap-2.5 relative">
                         <div className={`w-fit text-xs uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${user.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"}`}>
