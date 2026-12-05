@@ -11,7 +11,7 @@ export async function createCheckout(
 	const { url } = await stripe.checkout.sessions.create({
 		mode: "subscription",
 		customer: customerid,
-		line_items: [{ price_data: priceid, quantity: 1 }],
+		line_items: [{ price: priceid, quantity: 1 }],
 		...(coupon ? { discounts: [{ coupon }] } : {}),
 		success_url: `${base}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
 		cancel_url: `${base}/plus`,

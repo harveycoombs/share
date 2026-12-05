@@ -1,28 +1,23 @@
 "use client";
-import { useState, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 import Field from "@/app/components/common/Field";
 import Button from "@/app/components/common/Button";
+import Panel from "@/app/components/common/Panel";
 import FieldContainer from "@/app/components/common/FieldContainer";
+import Divider from "@/app/components/common/Divider";
 
 export default function PrivacySection({ onClose, onError, onWarning, onSuccess }: any) {
-    const [name, setName] = useState<string>("");
-    const [emailAddress, setEmailAddress] = useState<string>("");
-    const [avatar, setAvatar] = useState<string>("");
-    const [subscriptionStartDate, setSubscriptionStartDate] = useState<Date|null>(null);
     const [hasPassword, setHasPassword] = useState<boolean>(false);
     const [hasTOTP, setHasTOTP] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
 
     const [QRCode, setQRCode] = useState<string>("");
-    const [QRCodePopupIsVisible, setQRCodePopupVisibility] = useState<boolean>(false);
+    const [TOTPSecret, setTOTPSecret] = useState<string>("");
 
     const [oldPassword, setOldPassword] = useState<string>("");
     const [newPassword, setNewPassword] = useState<string>("");
-
-    const [error, setError] = useState<string>("");
-    const [warning, setWarning] = useState<string>("");
-    const [success, setSuccess] = useState<string>("");
 
     const [deletionIntent, setDeletionIntent] = useState<boolean>(false);
 
@@ -31,8 +26,50 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
     const [updatingTOTP, setUpdatingTOTP] = useState<boolean>(false);
 
     const [dataRequestLoading, setDataRequestLoading] = useState<boolean>(false);
+    const [dataRequestDisabled, setDataRequestDisabled] = useState<boolean>(false);
 
-    const deleteAccount = useCallback(async () => {
+    useEffect(() => {
+        (async () => {
+            setLoading(true);
+
+            const response = await fetch("/api/user/security");
+            const { usingPassword, usingTOTP, error }: any = await response.json();
+
+            setLoading(false);
+
+            if (!response.ok) {
+                onError(error);
+                return;
+            }
+
+            setHasPassword(usingPassword);
+            setHasTOTP(usingTOTP);
+        })();
+    }, []);
+
+    async function updatePassword() {
+        setUpdating(true);
+
+        const response = await fetch("/api/user/password", {
+            method: "PATCH",
+            body: JSON.stringify({ oldPassword, newPassword })
+        });
+        const { success, error }: any = await response.json();
+
+        if (!response.ok) {
+            onError(error);
+            return;
+        }
+
+        if (!success) {
+            onError("Unable to update password. Please try again later.");
+            return;
+        }
+
+        onSuccess("Your password has been changed.");
+    }
+
+    async function deleteAccount() {
         if (!deletionIntent) {
             setDeletionIntent(true);
             return;
@@ -47,35 +84,33 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
         setDeleting(false);
 
         if (!json.deleted) {
-            setError("Something went wrong");
+            onError("Something went wrong");
             return;
         }
         
         window.location.href = "/";
-    }, [setDeleting, setError]);
+    }
 
-    const enableTOTP = useCallback(async () => {
+    async function enableTOTP() {
         setUpdatingTOTP(true);
 
-        const response = await fetch("/api/totp", {
-            method: "POST",
-            body: JSON.stringify({ email: emailAddress })
-        });
-        const json: any = await response.json();
+        const response = await fetch("/api/totp", { method: "POST" });
+        const { qr, secret }: any = await response.json();
 
         setUpdatingTOTP(false);
 
-        setQRCode(json.qr);
-    }, [setQRCode]);
+        setQRCode(qr);
+        setTOTPSecret(secret);
+    }
 
-    const disableTOTP = useCallback(async () => {
+    async function disableTOTP() {
         setUpdatingTOTP(true);
         await fetch("/api/totp", { method: "DELETE" });
         setUpdatingTOTP(false);
         setQRCode("");
-    }, [setQRCode]);
+    }
 
-    const requestData = useCallback(async () => {
+    async function requestData() {
         setDataRequestLoading(true);
 
         const response = await fetch("/api/user/data");
@@ -84,21 +119,28 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
         setDataRequestLoading(false);
 
         if (!response.ok) {
-            setError(json.error);
+            onError(json.error);
             return;
         }
 
-        setSuccess("Personal data request sent. Please check your email.");
+        onSuccess("Personal data request sent. Please check your email.");
+        setDataRequestDisabled(true);
         
         setTimeout(() => {
-            setSuccess("");
+            onSuccess("");
         }, 4000);
-    }, []);
+    }
 
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
                 <strong className="block text-lg font-semibold text-gray-800">Privacy & Security</strong>
+
+                <FieldContainer label="Data & GDPR">
+                    <Button variant="secondary" classes="block w-full min-w-44.5" loading={dataRequestLoading} disabled={dataRequestDisabled} onClick={requestData}>{dataRequestDisabled ? "Requested" : "Request Data"}</Button>
+                </FieldContainer>
+
+                <Divider />
 
                 <FieldContainer label={hasPassword ? "Change Password" : "Set Password"}>
                     <div className="space-y-2">
@@ -109,22 +151,18 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
 
                 <FieldContainer label="Multi-Factor Authentication">
                     {QRCode.length ? (
-                        <div className="flex flex-col">
-                            <Image src={QRCode} alt="QR Code" width={160} height={160} className="block mx-auto select-none cursor-pointer" draggable={false} onClick={() => setQRCodePopupVisibility(true)} />
-                            <div className="text-xs font-medium text-center text-gray-500">Scan the QR code with your TOTP authenticator app (Google Authenticator, Authy, Duo, etc.)</div>
-                        </div>
-                    ) : hasTOTP ? <Button classes="block w-fit" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
-                </FieldContainer>
-
-                <FieldContainer label="Data & GDPR">
-                    <Button variant="secondary" classes="block w-full min-w-44.5" loading={dataRequestLoading} onClick={requestData}>Request Data</Button>
+                        <Panel>
+                            <Image src={QRCode} alt="QR Code" width={160} height={160} className="block w-full aspect-square select-none cursor-pointer" draggable={false} />
+                            <Field defaultValue={TOTPSecret} readOnly={true} classes="block w-full" />
+                        </Panel>
+                    ) : hasTOTP ? <Button classes="block w-full" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
                 </FieldContainer>
             </div>
 
             <div className="w-full flex gap-3">
-                <Button classes="w-1/3" loading={updating}>Save Changes</Button>
+                <Button classes="w-1/3" loading={updating} onClick={updatePassword}>Save Password</Button>
                 <Button classes="w-1/3" variant="secondary" onClick={onClose}>Cancel</Button>
-                <Button classes="w-1/3" variant="destructive" onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>
+                <Button classes="w-1/3" variant="destructive" loading={deleting} onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>
             </div>
         </div>
     );

@@ -22,7 +22,7 @@ export async function POST(request: Request) {
         const url = await createCheckout(
             new URL(request.url).origin,
             user.stripe_customer_id,
-            prices[0]
+            prices[0].id
         );
 
         return NextResponse.json({ url }, { status: 200 });

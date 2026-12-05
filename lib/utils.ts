@@ -44,6 +44,10 @@ export function normalizeEmail(emailAddress: string): string {
     return (emailAddress ?? "").trim().toLowerCase();
 }
 
+export function checkEmailFormatIsValid(emailAddress: string): boolean {
+    return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
+}
+
 export function checkEmailDomainIsProhibited(emailAddress: string): boolean {
     const domains = (process.env.BANNED_EMAIL_DOMAINS ?? "").split(",");
     return domains.includes(emailAddress.trim().toLowerCase().split("@")[1]);

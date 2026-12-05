@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, updateUserPassword, verifyCredentials, checkUserPasswordUsage, UserStatus } from "@/lib/users";
-import { generateCode, normalizeEmail, checkEmailDomainIsProhibited } from "@/lib/utils";
+import { generateCode, normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail from "@/lib/email";
@@ -33,7 +33,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (!name.length || !email.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
+    if (!checkEmailFormatIsValid(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
     if (checkEmailDomainIsProhibited(email)) return NextResponse.json({ error: "This email address cannot be used." }, { status: 400 });
 
     const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
@@ -87,28 +87,13 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
     if (!name?.length || !email?.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
-    if (newPassword.length) {
-        if (newPassword.length < 8) return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
-
-        const hasPassword = await checkUserPasswordUsage(current.email_address);
-
-        if (hasPassword && !(await verifyCredentials(current.email_address, oldPassword))) {
-            return NextResponse.json({ error: "Current password is incorrect." }, { status: 401 });
-        }
-    }
+    if (!checkEmailFormatIsValid(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
+    if (checkEmailDomainIsProhibited(email)) return NextResponse.json({ error: "This email address cannot be used." }, { status: 400 });
 
     const exists = await emailExists(email, user.user_id);
     if (exists) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });
 
-    let updated = false;
-
-    try {
-        updated = await updateUser(user.user_id, name, email);
-        if (updated && newPassword.length) updated = await updateUserPassword(user.user_id, newPassword);
-    } catch (ex: any) {
-        if (/UNIQUE constraint failed/i.test(ex?.message ?? "")) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });
-        throw ex;
-    }
+    const updated = await updateUser(user.user_id, name, email);
 
     if (updated && user.email_address != email) {
         try {
@@ -127,7 +112,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
         }
     }
 
-    return NextResponse.json({ updated });
+    return NextResponse.json({ updated }, { status: 200 });
 }
 
 export async function DELETE(_: Request): Promise<NextResponse> {

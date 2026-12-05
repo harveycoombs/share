@@ -226,3 +226,14 @@ export async function updateUserStripeCustomerID(userid: string, customerid: str
 
     return !!meta.changes;
 }
+
+export async function getUserSecurity(userid: string) {
+    const result = await db()
+        .prepare("SELECT LENGTH(password) AS using_password, LENGTH(totp_secret) AS using_totp FROM users WHERE user_id = ?")
+        .bind(userid)
+        .first<{ using_password: number | null, using_totp: number | null }>();
+
+    if (!result) return { usingPassword: false, usingTOTP: false };
+
+    return { usingPassword: !!result.using_password, usingTOTP: !!result.using_totp };
+}

@@ -6,6 +6,7 @@ import Field from "@/app/components/common/Field";
 import Button from "@/app/components/common/Button";
 import Divider from "@/app/components/common/Divider";
 import FieldContainer from "@/app/components/common/FieldContainer";
+import { checkEmailFormatIsValid } from "@/lib/utils";
 
 export default function AccountSection({ onClose, onError, onWarning, onSuccess }: any) {
     const [name, setName] = useState<string>("");
@@ -44,6 +45,20 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
         onError("");
         onWarning("");
         onSuccess("");
+
+        if (!emailAddress.length) {
+            onWarning("Please provide an email address before continuing.");
+            return;
+        }
+
+        if (!name.length) {
+            onWarning("Please provide a name before continuing.");
+        }
+
+        if (!checkEmailFormatIsValid(emailAddress)) {
+            onWarning("Invalid email address format.");
+            return;
+        }
 
         const response = await fetch("/api/user", {
             method: "PATCH",
