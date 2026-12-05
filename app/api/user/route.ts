@@ -2,7 +2,7 @@ import { authenticate } from "@/lib/jwt";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, updateUserPassword, verifyCredentials, checkUserPasswordUsage, UserStatus } from "@/lib/users";
+import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus } from "@/lib/users";
 import { generateCode, normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
@@ -82,8 +82,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
     const name = (data.name ?? "").trim() || current.name;
     const email = normalizeEmail(data.emailAddress) || current.email_address;
-    const oldPassword: string = data.oldPassword ?? "";
-    const newPassword: string = data.newPassword ?? "";
+
 
     if (!name?.length || !email?.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
