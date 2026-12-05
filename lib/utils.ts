@@ -21,8 +21,8 @@ export function generateRandomString(length: number = 8): string {
     return result;
 }
 
-export function formatNumber(raw: number): string {
-    const formatter = new Intl.NumberFormat("en-US");
+export function formatNumber(raw: number, locale: string = "en-GB"): string {
+    const formatter = new Intl.NumberFormat(locale);
     return formatter.format(raw);
 }
 
@@ -47,4 +47,26 @@ export function normalizeEmail(emailAddress: string): string {
 export function checkEmailDomainIsProhibited(emailAddress: string): boolean {
     const domains = (process.env.BANNED_EMAIL_DOMAINS ?? "").split(",");
     return domains.includes(emailAddress.trim().toLowerCase().split("@")[1]);
+}
+
+export function getCurrencySymbol(currency: string): string {
+    switch (currency) {
+        case "gbp":
+            return "£";
+        case "usd":
+        case "cad":
+        case "aud":
+        case "nzd":
+            return "$";
+        case "eur":
+            return "€";
+        case "jpy":
+            return "¥";
+        default:
+            return currency.toUpperCase();
+    }
+}
+
+export function formatStripeDate(created: number): string {
+    return new Date(created * 1000).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" });
 }

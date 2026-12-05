@@ -1,0 +1,128 @@
+"use client";
+import { useState, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleNotch, faEllipsis, faPlus } from "@fortawesome/free-solid-svg-icons";
+
+import Panel from "@/app/components/common/Panel";
+import Button from "@/app/components/common/Button";
+import Switch from "@/app/components/common/Switch";
+import Divider from "@/app/components/common/Divider";
+import FieldContainer from "@/app/components/common/FieldContainer";
+import { formatStripeDate, getCurrencySymbol } from "@/lib/utils";
+
+export default function SubscriptionSection({ onClose, onError, onWarning, onSuccess }: any) {
+    const [loading, setLoading] = useState<boolean>(true);
+
+    const [subscription, setSubscription] = useState<any>();
+    const [invoices, setInvoices] = useState<any[]>([]);
+
+    const [autoRenew, setAutoRenew] = useState<boolean>(true);
+
+    async function getSubscription() {
+        setSubscription(null);
+        setInvoices([]);
+        setLoading(true);
+
+        const response = await fetch("/api/user/subscription");
+        const { subscription, invoices, error }: any = await response.json();
+
+        setLoading(false);
+
+        if (!response.ok) {
+            onError(error);
+            return;
+        }
+
+        setSubscription(subscription);
+        setInvoices(invoices);
+    }
+
+    useEffect(() => {
+        getSubscription();
+    }, []);
+    
+    return (
+        <div className="flex flex-col justify-between gap-3 h-full">
+            <div className="space-y-3">
+                <strong className="block text-lg font-semibold text-gray-800">Subscription &amp; Billing</strong>
+
+                {loading ? (
+                    <p className="text-sm font-medium">
+                        <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
+                        Loading your subscription data...
+                    </p>
+                ) : (
+                    <Panel classes="flex justify-between items-center">
+                        <div>
+                            <strong className="block text-gray-800 font-semibold">{subscription ? "Plus" : "Free"}</strong>
+                            <p className="block text-sm font-medium">{subscription ? `Subscribed on ${formatStripeDate(subscription.created * 1000)} · Renews at $2.00/month` : "You do not have an active subscription"}</p>
+                        </div>
+
+                        {subscription ? (
+                            <button className="text-lg cursor-pointer py-2 pl-2">
+                                <FontAwesomeIcon icon={faEllipsis} />
+                            </button>
+                        ) : (
+                            <Button padding="px-3.25 py-2.5" variant="plus">
+                                Get Plus
+                                <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
+                            </Button>
+                        )}
+                    </Panel>
+                )}
+
+                {subscription && (
+                    <FieldContainer label="Auto-Renew">
+                        <Switch on={autoRenew} onChange={(checked: boolean) => setAutoRenew(checked)} classes="ml-auto mr-0" />
+                    </FieldContainer>
+                )}
+
+                <Divider />
+
+                <strong className="block font-semibold text-gray-800">Invoices</strong>
+
+                {loading ? (
+                    <p className="text-sm font-medium">
+                        <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
+                        Loading your invoice history...
+                    </p>
+                ) : invoices.length ? invoices.map((invoice: any, index: number) => (
+                    <Invoice 
+                        key={index} 
+                        amount={invoice.amount_paid} 
+                        currency={invoice.currency} 
+                        created={invoice.created} 
+                        status={invoice.status} 
+                    />
+                )) : <p className="text-sm font-medium">No invoices</p>}
+            </div>
+        </div>
+    );
+}
+
+function Invoice({ amount, created, currency, status }: any) {
+    let statusClasses;
+
+    switch (status) {
+        case "paid":
+            statusClasses = "bg-emerald-500/25 text-emerald-500 border-emerald-500/50";
+            break;
+        case "open":
+            statusClasses = "bg-emerald-500/25 text-emerald-500 border-emerald-500/50";
+            break;
+        default:
+            statusClasses = "bg-gray-500/25 text-gray-500 border-gray-500/50";
+            break;
+    }
+
+    return (
+        <Panel classes="flex justify-between items-center">
+            <div>
+                <strong className="block text-lg font-semibold text-gray-800">{getCurrencySymbol(currency)}{amount / 100}</strong>
+                <div>{formatStripeDate(created * 1000)}</div>
+            </div>
+
+            <div className={`text-xs uppercase leading-none px-1 py-0.5 rounded-full border select-none ${statusClasses}`}>{status}</div>
+        </Panel>
+    );
+}

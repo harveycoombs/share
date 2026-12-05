@@ -40,11 +40,11 @@ export async function POST(request: Request): Promise<NextResponse> {
                 user.avatar = null;
             }
 
-            const { created }: any = await getSubscription(user.stripe_subscription_id);
+            const subscription = await getSubscription(user.stripe_subscription_id);
 
             const credentials = await createJWT({
                 ...user,
-                subscriptionStartDate: created ? new Date(created * 1000) : null
+                subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null
             });
             
             const response = NextResponse.json({ success: true, usingPassword: true }, { status: 200 });
