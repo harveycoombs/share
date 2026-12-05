@@ -14,7 +14,7 @@ export default function PlusPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch("/api/checkout");
+        const response = await fetch("/api/checkout", { method: "POST" });
         const { url, error }: any = await response.json();
 
         setLoading(false);

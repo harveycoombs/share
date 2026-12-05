@@ -68,7 +68,7 @@ export function getCurrencySymbol(currency: string): string {
 }
 
 export function determineCurrency(countryCode: string): string {
-    switch (countryCode.trim().toLowerCase()) {
+    switch (countryCode?.trim()?.toLowerCase()) {
         case "us":
             return "usd";
         case "ca":

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useContext } from "react";
+import { useState, useContext, useCallback } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
@@ -25,6 +25,11 @@ export default function Settings({ onClose }: Properties) {
     const [error, setError] = useState<string>("");
     const [warning, setWarning] = useState<string>("");
     const [success, setSuccess] = useState<string>("");
+
+    const logout = useCallback(async () => {
+        await fetch("/api/user/session", { method: "DELETE" });
+        window.location.reload();
+    }, []);
 
     return user ? (
         <Popup title="Settings" classes="w-200 max-md:w-full" onClose={onClose}>
@@ -58,7 +63,7 @@ export default function Settings({ onClose }: Properties) {
                         <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
                     </div>
 
-                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={() => {}}>Log out</button>
+                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>Log out</button>
                 </Panel>
 
                 <div className="w-full shrink">
