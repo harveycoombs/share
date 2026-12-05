@@ -6,7 +6,7 @@ import { updateUserAccessCode, getUserByEmailAddress, verifyCredentials } from "
 import sendEmail from "@/lib/email";
 import { createJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
-import { getSubscription } from "@/lib/stripe/subscriptions";
+import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { geolocateIP } from "@/lib/utils";
 
 export async function GET(_: Request): Promise<NextResponse> {
@@ -41,7 +41,8 @@ export async function POST(request: Request): Promise<NextResponse> {
                 user.avatar = null;
             }
 
-            const subscription = await getSubscription(user.stripe_subscription_id);
+            const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
+            const subscription = subscriptions.length ? subscriptions[0] : null;
 
             const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
             const country = await geolocateIP(ip);
