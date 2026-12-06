@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleNotch, faEllipsis, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCircleNotch, faXmark, faPlus } from "@fortawesome/free-solid-svg-icons";
 
 import Panel from "@/app/components/common/Panel";
 import Button from "@/app/components/common/Button";
@@ -17,6 +17,8 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
     const [invoices, setInvoices] = useState<any[]>([]);
 
     const [autoRenew, setAutoRenew] = useState<boolean>(true);
+    const [updating, setUpdating] = useState<boolean>(true);
+    const [cancelling, setCancelling] = useState<boolean>(true);
 
     async function getSubscription() {
         setSubscription(null);
@@ -35,6 +37,26 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
 
         setSubscription(subscription);
         setInvoices(invoices);
+    }
+
+    async function updateSubscription() {
+        setUpdating(true);
+    }
+
+    async function cancelSubscription() {
+        setCancelling(true);
+
+        const response = await fetch("/api/user/subscription", { method: "DELETE" });
+        const { error }: any = await response.json();
+
+        setCancelling(false);
+
+        if (!response.ok) {
+            onError(error);
+            return;
+        }
+
+        onSuccess("Subscription cancelled successfully. We are sorry to see you go.");
     }
 
     useEffect(() => {
@@ -58,11 +80,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                             <p className="block text-sm font-medium">{subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at $2.00/month` : "You do not have an active subscription"}</p>
                         </div>
 
-                        {subscription ? (
-                            <button className="text-lg cursor-pointer py-2 pl-2">
-                                <FontAwesomeIcon icon={faEllipsis} />
-                            </button>
-                        ) : (
+                        {!subscription && (
                             <Button padding="px-3.25 py-2.5" variant="plus">
                                 Get Plus
                                 <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
@@ -95,6 +113,12 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                         status={invoice.status} 
                     />
                 )) : <p className="text-sm font-medium">No invoices</p>}
+            </div>
+
+            <div className="w-full flex gap-3">
+                <Button classes={subscription ? "w-1/3" : "w-1/2"} loading={updating} onClick={updateSubscription}>Save Changes</Button>
+                <Button variant="secondary" classes={subscription ? "w-1/3" : "w-1/2"} onClick={onClose}>Close</Button>
+                <Button variant="destructive" classes={subscription ? "w-1/3" : "w-1/2"} loading={cancelling} onClick={cancelSubscription}>Cancel Subscription</Button>
             </div>
         </div>
     );

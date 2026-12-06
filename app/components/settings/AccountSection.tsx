@@ -129,7 +129,7 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
 
             <div className="w-full flex gap-3">
                 <Button classes="w-1/2" loading={loading} onClick={updateDetails}>Save Changes</Button>
-                <Button variant="secondary" classes="w-1/2" onClick={onClose}>Cancel</Button>
+                <Button variant="secondary" classes="w-1/2" onClick={onClose}>Close</Button>
             </div>
         </div>        
     );

@@ -24,7 +24,7 @@ export default function NotificationsSection({ onClose, onError, onWarning, onSu
 
             <div className="w-full flex gap-3">
                 <Button classes="w-1/2">Save Changes</Button>
-                <Button variant="secondary" classes="w-1/2" onClick={onClose}>Cancel</Button>
+                <Button variant="secondary" classes="w-1/2" onClick={onClose}>Close</Button>
             </div>
         </div>
     );

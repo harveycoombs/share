@@ -172,7 +172,7 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
 
             <div className="w-full flex gap-3">
                 <Button classes="w-1/3" loading={updating} onClick={updatePassword}>Save Password</Button>
-                <Button classes="w-1/3" variant="secondary" onClick={onClose}>Cancel</Button>
+                <Button classes="w-1/3" variant="secondary" onClick={onClose}>Close</Button>
                 <Button classes="w-1/3" variant="destructive" loading={deleting} onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>
             </div>
         </div>
