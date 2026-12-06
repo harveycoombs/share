@@ -41,6 +41,8 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
 
     async function updateSubscription() {
         setUpdating(true);
+
+        getSubscription();
     }
 
     async function cancelSubscription() {
@@ -57,6 +59,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
         }
 
         onSuccess("Subscription cancelled successfully. We are sorry to see you go.");
+        getSubscription();
     }
 
     useEffect(() => {
