@@ -45,7 +45,7 @@ export function normalizeEmail(emailAddress: string): string {
 }
 
 export function checkEmailFormatIsValid(emailAddress: string): boolean {
-    return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
 }
 
 export function checkEmailDomainIsProhibited(emailAddress: string): boolean {
