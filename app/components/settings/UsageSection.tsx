@@ -38,27 +38,27 @@ export default function UsageSection({ onError }: any) {
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
                 <strong className="block text-lg font-semibold text-gray-800">Your Usage</strong>
+            
+                {loading ? (
+                    <p className="text-sm font-medium">
+                        <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
+                        Loading your usage data...
+                    </p>
+                ) : (
+                    <>
+                        <div className="flex items-center gap-1.25">
+                            <strong className="font-semibold text-gray-800">{formatBytes(size)}</strong>
+                            <p className="text-sm font-medium">used, of {formatBytes(limit)} available</p>
+                        </div>
+
+                        <progress value={size} max={limit}></progress>
+
+                        <Divider />
+
+                        <div>{total} uploads</div>                
+                    </>
+                )}
             </div>
-
-            {loading ? (
-                <p className="text-sm font-medium">
-                    <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
-                    Loading your usage data...
-                </p>
-            ) : (
-                <>
-                    <div className="flex items-center gap-1.25">
-                        <strong className="font-semibold text-gray-800">{formatBytes(size)}</strong>
-                        <p className="text-sm font-medium">used, of {formatBytes(limit)} available</p>
-                    </div>
-
-                    <progress value={size} max={limit}></progress>
-
-                    <Divider />
-
-                    <div>{total} uploads</div>                
-                </>
-            )}
         </div>
     );
 }
