@@ -64,7 +64,7 @@ export default function Home() {
 
             if (!uploadid.length) return;
 
-            const url = await getUploadURL(`uploads/${uploadid}/${title}`);
+            const url = await getUploadURL(uploadid, title);
 
             if (!url.length) return;
     
@@ -154,8 +154,8 @@ export default function Home() {
         return data.accessid ?? "";
     }
 
-    async function getUploadURL(path: string) {
-        const response = await fetch(`/api/uploads/url?filename=${path}`);
+    async function getUploadURL(uploadid: string, filename: string) {
+        const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}`);
         const data: any = await response.json();
 
         if (!response.ok) {
