@@ -27,7 +27,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const user = await getUserByEmailAddress(email);
     const credentials = await createJWT(user);
 
-    response.cookies.set("token", credentials.token, {
+    response.cookies.set("token", credentials, {
         httpOnly: true,
         secure: true,
         maxAge: 3155760000

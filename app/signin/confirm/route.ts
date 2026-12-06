@@ -25,7 +25,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const credentials = await createJWT(user);
     const response = NextResponse.redirect(new URL("/", request.url));
 
-    response.cookies.set("token", credentials.token, {
+    response.cookies.set("token", credentials, {
         httpOnly: true,
         secure: true,
         sameSite: "lax",
