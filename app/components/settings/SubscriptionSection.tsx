@@ -54,8 +54,8 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                 ) : (
                     <Panel classes="flex justify-between items-center">
                         <div>
-                            <strong className="block text-gray-800 font-semibold">{subscription ? "Plus" : "Free"}</strong>
-                            <p className="block text-sm font-medium">{subscription ? `Subscribed on ${formatStripeDate(subscription.created * 1000)} · Renews at $2.00/month` : "You do not have an active subscription"}</p>
+                            <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200" : "text-gray-800"}`}>{subscription ? "Plus" : "Free"}</strong>
+                            <p className="block text-sm font-medium">{subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at $2.00/month` : "You do not have an active subscription"}</p>
                         </div>
 
                         {subscription ? (
@@ -118,8 +118,8 @@ function Invoice({ amount, created, currency, status }: any) {
     return (
         <Panel classes="flex justify-between items-center">
             <div>
-                <strong className="block text-lg font-semibold text-gray-800">{getCurrencySymbol(currency)}{amount / 100}</strong>
-                <div>{formatStripeDate(created * 1000)}</div>
+                <strong className="block text-gray-800 font-semibold">{getCurrencySymbol(currency)}{amount / 100}</strong>
+                <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
             </div>
 
             <div className={`text-xs uppercase leading-none px-1 py-0.5 rounded-full border select-none ${statusClasses}`}>{status}</div>

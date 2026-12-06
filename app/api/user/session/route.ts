@@ -55,12 +55,13 @@ export async function POST(request: Request): Promise<NextResponse> {
             const credentials = await createJWT({
                 ...user,
                 subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
-                country
+                country,
+                timestamp: new Date().getTime()
             });
             
             const response = NextResponse.json({ success: true, usingPassword: true }, { status: 200 });
 
-            response.cookies.set("token", credentials.token, {
+            response.cookies.set("token", credentials, {
                 httpOnly: true,
                 secure: true,
                 maxAge: 2592000

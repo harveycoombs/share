@@ -53,7 +53,7 @@ export default function Settings({ onClose }: Properties) {
                             <div>
                                 <strong className="block text-sm leading-none font-semibold text-gray-800">{user.name ?? "Unknown User"}</strong>
                                 <div className={`w-fit text-[0.6rem] uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${user.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"} mt-1`}>
-                                    {user.ubscriptionStartDate ? "Pro" : "Free"}
+                                    {user.subscriptionStartDate?.length ? "Pro" : "Free"}
                                 </div>
                             </div>
                         </button>

@@ -237,3 +237,19 @@ export async function getUserSecurity(userid: string) {
 
     return { usingPassword: !!result.using_password, usingTOTP: !!result.using_totp };
 }
+
+export async function getUserUpdatedDate(userid: string): Promise<number|null> {
+     const number = await db()
+          .prepare("SELECT updated_at FROM users WHERE user_id = ?")
+          .bind(userid)
+          .first<number|null>("updated_at");
+
+     return number;
+}
+
+export async function getSessionUser(userid: string): Promise<any> {
+     return db()
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE user_id = ? AND status < 3")
+          .bind(userid)
+          .first();
+}

@@ -17,5 +17,5 @@ export async function GET() {
 
     const invoices = await getInvoices(user.stripe_customer_id);
 
-    return NextResponse.json({ subscription, invoices }, { status: 200 });
+    return NextResponse.json({ subscription, invoices, subscriptions, customerid: user.stripe_customer_id }, { status: 200 });
 }

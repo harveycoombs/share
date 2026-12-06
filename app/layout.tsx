@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { cookies } from "next/headers";
 
@@ -20,27 +20,35 @@ const font = Geist({
 const description = "The no-frills file sharing service.";
 
 export const metadata: Metadata = {
+    metadataBase: new URL("https://www.share.surf"),
     title: `Share · ${packageJson.version}`,
-    description: description,
-    icons: { icon: "/images/icon.png" },
+    description,
+    icons: {
+        icon: "/images/icon.png",
+        apple: { url: "/images/icon.png", sizes: "180x180" }
+    },
     openGraph: {
         title: "Share",
-        description: description,
-        url: "https://www.share.surf",
+        description,
+        url: "/",
         images: [{
-            url: "https://www.share.surf/images/splash.png",
+            url: "/images/splash.png",
             width: 1200,
             height: 630,
             alt: "Share splash image"
         }],
-        type: "website",
+        type: "website"
     },
     twitter: {
         card: "summary_large_image",
         title: "Share",
-        description: description,
-        creator: "theharveycoombs",
+        description,
+        creator: "@theharveycoombs"
     }
+};
+
+export const viewport: Viewport = {
+    themeColor: "#1556F5"
 };
 
 export default async function RootLayout({
@@ -48,19 +56,11 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const cookieJar = await cookies();
-    const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const token = (await cookies()).get("token")?.value;
+    const user = token ? await authenticate(token) : null;
 
     return (
         <html lang="en">
-            <head>
-                <meta name="theme-color" content="#1556F5" />
-
-                <link rel="apple-touch-icon" sizes="180x180" href="/images/icon.png" />
-                <link rel="canonical" href="https://www.share.surf" />
-            </head>
-
             <body className={`${font.className} antialiased h-screen bg-white text-gray-400 overflow-x-hidden dark:bg-neutral-950 dark:text-neutral-400`}>
                 <UserProvider user={user}>
                     <Header />

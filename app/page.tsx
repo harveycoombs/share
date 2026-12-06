@@ -258,12 +258,12 @@ export default function Home() {
         <main className="min-page-height flex flex-col items-center justify-center gap-20" onDragOver={handleDragOverEvent} onDragEnter={handleDragEnterEvent} onDragLeave={handleDragLeaveEvent} onDrop={handleDropEvent}>
             <section className="max-sm:w-full max-sm:px-4">
                 <div className="mb-16">
-                    {user?.subscriptionStartDate ? (
+                    {user?.subscriptionStartDate?.length ? (
                         <PremiumLogo 
                             width={389} 
                             height={50}
                             className="w-fit mx-auto select-none" 
-                            title={`Subscriber since ${user.subscriptionStartDate.toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "long" })}`} 
+                            title={`Subscriber since ${new Date(user.subscriptionStartDate).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "long" })}`} 
                         />
                     ) : <Logo width={364} height={50} className="w-fit mx-auto select-none" />}
 
@@ -341,7 +341,7 @@ export default function Home() {
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
-                                {!user?.subscriptionStartDate && (
+                                {!user?.subscriptionStartDate?.length && (
                                     <Button variant="plus" url="/plus">
                                         Get Plus
                                         <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
