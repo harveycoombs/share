@@ -48,7 +48,7 @@ export default function UsageSection({ onError }: any) {
                     <>
                         <div className="flex items-center gap-1.25">
                             <strong className="font-semibold text-gray-800">{formatBytes(size)}</strong>
-                            <p className="text-sm font-medium">used, of {formatBytes(limit)} available</p>
+                            <p className="text-xs font-medium">used, of {formatBytes(limit)} available</p>
                         </div>
 
                         <progress value={size} max={limit}></progress>
