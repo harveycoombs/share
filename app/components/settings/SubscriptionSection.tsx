@@ -17,8 +17,8 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
     const [invoices, setInvoices] = useState<any[]>([]);
 
     const [autoRenew, setAutoRenew] = useState<boolean>(true);
-    const [updating, setUpdating] = useState<boolean>(true);
-    const [cancelling, setCancelling] = useState<boolean>(true);
+    const [updating, setUpdating] = useState<boolean>(false);
+    const [cancelling, setCancelling] = useState<boolean>(false);
 
     async function getSubscription() {
         setSubscription(null);
