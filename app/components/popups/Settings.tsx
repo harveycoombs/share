@@ -59,6 +59,7 @@ export default function Settings({ onClose }: Properties) {
                             </div>
                         </button>
 
+                        <SidebarItem text="Usage" selected={section === "usage"} onClick={() => setSection("usage")} />
                         <SidebarItem text="Subscription" selected={section === "subscription"} onClick={() => setSection("subscription")} />
                         <SidebarItem text="Notifications" selected={section === "notifications"} onClick={() => setSection("notifications")} />
                         <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
