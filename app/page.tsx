@@ -175,6 +175,7 @@ export default function Home() {
         setUploadTime("");
         setLoading(false);
         setPassword("");
+        setCaptchaToken("");
 
         if (uploader.current) {
             uploader.current.value = "";
