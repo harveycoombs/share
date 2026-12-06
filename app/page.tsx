@@ -13,6 +13,7 @@ import UploadHistory from "@/app/components/popups/UploadHistory";
 import Field from "@/app/components/common/Field";
 import Notice from "@/app/components/common/Notice";
 import Panel from "@/app/components/common/Panel";
+import Menu from "@/app/components/common/Menu";
 import AccountPrompt from "@/app/components/popups/AccountPrompt";
 import { formatTime } from "@/lib/utils";
 import { UserContext } from "./context/UserContext";
@@ -28,6 +29,8 @@ export default function Home() {
     const [progress, setProgress] = useState<number>(0);
     const [password, setPassword] = useState<string>("");
     const [passwordFieldIsVisible, setPasswordFieldVisibility] = useState<boolean>(false);
+    const [expiration, setExpiration] = useState<number>(86400);
+    const [customExpiration, setCustomExpiration] = useState<number>(0);
     const [uploadTime, setUploadTime] = useState<string>("");
     const [historyIsVisible, setHistoryVisibility] = useState<boolean>(false);
     const [sessionExists, setSessionExistence] = useState<boolean>(false);
@@ -134,7 +137,7 @@ export default function Home() {
 
         const response = await fetch("/api/uploads", {
             method: "POST",
-            body: JSON.stringify({ title, size, contentType, password, total: files.length, captchaToken: captcha })
+            body: JSON.stringify({ title, size, contentType, password, total: files.length, captchaToken: captcha, expiration: customExpiration || expiration }),
         });
 
         const data: any = await response.json();
@@ -255,6 +258,12 @@ export default function Home() {
         uploader.current?.click();
     }, [uploader]);
 
+    useEffect(() => {
+        if (expiration) {
+            setCustomExpiration(0);
+        }
+    }, [expiration]);
+
     return (
         <main className="min-page-height flex flex-col items-center justify-center gap-20" onDragOver={handleDragOverEvent} onDragEnter={handleDragEnterEvent} onDragLeave={handleDragLeaveEvent} onDrop={handleDropEvent}>
             <section className="max-sm:w-full max-sm:px-4">
@@ -351,10 +360,24 @@ export default function Home() {
                             </div>
                         </Panel>
 
-                        <div className={`text-sm font-medium leading-none flex ${user ? "justify-between max-sm:justify-center" : "flex-col items-center gap-2.75"}`}>
-                            <div>Expires after {user ? "48" : "24"} hours{!user && " (48 hours for registered users)"}</div>
+                        <div className="text-sm font-medium leading-none flex justify-between items-center">
+                            {user?.subscriptionStartDate?.length ? <div>Expires after 24 hours</div> : (
+                                <div className="flex items-center gap-1.5">
+                                    <span>Expires in</span>
+
+                                    <Menu padding="p-1.5" classes="w-22.5" defaultValue={expiration.toString()} onChange={(e: any) => setExpiration(parseInt(e.target.value))}>
+                                        <option value="86400">24 Hours</option>
+                                        <option value="172800">48 Hours</option>
+                                        <option value="604800">7 Days</option>
+                                        <option value="2592000">30 Days</option>
+                                        <option value="0">Custom</option>
+                                    </Menu>
+
+                                    {!expiration && <Field type="number" classes="w-22.5" padding="p-1.75" placeholder="Custom Expiration (s)" value={customExpiration} onChange={(e: any) => setCustomExpiration(parseInt(e.target.value))} />}
+                                </div>
+                            )}
                             <div className="hidden mx-2 max-sm:hidden">&middot;</div>
-                            <div>{user ? "750MB" : "250MB"} upload limit{!user && " (750MB for registered users)"}</div>
+                            <div>{user?.subscriptionStartDate?.length ? "10GB" : "1GB"} upload limit</div>
                         </div>
                     </div>
                 )}

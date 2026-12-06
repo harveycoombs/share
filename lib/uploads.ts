@@ -27,21 +27,24 @@ export async function getUploadHistory(userid: string, search: string = ""): Pro
      return results?.map(row => ({ ...row, available: 0 })) || [];
 }
 
-export async function insertUploadHistory(userid: string | null | undefined, title: string, ip: string, files: number, size: number, password: string, contentType: string): Promise<string> {
-     const passwordHash = password?.length ? await generateHash(password) : "";
-     
-     let accessid = generateRandomString();
-     
-     while (await checkAccessIDExists(accessid)) {
-          accessid = generateRandomString();
-     }
-     
-     const { meta } = await db()
-          .prepare("INSERT INTO uploads (upload_id, created_at, access_id, user_id, title, ip_address, files, size, password, content_type, views) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)")
-          .bind(crypto.randomUUID(), new Date().getTime(), accessid, userid ?? null, title, ip, files, size, passwordHash, contentType)
-          .run();
-     
-     return meta.changes ? accessid : "";
+export async function insertUploadHistory(userid: string | null | undefined, title: string, ip: string, files: number, size: number, password: string, contentType: string, expiration: number): Promise<string> {
+    const passwordHash = password?.length ? await generateHash(password) : "";
+
+    let accessid = generateRandomString();
+
+    while (await checkAccessIDExists(accessid)) {
+        accessid = generateRandomString();
+    }
+
+    const expiresAt = new Date();
+    expiresAt.setSeconds(expiresAt.getSeconds() + expiration);
+
+    const { meta } = await db()
+        .prepare("INSERT INTO uploads (upload_id, created_at, access_id, user_id, title, ip_address, files, size, password, content_type, views, expires_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)")
+        .bind(crypto.randomUUID(), new Date().getTime(), accessid, userid ?? null, title, ip, files, size, passwordHash, contentType, expiresAt.getTime())
+        .run();
+
+    return meta.changes ? accessid : "";
 }
 
 export async function deleteUpload(userid: string, id: string): Promise<boolean> {
