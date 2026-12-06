@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
 
                 const credentials = await createJWT(shareUser);
 
-                response.cookies.set("token", credentials.token, {
+                response.cookies.set("token", credentials, {
                     httpOnly: true,
                     secure: true,
                     maxAge: 3155760000
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
 
                 const credentials = await createJWT({ ...createdUser, avatar });
 
-                response.cookies.set("token", credentials.token, {
+                response.cookies.set("token", credentials, {
                     httpOnly: true,
                     secure: true,
                     maxAge: 3155760000

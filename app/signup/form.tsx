@@ -105,10 +105,10 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
 
-            {!success.length && <Label classes="block mt-2.5">Name</Label>}
+            {!success.length && <Label classes="block mt-2.5 mb-1">Name</Label>}
             {!success.length && <Field type="text" classes="block w-full" onInput={(e: any) => setName(e.target.value.trim())} />}
 
-            <Label classes="block mt-2.5">Email Address</Label>
+            <Label classes="block mt-2.5 mb-1">Email Address</Label>
             <Field type="email" classes="block w-full" readOnly={success.length > 0} defaultValue={initialEmail} onInput={(e: any) => setEmail(e.target.value.trim())} />
 
             <AnimatePresence>

@@ -27,7 +27,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const user = await getUserByEmailAddress(email);
     const credentials = await createJWT(user);
 
-    response.cookies.set("token", credentials.token, {
+    response.cookies.set("token", credentials, {
         httpOnly: true,
         secure: true,
         maxAge: 3155760000
@@ -36,20 +36,15 @@ export async function GET(request: Request): Promise<NextResponse> {
     return response;
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
+export async function POST(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await authenticate(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
-    const data:any = await request.json();
-    const email = data.email ?? "";
-
-    if (!email.length) return NextResponse.json({ error: "Missing email address." }, { status: 400 });
-
     const secret = authenticator.generateSecret();
-    const otpauth = authenticator.keyuri(email, "Share.surf", secret);
+    const otpauth = authenticator.keyuri(user.email_address, "Share.surf", secret);
     const qr = await qrcode.toDataURL(otpauth);
 
     const updated = await updateUserTOTPSettings(user.user_id, secret);
@@ -59,13 +54,13 @@ export async function POST(request: Request): Promise<NextResponse> {
 
         resend.emails.send({
             from: "noreply@share.surf",
-            to: email,
+            to: user.email_address,
             subject: "Share.surf - 2FA Enabled",
             html: "TOTP 2-factor authentication has been enabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
         });
     }
 
-    return NextResponse.json({ qr });
+    return NextResponse.json({ qr, secret });
 }
 
 export async function DELETE(_: Request): Promise<NextResponse> {

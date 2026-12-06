@@ -14,6 +14,7 @@ interface User {
      totp_secret?: string;
      discord?: string;
      status?: UserStatus;
+     stripe_customer_id?: string;
 }
 
 export enum UserStatus {
@@ -34,7 +35,7 @@ export async function getUserByID(userid: string): Promise<User|null> {
 
 export async function getUserByEmailAddress(emailAddress: string): Promise<any> {
      const user = await db()
-          .prepare("SELECT user_id, name, email_address FROM users WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE lower(email_address) = lower(?) AND status < 3")
           .bind(emailAddress)
           .first();
 
@@ -214,4 +215,41 @@ export async function resetPassword(emailAddress: string, code: number, password
           .run();
      
      return !!meta.changes;
+}
+
+export async function updateUserStripeCustomerID(userid: string, customerid: string): Promise<boolean> {
+    const { meta } = await db()
+        .prepare("UPDATE users SET stripe_customer_id = ? WHERE user_id = ?")
+        .bind(userid)
+        .bind(customerid)
+        .run();
+
+    return !!meta.changes;
+}
+
+export async function getUserSecurity(userid: string) {
+    const result = await db()
+        .prepare("SELECT LENGTH(password) AS using_password, LENGTH(totp_secret) AS using_totp FROM users WHERE user_id = ?")
+        .bind(userid)
+        .first<{ using_password: number | null, using_totp: number | null }>();
+
+    if (!result) return { usingPassword: false, usingTOTP: false };
+
+    return { usingPassword: !!result.using_password, usingTOTP: !!result.using_totp };
+}
+
+export async function getUserUpdatedDate(userid: string): Promise<number|null> {
+     const number = await db()
+          .prepare("SELECT updated_at FROM users WHERE user_id = ?")
+          .bind(userid)
+          .first<number|null>("updated_at");
+
+     return number;
+}
+
+export async function getSessionUser(userid: string): Promise<any> {
+     return db()
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE user_id = ? AND status < 3")
+          .bind(userid)
+          .first();
 }

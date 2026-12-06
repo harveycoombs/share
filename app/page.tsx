@@ -1,11 +1,13 @@
 "use client";
 import { useState, useRef, useEffect, useCallback, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClockRotateLeft, faStopwatch, faKey, faXmark, faFolderPlus, faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import { faClockRotateLeft, faStopwatch, faKey, faXmark, faPlus, faFolderPlus, faCircleNotch } from "@fortawesome/free-solid-svg-icons";
 import { AnimatePresence, motion } from "motion/react";
 import JSZip from "jszip";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
 
 import Logo from "@/app/components/common/Logo";
+import PremiumLogo from "@/app/components/common/PremiumLogo";
 import Button from "@/app/components/common/Button";
 import UploadHistory from "@/app/components/popups/UploadHistory";
 import Field from "@/app/components/common/Field";
@@ -14,7 +16,6 @@ import Panel from "@/app/components/common/Panel";
 import AccountPrompt from "@/app/components/popups/AccountPrompt";
 import { formatTime } from "@/lib/utils";
 import { UserContext } from "./context/UserContext";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
 
 export default function Home() {
     const user = useContext(UserContext);
@@ -257,7 +258,15 @@ export default function Home() {
         <main className="min-page-height flex flex-col items-center justify-center gap-20" onDragOver={handleDragOverEvent} onDragEnter={handleDragEnterEvent} onDragLeave={handleDragLeaveEvent} onDrop={handleDropEvent}>
             <section className="max-sm:w-full max-sm:px-4">
                 <div className="mb-16">
-                    <Logo width={300} height={42} className="w-fit mx-auto select-none" />
+                    {user?.subscriptionStartDate?.length ? (
+                        <PremiumLogo 
+                            width={389} 
+                            height={50}
+                            className="w-fit mx-auto select-none" 
+                            title={`Subscriber since ${new Date(user.subscriptionStartDate).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "long" })}`} 
+                        />
+                    ) : <Logo width={364} height={50} className="w-fit mx-auto select-none" />}
+
                     <h2 className="block text-lg text-gray-900 font-medium mt-4 text-center dark:text-white">The no-frills file sharing service</h2>
                 </div>
 
@@ -293,7 +302,10 @@ export default function Home() {
 
                 {loading && progress >= 100 && (
                     <div className="w-115 mx-auto text-center max-sm:w-full">
-                        <div className="flex items-center justify-center gap-1.5 font-semibold"><FontAwesomeIcon icon={faCircleNotch} className="text-xl animate-spin" /><span className="text-lg">Finalising</span></div>
+                        <div className="flex items-center justify-center gap-1.5 font-semibold">
+                            <FontAwesomeIcon icon={faCircleNotch} className="text-xl animate-spin" />
+                            <span className="text-lg">Finalising</span>
+                        </div>
                     </div>
                 )}
 
@@ -329,23 +341,10 @@ export default function Home() {
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
-                                {passwordFieldIsVisible ? (
-                                    <div className={`relative${passwordFieldIsVisible ? " max-sm:w-full max-sm:grow" : ""}`}>
-                                        <Field 
-                                            type="password"
-                                            placeholder="Password"
-                                            classes={passwordFieldIsVisible ? "max-sm:w-full max-sm:grow-1" : ""}
-                                            readOnly={!sessionExists}
-                                            onChange={(e: any) => setPassword(e.target.value)}
-                                        />
-
-                                        <div className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-300 leading-none cursor-pointer duration-150 hover:text-gray-400 active:text-gray-500" onClick={() => setPasswordFieldVisibility(false)}>
-                                            <FontAwesomeIcon icon={faXmark} className="text-base" />
-                                        </div> 
-                                    </div>
-                                ) : (
-                                    <Button variant="secondary" padding="py-3.25 px-2.75" title={sessionExists ? "Set Upload Password" : "Sign In To Set Upload Password"} onClick={() => sessionExists ? setPasswordFieldVisibility(sessionExists) : setAccountPromptVisibility(true)}>
-                                        <FontAwesomeIcon icon={faKey} className="text-base" />
+                                {!user?.subscriptionStartDate?.length && (
+                                    <Button variant="plus" url="/plus">
+                                        Get Plus
+                                        <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
                                     </Button>
                                 )}
                             </div>
@@ -367,6 +366,7 @@ export default function Home() {
                 ref={uploader}
                 onInput={(e: any) => setFiles(e.target.files)}
             />
+
             <AnimatePresence>
                 {historyIsVisible && sessionExists && <UploadHistory onClose={() => setHistoryVisibility(false)} />}
             </AnimatePresence>

@@ -13,6 +13,8 @@ If you wish to run Share yourself, follow the instructions below.
 ### 1. Create a .env file in the root of the repository
 Follow the structure provided below, with your own credentials.
 ```
+NEXTJS_ENV=
+
 JWT_SECRET=
 
 RESEND_API_KEY=
@@ -28,6 +30,12 @@ DISCORD_CLIENT_ID=
 DISCORD_CLIENT_SECRET=
 
 ADMIN_EMAIL=
+
+STRIPE_SECRET_KEY=
+STRIPE_PRODUCT_ID=
+STRIPE_WEBHOOK_SECRET=
+
+BANNED_EMAIL_DOMAINS=
 ```
 
 ### 2. Install Dependencies

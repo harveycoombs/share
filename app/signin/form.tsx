@@ -110,7 +110,7 @@ export default function LoginForm() {
                {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
                {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
      
-               <Label classes="block mt-2.5">Email Address</Label>
+               <Label classes="block mt-2.5 mb-1">Email Address</Label>
                <Field type="email" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setEmailAddress(e.target.value)} />
      
      		{usingPassword && (
@@ -119,8 +119,8 @@ export default function LoginForm() {
      				animate={{ opacity: 1, height: "auto" }}
      				transition={{ duration: 0.5, ease: "easeInOut" }}
      			>
-                         <Label classes="block mt-2.5">Password</Label>
-                         <Field type="password" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setPassword(e.target.value)} />				
+                        <Label classes="block mt-2.5 mb-1">Password</Label>
+                        <Field type="password" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setPassword(e.target.value)} />				
      			</motion.div>
      		)}
      

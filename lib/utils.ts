@@ -21,8 +21,8 @@ export function generateRandomString(length: number = 8): string {
     return result;
 }
 
-export function formatNumber(raw: number): string {
-    const formatter = new Intl.NumberFormat("en-US");
+export function formatNumber(raw: number, locale: string = "en-GB"): string {
+    const formatter = new Intl.NumberFormat(locale);
     return formatter.format(raw);
 }
 
@@ -39,6 +39,67 @@ export function formatTime(ms: number): string {
             return `${ms}ms`;
     }
 }
+
 export function normalizeEmail(emailAddress: string): string {
     return (emailAddress ?? "").trim().toLowerCase();
+}
+
+export function checkEmailFormatIsValid(emailAddress: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
+}
+
+export function checkEmailDomainIsProhibited(emailAddress: string): boolean {
+    const domains = (process.env.BANNED_EMAIL_DOMAINS ?? "").split(",");
+    return domains.includes(emailAddress.trim().toLowerCase().split("@")[1]);
+}
+
+export function getCurrencySymbol(currency: string): string {
+    switch (currency) {
+        case "gbp":
+            return "£";
+        case "usd":
+        case "cad":
+        case "aud":
+        case "nzd":
+            return "$";
+        case "eur":
+            return "€";
+        case "jpy":
+            return "¥";
+        default:
+            return currency.toUpperCase();
+    }
+}
+
+export function determineCurrency(countryCode: string): string {
+    switch (countryCode?.trim()?.toLowerCase()) {
+        case "us":
+            return "usd";
+        case "ca":
+            return "cad";
+        case "au":
+            return "aud";
+        case "nz":
+            return "nzd";
+        default:
+            return "gbp";            
+    }
+}
+
+export function formatStripeDate(created: number): string {
+    return new Date(created * 1000).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" });
+}
+
+export async function geolocateIP(ip: string|null): Promise<string> {
+     if (!ip?.length) return "GB";
+
+     try {
+          const response = await fetch(`https://api.country.is/${ip}`);
+          const { country }: any = await response.json();
+     
+          return country?.toUpperCase() || "GB";
+     } catch (ex: any) {
+          console.error(ex);
+          return "GB";
+     }
 }

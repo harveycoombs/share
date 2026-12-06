@@ -8,5 +8,5 @@ interface Properties {
 
 export default function Label({ children, classes = "", error, warning, ...rest }: Properties) {
     const textColor = error ? "text-red-500" : warning ? "text-amber-500" : "text-gray-400 dark:text-zinc-500";
-    return <label className={`block text-xs font-medium ${textColor} select-none mb-1 ${classes}`} {...rest}>{children}</label>;
+    return <label className={`block text-xs font-medium ${textColor} select-none ${classes}`} {...rest}>{children}</label>;
 }
