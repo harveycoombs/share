@@ -119,3 +119,15 @@ export async function getUserUpload(userid: string, id: string): Promise<{ acces
           .bind(userid, id)
           .first<{ access_id: string, title: string }>();
 }
+
+export async function getTotalUploadsThisMonth(userid: string): Promise<{ total: number, size: number } | null> {
+    const now = new Date();
+    const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+    const result = await db()
+        .prepare("SELECT COUNT(*) AS total, SUM(size) AS size FROM uploads WHERE user_id = ? AND created_at >= ?")
+        .bind(userid, currentMonth)
+        .first<{ total: number, size: number }>();
+
+    return result;
+}

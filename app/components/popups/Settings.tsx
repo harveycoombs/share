@@ -10,6 +10,7 @@ import Notice from "@/app/components/common/Notice";
 import { UserContext } from "@/app/context/UserContext";
 
 import AccountSection from "@/app/components/settings/AccountSection";
+import UsageSection from "@/app/components/settings/UsageSection";
 import SubscriptionSection from "@/app/components/settings/SubscriptionSection";
 import NotificationsSection from "@/app/components/settings/NotificationsSection";
 import PrivacySection from "@/app/components/settings/PrivacySection";
@@ -21,7 +22,7 @@ interface Properties {
 export default function Settings({ onClose }: Properties) {
     const user = useContext(UserContext);
 
-    const [section, setSection] = useState<"account"|"subscription"|"notifications"|"privacy">("account");
+    const [section, setSection] = useState<"account"|"usage"|"subscription"|"notifications"|"privacy">("account");
     const [error, setError] = useState<string>("");
     const [warning, setWarning] = useState<string>("");
     const [success, setSuccess] = useState<string>("");
@@ -72,6 +73,7 @@ export default function Settings({ onClose }: Properties) {
                     {error.length > 0 && <Notice color="red">{error}</Notice>}
 
                     {section === "account" && <AccountSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
+                    {section === "usage" && <UsageSection onError={setError} />}
                     {section === "subscription" && <SubscriptionSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "notifications" && <NotificationsSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "privacy" && <PrivacySection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
