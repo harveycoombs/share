@@ -27,7 +27,7 @@ export default function Settings({ onClose }: Properties) {
 
     const [section, setSection] = useState<"account"|"usage"|"subscription"|"notifications"|"privacy">("account");
     const [error, setError] = useState<string>("");
-    const [warning, setWarning] = useState<string>("");
+    const [warning, setWarning] = useState<string|React.ReactNode>("");
     const [success, setSuccess] = useState<string>("");
     const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
@@ -41,6 +41,10 @@ export default function Settings({ onClose }: Properties) {
 
     return user ? (
         <Popup title="Settings" classes="w-200 max-md:w-full" onClose={onClose}>
+            {success.length > 0 && <Notice color="green" classes="mt-3">{success}</Notice>}
+            {warning && warning != "" && <Notice color="amber" classes="mt-3">{warning}</Notice>}
+            {error.length > 0 && <Notice color="red" classes="mt-3">{error}</Notice>}
+
             <div className="w-full flex gap-3 pt-3">
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
@@ -79,10 +83,6 @@ export default function Settings({ onClose }: Properties) {
                 </Panel>
 
                 <div className="w-full shrink">
-                    {success.length > 0 && <Notice color="green">{success}</Notice>}
-                    {warning.length > 0 && <Notice color="amber">{warning}</Notice>}
-                    {error.length > 0 && <Notice color="red">{error}</Notice>}
-
                     {section === "account" && <AccountSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "usage" && <UsageSection onClose={onClose} onError={setError} />}
                     {section === "subscription" && <SubscriptionSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}

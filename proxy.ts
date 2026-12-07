@@ -6,7 +6,7 @@ import { authenticate, createJWT } from "@/lib/jwt";
 import { getUserUpdatedDate, getSessionUser } from "@/lib/users";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 
-const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/mfa", "/plus", "/checkout"];
+const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/mfa", "/plus", "/checkout", "/verify"];
 
 const TOKEN_COOKIE_OPTIONS = {
 	httpOnly: true,

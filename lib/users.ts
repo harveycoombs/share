@@ -124,10 +124,10 @@ export async function updateUserPasswordByEmail(emailAddress: string, password: 
      return !!meta.changes;
 }
 
-export async function updateUserStatus(userid: string, status: UserStatus): Promise<boolean> {
+export async function updateUserStatus(identifier: string, status: UserStatus): Promise<boolean> {
      const { meta } = await db()
-          .prepare("UPDATE users SET status = ? WHERE user_id = ?")
-          .bind(status, userid)
+          .prepare("UPDATE users SET status = ? WHERE user_id = ? OR email_address = ?")
+          .bind(status, identifier, identifier)
           .run();
 
      return !!meta.changes;

@@ -14,22 +14,20 @@ import Settings from "@/app/components/popups/Settings";
 import Panel from "@/app/components/common/Panel";
 import Icon from "@/app/components/common/Icon";
 
-const EXCLUDED_PATHS = ["/signin", "/signup", "/mfa"];
-
 export default function Header() {
     const router = useRouter();
     const path = usePathname();
     const user = useContext(UserContext);
 
-    const isExcludedPath = EXCLUDED_PATHS.some((excludedPath: string) => path.startsWith(excludedPath));
-
-    if (user && isExcludedPath) {
+    if (user && (path.startsWith("/signin") || path == "/signup")) {
         router.push("/");
-    } else if (isExcludedPath) return null;
+    }
 
     const [settingsAreVisible, setSettingsVisibility] = useState<boolean>(false);
 
     const avatarLabel = useMemo(() => `${user?.name} (You)`, [user]);
+
+    if (path.startsWith("/signin") || path == "/signup" || path == "/mfa" || "/verify") return null;
     
     return (
         <motion.header

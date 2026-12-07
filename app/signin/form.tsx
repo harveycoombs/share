@@ -26,46 +26,6 @@ export default function LoginForm() {
         setSuccess("");
     }
 
-    async function login(e?: any) {
-        e?.preventDefault();
-
-        setLoading(true);
-        setSuccess("");
-        setError("");
-        setWarning("");
-
-        if (!email?.length) {
-            setWarning("Missing email address");
-            setLoading(false);
-            return;
-        }
-
-        const response = await fetch("/api/user/session", {
-            method: "POST",
-            body: JSON.stringify({ email, password })
-        });
-
-        const { destination, error }: any = await response.json();
-
-        setLoading(false);
-
-        switch (response.status) {
-            case 200:
-            case 201:
-            case 404:
-                window.location.href = destination;
-                break;
-            case 400:
-            case 401:
-            case 403:
-                setWarning(error);
-                break;
-            default:
-                setError(error);
-                break;
-        }
-    }
-
     async function check(e: any) {
         e.preventDefault();
 
@@ -98,6 +58,47 @@ export default function LoginForm() {
         setValidEmail(usingPassword);
 
         setLoading(false);
+    }
+
+    async function login(e?: any) {
+        e?.preventDefault();
+
+        setLoading(true);
+        setSuccess("");
+        setError("");
+        setWarning("");
+
+        if (!email?.length) {
+            setWarning("Missing email address");
+            setLoading(false);
+            return;
+        }
+
+        const response = await fetch("/api/user/session", {
+            method: "POST",
+            body: JSON.stringify({ email, password })
+        });
+
+        const { destination, error }: any = await response.json();
+
+        setLoading(false);
+
+        switch (response.status) {
+            case 200:
+            case 201:
+            case 404:
+                router.push(destination);
+                router.refresh();
+                break;
+            case 400:
+            case 401:
+            case 403:
+                setWarning(error);
+                break;
+            default:
+                setError(error);
+                break;
+        }
     }
 
     return (

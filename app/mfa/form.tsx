@@ -56,6 +56,7 @@ export default function AuthenticationForm() {
 
         setSuccess("Success! You will be redirected shortly.");
         router.push("/");
+        router.refresh();
     }
 
     function handleDigitInput(e: any, index: number) {
