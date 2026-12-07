@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 
 import Button from "@/app/components/common/Button";
@@ -8,6 +9,8 @@ import Label from "@/app/components/common/Label";
 import Notice from "@/app/components/common/Notice";
 
 export default function LoginForm() {
+    const router = useRouter();
+
     const [email, setEmailAddress] = useState<string>("");
     const [password, setPassword] = useState<string>("");
 
@@ -16,6 +19,12 @@ export default function LoginForm() {
     const [error, setError] = useState<string>("");
     const [warning, setWarning] = useState<string>("");
     const [validEmail, setValidEmail] = useState<boolean>(false);
+
+    function resetFeedback() {
+        setError("");
+        setWarning("");
+        setSuccess("");
+    }
 
     async function login(e?: any) {
         e?.preventDefault();
@@ -92,7 +101,7 @@ export default function LoginForm() {
     }
 
     return (
-        <form className="w-75.5" onSubmit={validEmail ? login : check}>
+        <form className="w-75.5" onSubmit={validEmail ? login : check} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}

@@ -13,9 +13,9 @@ export default function Auth() {
                     </Link>
           
                     <strong className="block font-semibold text-gray-900 text-xl text-center mt-2 select-none dark:text-white">Multi-Factor Authentication</strong>
-                    <p className="font-medium text-center select-none mb-7">Enter the code shown in your authenticator app</p>
+                    <p className="font-medium text-center select-none mb-7">Enter the code shown in your authenticator</p>
      
-                    <Panel>
+                    <Panel classes="w-fit mx-auto">
                         <AuthenticationForm />
                     </Panel>
             </section>

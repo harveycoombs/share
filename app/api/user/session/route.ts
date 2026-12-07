@@ -32,7 +32,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const success = await verifyCredentials(email, password);
         if (!success) return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
 
-        const TOTPSecret = await getUserTOTPSecret(user.user_id);
+        const TOTPSecret = await getUserTOTPSecret(email);
 
         if (TOTPSecret?.length) {
             const response = NextResponse.json({ success: true, destination: "/mfa" }, { status: 200 });

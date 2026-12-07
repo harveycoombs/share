@@ -1,6 +1,8 @@
 "use client";
 import { useState, useContext, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
 
@@ -20,16 +22,21 @@ interface Properties {
 }
 
 export default function Settings({ onClose }: Properties) {
+    const router = useRouter();
     const user = useContext(UserContext);
 
     const [section, setSection] = useState<"account"|"usage"|"subscription"|"notifications"|"privacy">("account");
     const [error, setError] = useState<string>("");
     const [warning, setWarning] = useState<string>("");
     const [success, setSuccess] = useState<string>("");
+    const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
     const logout = useCallback(async () => {
+        setLoggingOut(true);
         await fetch("/api/user/session", { method: "DELETE" });
-        window.location.reload();
+
+        setLoggingOut(false);
+        router.refresh();
     }, []);
 
     return user ? (
@@ -65,7 +72,10 @@ export default function Settings({ onClose }: Properties) {
                         <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
                     </div>
 
-                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>Log out</button>
+                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>
+                        {loggingOut && <FontAwesomeIcon icon={faXmark} className="animate-spin mr-1.25" />}
+                        Sign{loggingOut && "ing"} out
+                    </button>
                 </Panel>
 
                 <div className="w-full shrink">
