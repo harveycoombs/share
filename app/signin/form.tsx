@@ -15,7 +15,7 @@ export default function LoginForm() {
     const [success, setSuccess] = useState<string>("");
     const [error, setError] = useState<string>("");
     const [warning, setWarning] = useState<string>("");
-    const [usingPassword, setUsingPassword] = useState<boolean>(false);
+    const [validEmail, setValidEmail] = useState<boolean>(false);
 
     async function login(e?: any) {
         e?.preventDefault();
@@ -36,18 +36,13 @@ export default function LoginForm() {
             body: JSON.stringify({ email, password })
         });
 
-        const { usingPassword, error }: any = await response.json();
+        const { error }: any = await response.json();
 
         setLoading(false);
 
         switch (response.status) {
             case 200:
             case 201:
-                if (!usingPassword) {
-                    setSuccess("A sign-in link has been sent to your email.");
-                    return;
-                }
-
                 window.location.href = "/";
                 break;
             case 400:
@@ -68,7 +63,7 @@ export default function LoginForm() {
         e.preventDefault();
 
         setLoading(true);
-        setUsingPassword(false);
+        setValidEmail(false);
         setSuccess("");
         setError("");
         setWarning("");
@@ -93,19 +88,13 @@ export default function LoginForm() {
             return;
         }
 
-        setUsingPassword(usingPassword);
-
-        if (!usingPassword) {
-            setPassword("");
-            login();
-            return;
-        }
+        setValidEmail(usingPassword);
 
         setLoading(false);
     }
 
     return (
-        <form className="w-75.5" onSubmit={usingPassword ? login : check}>
+        <form className="w-75.5" onSubmit={validEmail ? login : check}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
@@ -113,7 +102,7 @@ export default function LoginForm() {
             <Label classes="block mt-2.5 mb-1">Email Address</Label>
             <Field type="email" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setEmailAddress(e.target.value)} />
 
-            {usingPassword && (
+            {validEmail && (
                 <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
