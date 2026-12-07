@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 
 import { verifyUserAuthCode, updateUserAuthCode, updateUserStatus, UserStatus } from "@/lib/users";
 
-export async function POST(request: Request): Promise<NextResponse> {
-    const { email, code }: any = await request.json();
+export async function GET(request: Request): Promise<NextResponse> {
+    const { searchParams } = new URL(request.url);
+    const email = searchParams.get("email") ?? "";
+    const code = searchParams.get("code") ?? "";
+    
     const verified = await verifyUserAuthCode(email, parseInt(code));
 
     if (!verified) return NextResponse.json({ error: "Invalid code." }, { status: 400 });

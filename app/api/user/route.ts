@@ -2,7 +2,7 @@ import { authenticate } from "@/lib/jwt";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus } from "@/lib/users";
+import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus, updateUserAuthCode } from "@/lib/users";
 import { generateCode, normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
@@ -83,7 +83,6 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     const name = (data.name ?? "").trim() || current.name;
     const email = normalizeEmail(data.emailAddress) || current.email_address;
 
-
     if (!name?.length || !email?.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
     if (!checkEmailFormatIsValid(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
@@ -95,15 +94,19 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     const updated = await updateUser(user.user_id, name, email);
 
     if (updated && user.email_address != email) {
+        await updateUserStatus(user.user_id, UserStatus.Unverified);
+
         try {
             const code = generateCode();
-            const updated = false;
+            const updated = await updateUserAuthCode(email, code);
 
             if (updated) {
+                const baseUrl = new URL(request.url).origin;
+
                 await sendEmail({
                     to: email,
                     subject: "Share.surf - Verification",
-                    html: `<p>Hello ${user.name},</p> <p>Your email address has been updated on <i>Share.surf</i>. Verify your new email address by entering the following code: <b>${code}</b></p>`
+                    html: `<p>Hello ${user.name},</p> <p>Your email address used for your <i>Share.surf</i> account has been changed. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
                 });
             }
         } catch (ex: any) {

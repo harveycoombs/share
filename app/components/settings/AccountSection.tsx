@@ -80,6 +80,9 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
             onError(error);
             return;
         }
+
+        onSuccess("Your details have been updated.");
+        getAccount();
     }
 
     async function handleAvatarUpload(e: any) {
@@ -108,7 +111,7 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
     async function resendVerificationEmail() {
         setResending(true);
 
-        const response = await fetch("/api/user/verify", { method: "PATCH" });
+        const response = await fetch("/api/user/verify/send", { method: "PATCH" });
         const { success, error }: any = await response.json();
 
         setResending(false);

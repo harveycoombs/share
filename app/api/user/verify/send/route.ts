@@ -16,14 +16,14 @@ export async function PATCH(request: Request) {
     const code = generateCode();
     const updated = await updateUserAuthCode(user.email_address, code);
 
-    const baseUrl = new URL(request.url).origin;
-
     try {
         if (updated) {
+            const baseUrl = new URL(request.url).origin;
+
             await sendEmail({
                 to: user.email_address,
                 subject: "Share.surf - Verification",
-                html: `<p>Hello ${user.name},</p> <p>Thank you for signing up to <i>Share.surf</i>. Log into your new account by <a href="${baseUrl}/signin/confirm?email=${encodeURIComponent(user.email_address)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                html: `<p>Hello ${user.name},</p> <p>Thank you for signing up to <i>Share.surf</i>. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(user.email_address)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
             });
         }
 

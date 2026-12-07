@@ -27,7 +27,7 @@ export default function Header() {
 
     const avatarLabel = useMemo(() => `${user?.name} (You)`, [user]);
 
-    if (path.startsWith("/signin") || path == "/signup" || path == "/mfa" || "/verify") return null;
+    if (path.startsWith("/signin") || path === "/signup" || path === "/mfa" || path === "/verify") return null;
     
     return (
         <motion.header
