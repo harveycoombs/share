@@ -74,7 +74,7 @@ export default function Settings({ onClose }: Properties) {
                     {error.length > 0 && <Notice color="red">{error}</Notice>}
 
                     {section === "account" && <AccountSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
-                    {section === "usage" && <UsageSection onError={setError} />}
+                    {section === "usage" && <UsageSection onClose={onClose} onError={setError} />}
                     {section === "subscription" && <SubscriptionSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "notifications" && <NotificationsSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "privacy" && <PrivacySection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}

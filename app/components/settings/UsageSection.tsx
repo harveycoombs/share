@@ -1,17 +1,22 @@
 import { useContext, useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import { AnimatePresence } from "motion/react";
 
 import { UserContext } from "@/app/context/UserContext";
 import { formatBytes } from "@/lib/utils";
 import Divider from "@/app/components/common/Divider";
+import Button from "@/app/components/common/Button";
+import UploadHistory from "@/app/components/popups/UploadHistory";
 
-export default function UsageSection({ onError }: any) {
+export default function UsageSection({ onClose, onError }: any) {
     const user = useContext(UserContext);
 
     const [loading, setLoading] = useState<boolean>(true);
     const [total, setTotal] = useState<number>(0);
     const [size, setSize] = useState<number>(0);
+
+    const [historyIsVisible, setHistoryIsVisible] = useState<boolean>(false);
     
     useEffect(() => {
         setLoading(true);
@@ -37,7 +42,7 @@ export default function UsageSection({ onError }: any) {
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
-                <strong className="block text-lg font-semibold text-gray-800">Your Usage</strong>
+                <strong className="block text-lg font-semibold text-gray-800">Your Usage &mdash; {new Date().toLocaleString(undefined, { year: "numeric", month: "short" })}</strong>
             
                 {loading ? (
                     <p className="text-sm font-medium">
@@ -55,10 +60,17 @@ export default function UsageSection({ onError }: any) {
 
                         <Divider />
 
-                        <div>{total} uploads</div>                
+                        <div className="flex items-center justify-between">
+                            <p>You have uploaded {total} items this month</p>
+                            <Button onClick={() => setHistoryIsVisible(true)}>View History</Button>
+                        </div>
                     </>
                 )}
             </div>
+
+            <AnimatePresence>
+                {historyIsVisible && <UploadHistory onClose={() => setHistoryIsVisible(false)} />}
+            </AnimatePresence>
         </div>
     );
 }
