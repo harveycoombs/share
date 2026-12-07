@@ -2,7 +2,7 @@
 import { useState, useContext, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
 
@@ -73,7 +73,7 @@ export default function Settings({ onClose }: Properties) {
                     </div>
 
                     <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>
-                        {loggingOut && <FontAwesomeIcon icon={faXmark} className="animate-spin mr-1.25" />}
+                        {loggingOut && <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />}
                         Sign{loggingOut && "ing"} out
                     </button>
                 </Panel>

@@ -129,7 +129,7 @@ export default function AuthenticationForm() {
         <form className="w-75.5" onSubmit={verify} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
-            {error.length > 0 && <Notice col    or="red" classes="mb-5">{error}</Notice>}
+            {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
 
             <Label classes="block mt-2.5 mb-1" error={!!error.length} warning={!!warning.length}>Authentication Code</Label>
             

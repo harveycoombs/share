@@ -1,9 +1,9 @@
 "use client";
-import { useState, useEffect, useCallback, useContext, useMemo } from "react";
+import { useState, useContext, useMemo } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { AnimatePresence } from "motion/react";
@@ -14,35 +14,22 @@ import Settings from "@/app/components/popups/Settings";
 import Panel from "@/app/components/common/Panel";
 import Icon from "@/app/components/common/Icon";
 
+const EXCLUDED_PATHS = ["/signin", "/signup", "/mfa"];
+
 export default function Header() {
+    const router = useRouter();
     const path = usePathname();
     const user = useContext(UserContext);
 
-    if (user && (path.startsWith("/signin") || path == "/signup")) {
-        window.location.href = "/";
-    }
+    const isExcludedPath = EXCLUDED_PATHS.some((excludedPath: string) => path.startsWith(excludedPath));
 
-    if (path.startsWith("/signin") || path == "/signup" || path == "/authenticate") return null;
+    if (user && isExcludedPath) {
+        router.push("/");
+    } else if (isExcludedPath) return null;
 
-    const [menuIsVisible, setMenuVisibility] = useState<boolean>(false);
     const [settingsAreVisible, setSettingsVisibility] = useState<boolean>(false);
 
-    const logout = useCallback(async () => {
-        await fetch("/api/user/session", { method: "DELETE" });
-        window.location.reload();
-    }, []);
-
     const avatarLabel = useMemo(() => `${user?.name} (You)`, [user]);
-
-    useEffect(() => {
-        document.addEventListener("click", closeMenu);
-        return () => document.removeEventListener("click", closeMenu);
-    }, []);
-
-    const closeMenu = useCallback((e: any) => {
-        if (e.target.matches("#menu, #menu *, #menu_button, #menu_button *")) return;
-        setMenuVisibility(false);
-    }, []);
     
     return (
         <motion.header
