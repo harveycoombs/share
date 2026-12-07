@@ -119,10 +119,11 @@ export default function AuthenticationForm() {
     }
 
     return (
-        <form className="w-full" onSubmit={verify} onInput={() => { setFeedback(null); setErrorExists(false); setWarningExists(false); }}>
+        <form className="w-75.5" onSubmit={verify} onInput={() => { setFeedback(null); setErrorExists(false); setWarningExists(false); }}>
             {feedback}
 
-            <Label classes="block mt-2.5" error={errorExists} warning={warningExists}>Authentication Code</Label>
+            <Label classes="block mt-2.5 mb-1" error={errorExists} warning={warningExists}>Authentication Code</Label>
+            
             <div className="w-full mt-2.5 grid grid-cols-6 gap-2">
                 <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={firstDigit} onInput={(e: any) => handleDigitInput(e, 0)} onPaste={handlePaste} />
                 <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={secondDigit} onInput={(e: any) => handleDigitInput(e, 1)} onPaste={handlePaste} />

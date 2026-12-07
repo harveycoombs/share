@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { authenticate } from "@/lib/jwt";
-import { updateUserAccessCode, getUserByEmailAddress, verifyCredentials } from "@/lib/users";
+import { updateUserAccessCode, getUserByEmailAddress, verifyCredentials, getUserTOTPSecret } from "@/lib/users";
 import sendEmail from "@/lib/email";
 import { createJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
@@ -34,6 +34,20 @@ export async function POST(request: Request): Promise<NextResponse> {
             const success = await verifyCredentials(email, password);
 
             if (!success) return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
+
+            const TOTPSecret = await getUserTOTPSecret(user.user_id);
+
+            if (TOTPSecret?.length) {
+                const response = NextResponse.json({ success: true, usingPassword: true }, { status: 200 });
+
+                response.cookies.set("email", user.email_address, {
+                    httpOnly: true,
+                    secure: true,
+                    maxAge: 3600
+                });
+            
+                return response;
+            }
 
             try {
                 const metadata = await getFileMetadata(`avatars/${user.user_id}`);

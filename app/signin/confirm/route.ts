@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { verifyUserAuthCode, updateUserAuthCode, verifyUserAccessCode, updateUserAccessCode, updateUserStatus, getUserByEmailAddress, UserStatus } from "@/lib/users";
+import { verifyUserAuthCode, updateUserAuthCode, verifyUserAccessCode, updateUserAccessCode, updateUserStatus, getUserByEmailAddress, getUserTOTPSecret, UserStatus } from "@/lib/users";
 import { createJWT } from "@/lib/jwt";
 
 export async function GET(request: Request): Promise<NextResponse> {
@@ -18,6 +18,20 @@ export async function GET(request: Request): Promise<NextResponse> {
         await updateUserStatus(user.user_id, UserStatus.Verified);
     } else if (await verifyUserAccessCode(email, code)) {
         await updateUserAccessCode(email, null);
+
+        const TOTPSecret = await getUserTOTPSecret(user.user_id);
+
+        if (TOTPSecret?.length) {
+            const response = NextResponse.json({ success: true, usingPassword: true }, { status: 200 });
+
+            response.cookies.set("email", user.email_address, {
+                httpOnly: true,
+                secure: true,
+                maxAge: 3600
+            });
+        
+            return response;
+        }
     } else {
         return NextResponse.redirect(new URL("/signin/error", request.url));
     }
