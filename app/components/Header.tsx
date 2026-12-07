@@ -3,7 +3,6 @@ import { useState, useContext, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { AnimatePresence } from "motion/react";
@@ -30,13 +29,7 @@ export default function Header() {
     if (path.startsWith("/signin") || path === "/signup" || path === "/mfa" || path === "/verify") return null;
     
     return (
-        <motion.header
-            initial={{ opacity: 0, y: -100 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -100 }}
-            transition={{ duration: 0.3, type: "spring", damping: 10, stiffness: 100 }}
-            className="p-5 flex justify-between items-center select-none"
-        >
+        <header className="p-5 flex justify-between items-center select-none">
             <Panel classes="backdrop-blur bg-white/10">
                 <Link href="/" className="duration-150 cursor-pointer select-none group hover:opacity-80 active:opacity-60" draggable={false}>
                     <Icon size={user ? 39 : 44} className="block duration-150 group-active:scale-97" />
@@ -79,6 +72,6 @@ export default function Header() {
             <AnimatePresence>
                 {settingsAreVisible && user && <Settings onClose={() => setSettingsVisibility(false)} />}
             </AnimatePresence>
-        </motion.header>
+        </header>
     );
 }
