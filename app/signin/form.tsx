@@ -36,22 +36,20 @@ export default function LoginForm() {
             body: JSON.stringify({ email, password })
         });
 
-        const { error }: any = await response.json();
+        const { destination, error }: any = await response.json();
 
         setLoading(false);
 
         switch (response.status) {
             case 200:
             case 201:
-                window.location.href = "/";
+            case 404:
+                window.location.href = destination;
                 break;
             case 400:
             case 401:
             case 403:
                 setWarning(error);
-                break;
-            case 404:
-                window.location.href = `/signup?email=${encodeURIComponent(email)}`;
                 break;
             default:
                 setError(error);

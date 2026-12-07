@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
         const user = await getUserByEmailAddress(email);
 
-        if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
+        if (!user) return NextResponse.json({ error: "User not found.", destination: `/signup?email=${encodeURIComponent(email)}` }, { status: 404 });
 
         const success = await verifyCredentials(email, password);
         if (!success) return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
@@ -35,7 +35,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const TOTPSecret = await getUserTOTPSecret(user.user_id);
 
         if (TOTPSecret?.length) {
-            const response = NextResponse.json({ success: true, usingPassword: true }, { status: 200 });
+            const response = NextResponse.json({ success: true, destination: "/mfa" }, { status: 200 });
 
             response.cookies.set("email", user.email_address, {
                 httpOnly: true,
@@ -70,7 +70,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             timestamp: new Date().getTime()
         });
         
-        const response = NextResponse.json({ success: true }, { status: 200 });
+        const response = NextResponse.json({ success: true, destination: "/" }, { status: 200 });
 
         response.cookies.set("token", credentials, {
             httpOnly: true,
