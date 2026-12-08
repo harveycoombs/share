@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { uploadFile } from "@/lib/storage";
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 import { cookies } from "next/headers";
 
 export async function PUT(request: any) {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 

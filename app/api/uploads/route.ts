@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getUserUpload } from "@/lib/uploads";
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 import { deleteFolder, moveFile } from "@/lib/storage";
 import { verifyCaptcha } from "@/lib/captcha";
 
@@ -11,7 +11,7 @@ export const maxRequestBodySize = "4gb";
 export async function GET(request: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
@@ -31,7 +31,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : 1073741824;
 
@@ -64,7 +64,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
@@ -85,7 +85,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 export async function DELETE(request: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 

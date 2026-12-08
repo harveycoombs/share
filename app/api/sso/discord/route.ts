@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fetch from "node-fetch";
 
 import { createUser, emailExists, getUserByEmailAddress, getUserDiscordIDFromEmail } from "@/lib/users";
-import { createJWT } from "@/lib/jwt";
+import { encodeJWT } from "@/lib/jwt";
 import { uploadFile } from "@/lib/storage";
 
 export async function GET(request: NextRequest) {
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
             if (existingid == user.id) {
                 const shareUser = await getUserByEmailAddress(user.email);
 
-                const credentials = await createJWT(shareUser);
+                const credentials = await encodeJWT(shareUser);
 
                 response.cookies.set("token", credentials, {
                     httpOnly: true,
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
 
                 const avatar = user.avatar?.length ? `https://uploads.share.surf/avatars/${createdUser.user_id}` : "/images/default.jpg";
 
-                const credentials = await createJWT({ ...createdUser, avatar });
+                const credentials = await encodeJWT({ ...createdUser, avatar });
 
                 response.cookies.set("token", credentials, {
                     httpOnly: true,

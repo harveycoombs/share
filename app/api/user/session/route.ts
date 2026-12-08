@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 import { getUserByEmailAddress, verifyCredentials, getUserTOTPSecret } from "@/lib/users";
-import { createJWT } from "@/lib/jwt";
+import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
@@ -12,7 +12,7 @@ import { geolocateIP } from "@/lib/utils";
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value ?? "";
-    const user = await authenticate(token);
+    const user = await decodeJWT(token);
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
         if (TOTPSecret?.length) {
             const response = NextResponse.json({ success: true, destination: "/mfa" }, { status: 200 });
-            const signedEmail = await createJWT(user.email_address);
+            const signedEmail = await encodeJWT({ email: user.email_address });
 
             response.cookies.set("email", signedEmail, {
                 httpOnly: true,
@@ -64,7 +64,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
         const country = await geolocateIP(ip);
         
-        const credentials = await createJWT({
+        const credentials = await encodeJWT({
             ...user,
             subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
             country,

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 import { verifyCaptcha } from "@/lib/captcha";
 import sendEmail from "@/lib/email";
 import { escapeHTML } from "@/lib/utils";
@@ -24,7 +24,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
     
     try {
         const sent = await sendEmail({

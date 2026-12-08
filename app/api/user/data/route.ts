@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import AdmZip from "adm-zip";
 
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 import { getUserDetails } from "@/lib/users";
 import { getUploadHistory } from "@/lib/uploads";
 import sendEmail from "@/lib/email";
@@ -10,7 +10,7 @@ import sendEmail from "@/lib/email";
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 

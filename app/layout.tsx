@@ -10,7 +10,7 @@ import "./globals.css";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import UserProvider from "@/app/context/UserContext";
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 
 const font = Geist({
     weight: ["300", "400", "500", "600", "700", "800", "900"],
@@ -57,7 +57,7 @@ export default async function RootLayout({
     children: React.ReactNode;
 }>) {
     const token = (await cookies()).get("token")?.value;
-    const user = token ? await authenticate(token) : null;
+    const user = token ? await decodeJWT(token) : null;
 
     return (
         <html lang="en">

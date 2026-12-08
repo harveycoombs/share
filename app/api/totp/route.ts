@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { authenticator } from "otplib";
 import qrcode from "qrcode";
 
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { getUserByEmailAddress, updateUserTOTPSettings, getUserTOTPSecret } from "@/lib/users";
-import { createJWT } from "@/lib/jwt";
+import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
@@ -16,20 +16,23 @@ export async function GET(request: Request): Promise<NextResponse> {
     const token = new URL(request.url).searchParams.get("token") ?? "";
 
     const cookieJar = await cookies();
-    const email = cookieJar.get("email")?.value ?? "";
+    const emailCookie = cookieJar.get("email")?.value;
 
-    if (!email.length) return NextResponse.json({ error: "Missing email address." }, { status: 400 });
+    if (!emailCookie?.length) return NextResponse.json({ error: "Missing email address." }, { status: 400 });
 
-    const secret = await getUserTOTPSecret(email);
+    const decoded = await decodeJWT(emailCookie);
+    if (!decoded) return NextResponse.json({ error: "Invalid authentication. Please try signing in again." }, { status: 401 });
+
+    const secret = await getUserTOTPSecret(decoded.email ?? "");
+
     const valid = authenticator.verify({ token, secret });
-
     if (!valid) return NextResponse.json({ error: "Invalid token." }, { status: 400 });
 
     const response = NextResponse.json({ success: true }, { status: 200 });
 
     cookieJar.delete("email");
 
-    const user = await getUserByEmailAddress(email);
+    const user = await getUserByEmailAddress(decoded.email ?? "");
 
     try {
         const metadata = await getFileMetadata(`avatars/${user.user_id}`);
@@ -48,7 +51,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
     const country = await geolocateIP(ip);
     
-    const credentials = await createJWT({
+    const credentials = await encodeJWT({
         ...user,
         subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
         country,
@@ -67,7 +70,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 export async function POST(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
@@ -91,7 +94,7 @@ export async function POST(): Promise<NextResponse> {
 export async function DELETE(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 

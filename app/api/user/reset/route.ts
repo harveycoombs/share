@@ -14,7 +14,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
     if (!email.length || !password.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
-    if (!/^[0-9]{6}$/.test(code)) return NextResponse.json({ error: "Invalid reset code." }, { status: 400 });
+    if (!code.length) return NextResponse.json({ error: "Invalid reset code." }, { status: 400 });
 
     const validCaptcha = await verifyCaptcha(captchaToken);
     if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });

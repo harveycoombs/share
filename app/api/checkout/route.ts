@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { authenticate } from "@/lib/jwt";
+import { decodeJWT} from "@/lib/jwt";
 import { determineCurrency } from "@/lib/utils";
 import { getPrices } from "@/lib/stripe/prices";
 import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
@@ -9,7 +9,7 @@ import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
 export async function GET(request: Request) {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
-    const user = await authenticate(token ?? "");
+    const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     try {
         const cookieJar = await cookies();
         const token = cookieJar.get("token")?.value;
-        const user = await authenticate(token ?? "");
+        const user = await decodeJWT(token ?? "");
 
         if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
         

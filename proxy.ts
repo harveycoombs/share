@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { verifyUploadPassword, incrementUploadViews, checkPasswordIsSet, getUploadTitle } from "@/lib/uploads";
-import { authenticate, createJWT } from "@/lib/jwt";
+import { decodeJWT, encodeJWT } from "@/lib/jwt";
 import { getUserUpdatedDate, getSessionUser } from "@/lib/users";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 
@@ -22,7 +22,7 @@ async function refreshToken(request: NextRequest): Promise<TokenRefresh> {
 	const token = request.cookies.get("token")?.value;
 	if (!token) return { action: "keep" };
 
-	const user = await authenticate(token);
+	const user = await decodeJWT(token);
 	if (!user) return { action: "clear" };
 
 	const updatedDate = await getUserUpdatedDate(user.user_id);
@@ -33,7 +33,7 @@ async function refreshToken(request: NextRequest): Promise<TokenRefresh> {
 
 	const [subscription] = await getSubscriptions(fresh.stripe_customer_id, { status: "active" });
 
-	const refreshed = await createJWT({
+	const refreshed = await encodeJWT({
 		...fresh,
 		country: user.country,
 		subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
