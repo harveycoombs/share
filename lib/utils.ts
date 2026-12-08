@@ -106,3 +106,13 @@ export async function geolocateIP(ip: string|null): Promise<string> {
           return "GB";
      }
 }
+
+export function escapeHTML(raw: string): string {
+    return raw
+        .replaceAll("<", "&#60;")
+        .replaceAll(">", "&#62;")
+        .replaceAll('"', "&#34;")
+        .replaceAll("'", "&#39;")
+        .replaceAll("=", "&#61;")
+        .replaceAll("&", "&#38;");
+}

@@ -36,8 +36,9 @@ export async function POST(request: Request): Promise<NextResponse> {
 
         if (TOTPSecret?.length) {
             const response = NextResponse.json({ success: true, destination: "/mfa" }, { status: 200 });
+            const signedEmail = await createJWT(user.email_address);
 
-            response.cookies.set("email", user.email_address, {
+            response.cookies.set("email", signedEmail, {
                 httpOnly: true,
                 secure: true,
                 maxAge: 3600

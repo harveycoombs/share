@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
 
 import { updateUserAuthCode } from "@/lib/users";
 import { verifyCaptcha } from "@/lib/captcha";
+import sendEmail from "@/lib/email";
 
 export async function PATCH(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -21,16 +21,13 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
         if (!updated) return NextResponse.json({ error: "Failed to generate authentication code." }, { status: 500 });
 
-        const resend = new Resend(process.env.RESEND_API_KEY!);
-
-        const result = await resend.emails.send({
-            from: "noreply@share.surf",
+        const sent = await sendEmail({
             to: email,
             subject: "Share.surf - Reset Password",
             html: `<p>Hello, You can reset your password by entering the following code:<br/><b style="font-size: 1.5rem;">${code}</b></p>`
         });
 
-        return NextResponse.json({ success: result.data ? true : false });
+        return NextResponse.json({ success: true });
     } catch (ex: any) {
         console.error(ex);
         return NextResponse.json({ error: "Failed to send email." }, { status: 500 });

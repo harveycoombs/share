@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { verifyCaptcha } from "@/lib/captcha";
+import sendEmail from "@/lib/email";
+import { escapeHTML } from "@/lib/utils";
 
 export async function POST(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -18,13 +20,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
     
     try {
-        const resend = new Resend(process.env.RESEND_API_KEY!);
-
-        resend.emails.send({
-            from: "noreply@share.surf",
+        const sent = await sendEmail({
             to: process.env.ADMIN_EMAIL ?? "",
             subject: "Share.surf - DMCA Takedown Request",
-            html: `<p>${description}</p><br/><br/><p>Name: <strong>${name}</strong></p><p>Email Address: <strong>${emailAddress}</strong></p><p>Organisation: <strong>${organisation}</strong></p>`
+            html: `<p>${escapeHTML(description)}</p><br/><br/><p>Name: <strong>${escapeHTML(name)}</strong></p><p>Email Address: <strong>${escapeHTML(emailAddress)}</strong></p><p>Organisation: <strong>${escapeHTML(organisation)}</strong></p>`
         });
 
         return NextResponse.json({ success: true }, { status: 200 });

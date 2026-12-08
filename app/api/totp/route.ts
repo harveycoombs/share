@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { authenticator } from "otplib";
 import qrcode from "qrcode";
-import { Resend } from "resend";
 
 import { authenticate } from "@/lib/jwt";
 import { getUserByEmailAddress, updateUserTOTPSettings, getUserTOTPSecret } from "@/lib/users";
@@ -11,6 +10,7 @@ import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
 import { geolocateIP } from "@/lib/utils";
+import sendEmail from "@/lib/email"; 
 
 export async function GET(request: Request): Promise<NextResponse> {
     const token = new URL(request.url).searchParams.get("token") ?? "";
@@ -78,10 +78,7 @@ export async function POST(): Promise<NextResponse> {
     const updated = await updateUserTOTPSettings(user.user_id, secret);
 
     if (updated) {
-        const resend = new Resend(process.env.RESEND_API_KEY!);
-
-        resend.emails.send({
-            from: "noreply@share.surf",
+        const sent = await sendEmail({
             to: user.email_address,
             subject: "Share.surf - 2FA Enabled",
             html: "TOTP 2-factor authentication has been enabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
@@ -101,10 +98,7 @@ export async function DELETE(_: Request): Promise<NextResponse> {
     const disabled = await updateUserTOTPSettings(user.user_id, "");
 
     if (disabled) {
-        const resend = new Resend(process.env.RESEND_API_KEY!);
-
-        resend.emails.send({
-            from: "noreply@share.surf",
+        const sent = await sendEmail({
             to: user.email_address,
             subject: "Share.surf - 2FA Disabled",
             html: "TOTP 2-factor authentication has been disabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."

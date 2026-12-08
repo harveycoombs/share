@@ -8,6 +8,7 @@ import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
+import { escapeHTML } from "@/lib/utils";
 
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -50,10 +51,10 @@ export async function POST(request: Request): Promise<NextResponse> {
         const baseUrl = new URL(request.url).origin;
 
         try {
-            await sendEmail({
+            const sent = await sendEmail({
                 to: email,
                 subject: "Share.surf - Verification",
-                html: `<p>Hello ${name},</p> <p>Thank you for signing up to <i>Share.surf</i>. Log into your new account by <a href="${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                html: `<p>Hello ${escapeHTML(name)},</p> <p>Thank you for signing up to <i>Share.surf</i>. Log into your new account by <a href="${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
             });
         } catch (ex: any) {
             console.error(ex);
@@ -98,10 +99,10 @@ export async function PATCH(request: Request): Promise<NextResponse> {
             if (updated) {
                 const baseUrl = new URL(request.url).origin;
 
-                await sendEmail({
+                const sent = await sendEmail({
                     to: email,
                     subject: "Share.surf - Verification",
-                    html: `<p>Hello ${user.name},</p> <p>Your email address used for your <i>Share.surf</i> account has been changed. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                    html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Your email address used for your <i>Share.surf</i> account has been changed. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
                 });
             }
         } catch (ex: any) {

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { Resend } from "resend";
 
 import { authenticate } from "@/lib/jwt";
 import { verifyCaptcha } from "@/lib/captcha";
+import sendEmail from "@/lib/email";
+import { escapeHTML } from "@/lib/utils";
 
 export async function POST(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -26,13 +27,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     const user = await authenticate(token ?? "");
     
     try {
-        const resend = new Resend(process.env.RESEND_API_KEY!);
-
-        resend.emails.send({
-            from: "noreply@share.surf",
+        const sent = await sendEmail({
             to: process.env.ADMIN_EMAIL ?? "",
             subject: "Share.surf - Issue",
-            html: `<p>${description}</p><br/><br/><p>Reporter Name: <strong>${name}</strong></p><p>Reporter Email Address: <strong>${emailAddress}</strong></p><p>User ID: <strong>${user?.user_id ?? "Guest"}</strong></p><p>IP Address: <strong>${ipAddress}</strong></p><p>User Agent: <strong>${userAgent}</strong></p>`
+            html: `<p>${escapeHTML(description)}</p><br/><br/><p>Reporter Name: <strong>${escapeHTML(name)}</strong></p><p>Reporter Email Address: <strong>${escapeHTML(emailAddress)}</strong></p><p>User ID: <strong>${user?.user_id ?? "Guest"}</strong></p><p>IP Address: <strong>${escapeHTML(ipAddress)}</strong></p><p>User Agent: <strong>${escapeHTML(userAgent)}</strong></p>`
         });
 
         return NextResponse.json({ success: true }, { status: 200 });

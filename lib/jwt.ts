@@ -17,6 +17,6 @@ export async function authenticate(token: string): Promise<any> {
 	});
 }
 
-export async function createJWT(user: any): Promise<string> {
-    return jwt.sign(JSON.stringify(user), process.env.JWT_SECRET!);
+export async function createJWT(object: any): Promise<string> {
+    return jwt.sign((typeof object === "string") ? object : JSON.stringify(object), process.env.JWT_SECRET!);
 }

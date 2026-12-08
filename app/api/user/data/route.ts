@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import AdmZip from "adm-zip";
-import { Resend } from "resend";
 
 import { authenticate } from "@/lib/jwt";
 import { getUserDetails } from "@/lib/users";
 import { getUploadHistory } from "@/lib/uploads";
+import sendEmail from "@/lib/email";
 
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -30,10 +30,7 @@ export async function GET(_: Request): Promise<NextResponse> {
 
     const buffer = await zip.toBufferPromise();
 
-    const resend = new Resend(process.env.RESEND_API_KEY ?? "");
-
-    const result = await resend.emails.send({
-        from: "noreply@share.surf",
+    const sent = await sendEmail({
         to: details?.email_address ?? "",
         subject: "Share - GDPR Data Export",
         html: "Please see the attached file for your data.",
@@ -43,5 +40,5 @@ export async function GET(_: Request): Promise<NextResponse> {
         }]
     });
 
-    return NextResponse.json({ success: !result.error?.message?.length, error: result.error?.message }, { status: result.error?.message?.length ? 500 : 200 });
+    return NextResponse.json({ success: sent }, { status: 200 });
 }

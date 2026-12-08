@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 
 import { updateUserAuthCode } from "@/lib/users";
 import sendEmail from "@/lib/email";
+import { escapeHTML } from "@/lib/utils";
 
 export async function PATCH(request: Request) {
     const cookieJar = await cookies();
@@ -19,10 +20,10 @@ export async function PATCH(request: Request) {
         if (updated) {
             const baseUrl = new URL(request.url).origin;
 
-            await sendEmail({
+            const sent = await sendEmail({
                 to: user.email_address,
                 subject: "Share.surf - Verification",
-                html: `<p>Hello ${user.name},</p> <p>Thank you for signing up to <i>Share.surf</i>. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(user.email_address)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Thank you for signing up to <i>Share.surf</i>. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(user.email_address)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
             });
         }
 
