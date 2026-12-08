@@ -2,7 +2,6 @@ import { authenticate } from "@/lib/jwt";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { generateCode } from "@/lib/utils";
 import { updateUserAuthCode } from "@/lib/users";
 import sendEmail from "@/lib/email";
 
@@ -13,7 +12,7 @@ export async function PATCH(request: Request) {
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
-    const code = generateCode();
+    const code = crypto.randomUUID();
     const updated = await updateUserAuthCode(user.email_address, code);
 
     try {

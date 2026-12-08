@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus, updateUserAuthCode } from "@/lib/users";
-import { generateCode, normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
+import { normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail from "@/lib/email";
@@ -97,7 +97,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
         await updateUserStatus(user.user_id, UserStatus.Unverified);
 
         try {
-            const code = generateCode();
+            const code = crypto.randomUUID();
             const updated = await updateUserAuthCode(email, code);
 
             if (updated) {

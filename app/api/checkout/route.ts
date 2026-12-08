@@ -7,6 +7,12 @@ import { getPrices } from "@/lib/stripe/prices";
 import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
 
 export async function GET(request: Request) {
+    const cookieJar = await cookies();
+    const token = cookieJar.get("token")?.value;
+    const user = await authenticate(token ?? "");
+
+    if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
+
     const sessionid = new URL(request.url).searchParams.get("session_id") ?? "";
     if (!sessionid.length) return NextResponse.json({ error: "Session ID was not provided." }, { status: 400 });
 

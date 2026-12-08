@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
                 response.cookies.set("token", credentials, {
                     httpOnly: true,
                     secure: true,
-                    maxAge: 3155760000
+                    maxAge: 2629746
                 });
             }
         } else {
@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
                 response.cookies.set("token", credentials, {
                     httpOnly: true,
                     secure: true,
-                    maxAge: 3155760000
+                    maxAge: 2629746
                 });
             }
         }

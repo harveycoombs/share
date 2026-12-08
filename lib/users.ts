@@ -1,6 +1,6 @@
 "use server";
 import { db } from "@/lib/database";
-import { generateCode, normalizeEmail } from "@/lib/utils";
+import { normalizeEmail, getFutureTimestamp } from "@/lib/utils";
 import { generateHash, verify } from "./passwords";
 
 interface User {
@@ -9,7 +9,7 @@ interface User {
      email_address?: string;
      name?: string;
      password?: string;
-     auth_code?: number;
+     auth_code?: string;
      totp_secret?: string;
      discord?: string;
      status?: UserStatus;
@@ -25,7 +25,7 @@ export enum UserStatus {
 
 export async function getUserByID(userid: string): Promise<User|null> {
      const user = await db()
-          .prepare("SELECT user_id, name FROM users WHERE user_id = ? AND status < 3")
+          .prepare("SELECT user_id, name FROM users WHERE user_id = ? AND status < 2")
           .bind(userid)
           .first<User>();
           
@@ -34,7 +34,7 @@ export async function getUserByID(userid: string): Promise<User|null> {
 
 export async function getUserByEmailAddress(emailAddress: string): Promise<any> {
      const user = await db()
-          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE lower(email_address) = lower(?) AND status < 2")
           .bind(emailAddress)
           .first();
 
@@ -43,7 +43,7 @@ export async function getUserByEmailAddress(emailAddress: string): Promise<any> 
 
 export async function getUserDetails(userid: string): Promise<any> {
      const user = await db()
-          .prepare("SELECT user_id, name, email_address, created_at, totp_secret, discord_id, status FROM users WHERE user_id = ? AND status < 3")
+          .prepare("SELECT user_id, name, email_address, created_at, totp_secret, discord_id, status FROM users WHERE user_id = ? AND status < 2")
           .bind(userid)
           .first();
 
@@ -52,7 +52,7 @@ export async function getUserDetails(userid: string): Promise<any> {
 
 export async function getPasswordHash(emailAddress: string): Promise<string> {
      const password = await db()
-          .prepare("SELECT password FROM users WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("SELECT password FROM users WHERE lower(email_address) = lower(?) AND status < 2")
           .bind(emailAddress)
           .first<string>("password");
 
@@ -70,20 +70,20 @@ export async function verifyCredentials(emailAddress: string, password: string):
 
 export async function emailExists(emailAddress: string, excludeUserId: string = ""): Promise<boolean> {
      const total = await db()
-          .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 3")
+          .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 2")
           .bind(normalizeEmail(emailAddress), excludeUserId, excludeUserId)
           .first<number>("total");
 
      return !!total;
 }
 
-export async function createUser(name: string, emailAddress: string, password: string|null = null, discordid: string|null = null): Promise<{ success: boolean, duplicate: boolean, code: number|null }> {
-     const code = discordid?.length ? null : generateCode();
+export async function createUser(name: string, emailAddress: string, password: string|null = null, discordid: string|null = null): Promise<{ success: boolean, duplicate: boolean, code: string|null }> {
+     const code = discordid?.length ? null : crypto.randomUUID();
 
      try {
           const { meta } = await db()
-               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?)")
-               .bind(crypto.randomUUID(), new Date().getTime(), name, normalizeEmail(emailAddress), code, password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
+               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?)")
+               .bind(crypto.randomUUID(), new Date().getTime(), name, normalizeEmail(emailAddress), code, new Date().getTime(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
                .run();
 
           return { success: !!meta.changes, duplicate: false, code };
@@ -106,7 +106,7 @@ export async function updateUserPassword(userid: string, password: string): Prom
      const passwordHash = await generateHash(password);
 
      const { meta } = await db()
-          .prepare("UPDATE users SET password = ? WHERE user_id = ? AND status < 3")
+          .prepare("UPDATE users SET password = ? WHERE user_id = ? AND status < 2")
           .bind(passwordHash, userid)
           .run();
 
@@ -117,7 +117,7 @@ export async function updateUserPasswordByEmail(emailAddress: string, password: 
      const passwordHash = await generateHash(password);
 
      const { meta } = await db()
-          .prepare("UPDATE users SET password = ? WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("UPDATE users SET password = ? WHERE lower(email_address) = lower(?) AND status < 2")
           .bind(passwordHash, emailAddress)
           .run();
 
@@ -126,26 +126,30 @@ export async function updateUserPasswordByEmail(emailAddress: string, password: 
 
 export async function updateUserStatus(identifier: string, status: UserStatus): Promise<boolean> {
      const { meta } = await db()
-          .prepare("UPDATE users SET status = ? WHERE user_id = ? OR email_address = ?")
+          .prepare("UPDATE users SET status = ? WHERE (user_id = ? OR email_address = ?) AND status < 2")
           .bind(status, identifier, identifier)
           .run();
 
      return !!meta.changes;
 }
 
-export async function verifyUserAuthCode(emailAddress: string, code: number): Promise<boolean> {
-     const total = await db()
-          .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND auth_code = ?")
-          .bind(emailAddress, code)
-          .first<number>("total");
+export async function verifyUserAuthCode(emailAddress: string, code: string): Promise<boolean> {
+    const total = await db()
+        .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND auth_code = ? AND auth_code_updated_at >= ?")
+        .bind(emailAddress, code, getFutureTimestamp(1800))
+        .first<number>("total");
 
-     return !!total;
+    if (total) {
+        await updateUserAuthCode(emailAddress, null);
+    }
+
+    return !!total;
 }
 
-export async function updateUserAuthCode(emailAddress: string, code: number|null): Promise<boolean> {
+export async function updateUserAuthCode(emailAddress: string, code: string|null): Promise<boolean> {
      const { meta } = await db()
-          .prepare("UPDATE users SET auth_code = ? WHERE lower(email_address) = lower(?)")
-          .bind(code, emailAddress)
+          .prepare("UPDATE users SET auth_code = ?, auth_code_updated_at = ? WHERE lower(email_address) = lower(?)")
+          .bind(code, new Date().getTime(), emailAddress)
           .run();
 
      return !!meta.changes;
@@ -153,7 +157,7 @@ export async function updateUserAuthCode(emailAddress: string, code: number|null
 
 export async function getUserTOTPSecret(emailAddress: string): Promise<string> {
      const secret = await db()
-          .prepare("SELECT totp_secret FROM users WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("SELECT totp_secret FROM users WHERE lower(email_address) = lower(?) AND status < 2")
           .bind(emailAddress)
           .first<string|null>("totp_secret");
 
@@ -171,7 +175,7 @@ export async function updateUserTOTPSettings(userid: string, secret: string): Pr
 
 export async function getUserDiscordIDFromEmail(emailAddress: string): Promise<string> {
      const discordid = await db()
-          .prepare("SELECT discord_id FROM users WHERE lower(email_address) = lower(?) AND status < 3")
+          .prepare("SELECT discord_id FROM users WHERE lower(email_address) = lower(?) AND status < 2")
           .bind(emailAddress)
           .first<string|null>("discord_id");
 
@@ -187,12 +191,12 @@ export async function checkUserPasswordUsage(emailAddress: string): Promise<bool
      return !!total;
 }
 
-export async function resetPassword(emailAddress: string, code: number, password: string): Promise<boolean> {
+export async function resetPassword(emailAddress: string, code: string, password: string): Promise<boolean> {
     const passwordHash = await generateHash(password);
 
      const { meta } = await db()
-          .prepare("UPDATE users SET password = ? WHERE email_address = ? AND auth_code = ?")
-          .bind(passwordHash, emailAddress, code)
+          .prepare("UPDATE users SET password = ? WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
+          .bind(passwordHash, emailAddress, code, getFutureTimestamp(1800))
           .run();
      
      return !!meta.changes;
@@ -230,7 +234,7 @@ export async function getUserUpdatedDate(userid: string): Promise<number|null> {
 
 export async function getSessionUser(userid: string): Promise<any> {
      return db()
-          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE user_id = ? AND status < 3")
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE user_id = ? AND status < 2")
           .bind(userid)
           .first();
 }

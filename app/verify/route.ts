@@ -7,7 +7,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const email = searchParams.get("email") ?? "";
     const code = searchParams.get("code") ?? "";
     
-    const verified = await verifyUserAuthCode(email, parseInt(code));
+    const verified = await verifyUserAuthCode(email, code);
 
     if (!verified) return NextResponse.json({ error: "Invalid code." }, { status: 400 });
 

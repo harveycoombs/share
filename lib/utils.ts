@@ -7,10 +7,6 @@ export function formatBytes(bytes: number): string {
     return `${(bytes / Math.pow(1024, size)).toFixed(2)} ${sizes[size]}`;
 }
 
-export function generateCode(length: number = 6): number {
-    return Math.floor(Math.pow(10, length - 1) + Math.random() * (Math.pow(10, length) - Math.pow(10, length - 1) - 1));
-}
-
 export function generateRandomString(length: number = 8): string {
     let result = "";
 
@@ -24,6 +20,13 @@ export function generateRandomString(length: number = 8): string {
 export function formatNumber(raw: number, locale: string = "en-GB"): string {
     const formatter = new Intl.NumberFormat(locale, { style: "currency" });
     return formatter.format(raw);
+}
+
+export function getFutureTimestamp(seconds: number): number {
+    const d = new Date();
+    d.setSeconds(d.getSeconds() + seconds);
+
+    return d.getTime();
 }
 
 export function formatTime(ms: number): string {

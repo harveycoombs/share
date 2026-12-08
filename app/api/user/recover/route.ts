@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-import { generateCode } from "@/lib/utils";
 import { updateUserAuthCode } from "@/lib/users";
 
 export async function PATCH(request: Request): Promise<NextResponse> {
@@ -21,7 +20,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     if (!captchaResponse.ok) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
 
     try {
-        const code = generateCode();
+        const code = crypto.randomUUID();
         const updated = await updateUserAuthCode(email, code);
 
         if (!updated) return NextResponse.json({ error: "Failed to generate authentication code." }, { status: 500 });

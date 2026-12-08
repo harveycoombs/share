@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { resetPassword } from "@/lib/users";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export async function PATCH(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -15,16 +16,11 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
     if (!/^[0-9]{6}$/.test(code)) return NextResponse.json({ error: "Invalid reset code." }, { status: 400 });
 
-    const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `response=${captchaToken}&secret=${process.env.HCAPTCHA_SECRET_KEY!}`,
-    });
-
-    if (!captchaResponse.ok) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
+    const validCaptcha = await verifyCaptcha(captchaToken);
+    if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
 
     try {
-        const updated = await resetPassword(email, parseInt(code), password);
+        const updated = await resetPassword(email, code, password);
 
         if (!updated) return NextResponse.json({ error: "Failed to reset password." }, { status: 500 });
 
