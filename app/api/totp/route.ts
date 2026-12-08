@@ -55,7 +55,7 @@ export async function GET(request: Request): Promise<NextResponse> {
         ...user,
         subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
         country,
-        timestamp: new Date().getTime()
+        timestamp: Date.now()
     });
 
     response.cookies.set("token", credentials, {

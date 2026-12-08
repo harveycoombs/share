@@ -83,7 +83,7 @@ export async function createUser(name: string, emailAddress: string, password: s
      try {
           const { meta } = await db()
                .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
-               .bind(crypto.randomUUID(), new Date().getTime(), name, normalizeEmail(emailAddress), code, new Date().getTime(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
+               .bind(crypto.randomUUID(), Date.now(), name, normalizeEmail(emailAddress), code, Date.now(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
                .run();
 
           return { success: !!meta.changes, duplicate: false, code };
@@ -149,7 +149,7 @@ export async function verifyUserAuthCode(emailAddress: string, code: string): Pr
 export async function updateUserAuthCode(emailAddress: string, code: string|null): Promise<boolean> {
      const { meta } = await db()
           .prepare("UPDATE users SET auth_code = ?, auth_code_updated_at = ? WHERE lower(email_address) = lower(?)")
-          .bind(code, new Date().getTime(), emailAddress)
+          .bind(code, Date.now(), emailAddress)
           .run();
 
      return !!meta.changes;
@@ -195,8 +195,8 @@ export async function resetPassword(emailAddress: string, code: string, password
     const passwordHash = await generateHash(password);
 
     const { meta } = await db()
-        .prepare("UPDATE users SET password = ?, auth_code = NULL WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
-        .bind(passwordHash, emailAddress, code, getPastTimestamp(1800))
+        .prepare("UPDATE users SET password = ?, auth_code = NULL, updated_at = ? WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
+        .bind(passwordHash, Date.now(), emailAddress, code, getPastTimestamp(1800))
         .run();
 
     return !!meta.changes;

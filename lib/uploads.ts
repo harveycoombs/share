@@ -41,7 +41,7 @@ export async function insertUploadHistory(userid: string | null | undefined, tit
 
     const { meta } = await db()
         .prepare("INSERT INTO uploads (upload_id, created_at, access_id, user_id, title, ip_address, files, size, password, content_type, views, expires_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)")
-        .bind(crypto.randomUUID(), new Date().getTime(), accessid, userid ?? null, title, ip, files, size, passwordHash, contentType, expiresAt.getTime())
+        .bind(crypto.randomUUID(), Date.now(), accessid, userid ?? null, title, ip, files, size, passwordHash, contentType, expiresAt.getTime())
         .run();
 
     return meta.changes ? accessid : "";

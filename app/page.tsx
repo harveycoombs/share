@@ -57,7 +57,7 @@ export default function Home() {
 
         setLoading(true);
 
-        const start = new Date().getTime();
+        const start = Date.now();
 
         const title = (files.length > 1) ? "files.zip" : files[0].name;
         const contentType = (files.length > 1) ? "application/zip" : files[0]?.type || "application/octet-stream";
@@ -99,7 +99,7 @@ export default function Home() {
     
                 setLoading(false);
     
-                const end = new Date().getTime();
+                const end = Date.now();
                 setUploadTime(formatTime(end - start));
     
                 switch (e.target.status) {

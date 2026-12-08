@@ -68,7 +68,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             ...user,
             subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
             country,
-            timestamp: new Date().getTime()
+            timestamp: Date.now()
         });
         
         const response = NextResponse.json({ success: true, destination: "/" }, { status: 200 });
