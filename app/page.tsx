@@ -361,7 +361,7 @@ export default function Home() {
                         </Panel>
 
                         <div className="text-sm font-medium leading-none flex justify-between items-center">
-                            {user?.subscriptionStartDate?.length ? <div>Expires after 24 hours</div> : (
+                            {!user?.subscriptionStartDate?.length ? <div>Expires after 24 hours</div> : (
                                 <div className="flex items-center gap-1.5">
                                     <span>Expires in</span>
 

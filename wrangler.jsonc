@@ -70,4 +70,7 @@
             "enabled": false
         }
     },
+    "vars": {
+        "BANNED_EMAIL_DOMAINS": "mozmail.com,privaterelay.appleid.com,duck.com,simplelogin.com,simplelogin.co,simplelogin.fr,aleeas.com,slmail.me,slmails.com,silomails.com,8alias.com,8shield.net,dralias.com,passmail.net,passmail.com,passinbox.com,passfwd.com,anonaddy.com,anonaddy.me,addymail.com,4wrd.cc,mailer.me,33mail.com,burnermail.io,opayq.com,spamgourmet.com,spamgourmet.net,spamgourmet.org,erine.email,spamex.com"
+    }
 }
