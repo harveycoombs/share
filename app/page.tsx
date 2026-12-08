@@ -365,7 +365,7 @@ export default function Home() {
                                 <div className="flex items-center gap-1.5">
                                     <span>Expires in</span>
 
-                                    <Menu padding="p-1.5" classes="w-22.5" defaultValue={expiration.toString()} onChange={(e: any) => setExpiration(parseInt(e.target.value))}>
+                                    <Menu padding="p-1.5" classes="w-23" defaultValue={expiration.toString()} onChange={(e: any) => setExpiration(parseInt(e.target.value))}>
                                         <option value="86400">24 Hours</option>
                                         <option value="172800">48 Hours</option>
                                         <option value="604800">7 Days</option>
@@ -373,7 +373,7 @@ export default function Home() {
                                         <option value="0">Custom</option>
                                     </Menu>
 
-                                    {!expiration && <Field type="number" classes="w-22.5" padding="p-1.75" placeholder="Custom Expiration (s)" value={customExpiration} onChange={(e: any) => setCustomExpiration(parseInt(e.target.value))} />}
+                                    {!expiration && <Field type="number" classes="w-23" padding="p-1.75" placeholder="Custom Expiration (s)" value={customExpiration} onChange={(e: any) => setCustomExpiration(parseInt(e.target.value))} />}
                                 </div>
                             )}
                             <div className="hidden mx-2 max-sm:hidden">&middot;</div>
