@@ -1,6 +1,6 @@
 "use server";
 import { db } from "@/lib/database";
-import { normalizeEmail, getFutureTimestamp } from "@/lib/utils";
+import { normalizeEmail, getPastTimestamp } from "@/lib/utils";
 import { generateHash, verify } from "./passwords";
 
 interface User {
@@ -82,7 +82,7 @@ export async function createUser(name: string, emailAddress: string, password: s
 
      try {
           const { meta } = await db()
-               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?)")
+               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
                .bind(crypto.randomUUID(), new Date().getTime(), name, normalizeEmail(emailAddress), code, new Date().getTime(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
                .run();
 
@@ -136,7 +136,7 @@ export async function updateUserStatus(identifier: string, status: UserStatus): 
 export async function verifyUserAuthCode(emailAddress: string, code: string): Promise<boolean> {
     const total = await db()
         .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND auth_code = ? AND auth_code_updated_at >= ?")
-        .bind(emailAddress, code, getFutureTimestamp(1800))
+        .bind(emailAddress, code, getPastTimestamp(1800))
         .first<number>("total");
 
     if (total) {
@@ -196,7 +196,7 @@ export async function resetPassword(emailAddress: string, code: string, password
 
      const { meta } = await db()
           .prepare("UPDATE users SET password = ? WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
-          .bind(passwordHash, emailAddress, code, getFutureTimestamp(1800))
+          .bind(passwordHash, emailAddress, code, getPastTimestamp(1800))
           .run();
      
      return !!meta.changes;

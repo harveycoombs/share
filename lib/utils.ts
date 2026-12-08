@@ -22,9 +22,9 @@ export function formatNumber(raw: number, locale: string = "en-GB"): string {
     return formatter.format(raw);
 }
 
-export function getFutureTimestamp(seconds: number): number {
+export function getPastTimestamp(seconds: number): number {
     const d = new Date();
-    d.setSeconds(d.getSeconds() + seconds);
+    d.setSeconds(d.getSeconds() - seconds);
 
     return d.getTime();
 }
@@ -109,10 +109,10 @@ export async function geolocateIP(ip: string|null): Promise<string> {
 
 export function escapeHTML(raw: string): string {
     return raw
+        .replaceAll("&", "&#38;")
         .replaceAll("<", "&#60;")
         .replaceAll(">", "&#62;")
         .replaceAll('"', "&#34;")
         .replaceAll("'", "&#39;")
-        .replaceAll("=", "&#61;")
-        .replaceAll("&", "&#38;");
+        .replaceAll("=", "&#61;");
 }

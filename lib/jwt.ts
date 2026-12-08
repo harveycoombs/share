@@ -18,5 +18,5 @@ export async function authenticate(token: string): Promise<any> {
 }
 
 export async function createJWT(object: any): Promise<string> {
-    return jwt.sign((typeof object === "string") ? object : JSON.stringify(object), process.env.JWT_SECRET!);
+    return jwt.sign((typeof object === "string") ? object : JSON.stringify(object), process.env.JWT_SECRET!, { expiresIn: "30d" });
 }
