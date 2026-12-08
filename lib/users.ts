@@ -194,12 +194,12 @@ export async function checkUserPasswordUsage(emailAddress: string): Promise<bool
 export async function resetPassword(emailAddress: string, code: string, password: string): Promise<boolean> {
     const passwordHash = await generateHash(password);
 
-     const { meta } = await db()
-          .prepare("UPDATE users SET password = ? WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
-          .bind(passwordHash, emailAddress, code, getPastTimestamp(1800))
-          .run();
-     
-     return !!meta.changes;
+    const { meta } = await db()
+        .prepare("UPDATE users SET password = ?, auth_code = NULL WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
+        .bind(passwordHash, emailAddress, code, getPastTimestamp(1800))
+        .run();
+
+    return !!meta.changes;
 }
 
 export async function updateUserStripeCustomerID(userid: string, customerid: string): Promise<boolean> {
