@@ -49,21 +49,21 @@ export default function Settings({ onClose }: Properties) {
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
                         <button
-                            className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50" : "hover:bg-gray-50"} active:bg-gray-100 active:scale-97`} 
+                            className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50 dark:bg-gray-800" : "hover:bg-gray-50 dark:hover:bg-gray-800"} active:bg-gray-100 dark:active:bg-gray-700 active:scale-97`} 
                             onClick={() => setSection("account")}
                         >
                             {user.avatar?.length ? (
-                                <div className="border-2 border-white outline outline-gray-300 rounded grid place-items-center">
+                                <div className="border-2 border-white outline outline-gray-300 rounded grid place-items-center dark:outline-neutral-950">
                                     <Image src={user.avatar} alt="Profile picture" width={30} height={30} className="block object-cover aspect-square" />
                                 </div>
                             ) : (
-                                <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center">
+                                <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center dark:border-neutral-700 ">
                                     <FontAwesomeIcon icon={faUser} />
                                 </div>
                             )}
 
                             <div>
-                                <strong className="block text-sm leading-none font-semibold text-gray-800">{user.name ?? "Unknown User"}</strong>
+                                <strong className="block text-sm leading-none font-semibold text-gray-800 dark:text-white">{user.name ?? "Unknown User"}</strong>
                                 <div className={`w-fit text-[0.6rem] uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${user.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"} mt-1`}>
                                     {user.subscriptionStartDate?.length ? "Pro" : "Free"}
                                 </div>
@@ -76,7 +76,7 @@ export default function Settings({ onClose }: Properties) {
                         <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
                     </div>
 
-                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>
+                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97 dark:hover:bg-red-500/15 dark:active:bg-red-500/25" onClick={logout}>
                         {loggingOut && <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />}
                         Sign{loggingOut && "ing"} out
                     </button>
@@ -97,7 +97,7 @@ export default function Settings({ onClose }: Properties) {
 function SidebarItem({ text, selected, onClick }: any) {
     return (
         <button 
-            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 ${selected ? "bg-gray-50" : "hover:bg-gray-50"} active:bg-gray-100 active:scale-97`} 
+            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 ${selected ? "bg-gray-50 dark:bg-gray-800" : "hover:bg-gray-50 dark:hover:bg-gray-800"} active:bg-gray-100 dark:active:bg-gray-700 active:scale-97`} 
             onClick={onClick}
         >
             {text}

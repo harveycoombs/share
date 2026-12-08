@@ -136,7 +136,7 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
-                <strong className="block text-lg font-semibold text-gray-800">Privacy & Security</strong>
+                <strong className="block text-lg font-semibold text-gray-800 dark:text-white">Privacy & Security</strong>
 
                 <FieldContainer label="Data & GDPR">
                     <Button variant="secondary" classes="block w-full min-w-44.5" loading={dataRequestLoading} disabled={dataRequestDisabled} onClick={requestData}>{dataRequestDisabled ? "Requested" : "Request Data"}</Button>

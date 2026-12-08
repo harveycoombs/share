@@ -133,7 +133,7 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
-                <strong className="block text-lg font-semibold text-gray-800">Account Details</strong>
+                <strong className="block text-lg font-semibold text-gray-800 dark:text-white">Account Details</strong>
 
                 {loading ? (
                     <p className="text-sm font-medium">
@@ -143,7 +143,7 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
                 ) : (
                     <>
                         <div className="flex gap-3 items-center w-fit select-none">
-                            <div className="border border-dashed border-gray-300 rounded p-1.5">
+                            <div className="border border-dashed border-gray-300 rounded p-1.5 dark:border-neutral-700">
                                 <Image src={avatar} alt={`${name}'s avatar`} width={70} height={70} className="object-cover aspect-square rounded-xs" draggable={false} />
                             </div>
 

@@ -7,7 +7,7 @@ export default function NotificationsSection({ onClose, onError, onWarning, onSu
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
-                <strong className="block text-lg font-semibold text-gray-800">Notification Preferences</strong>
+                <strong className="block text-lg font-semibold text-gray-800 dark:text-white">Notification Preferences</strong>
 
                 <FieldContainer label="Email Address Changes">
                     <Switch on={true} onChange={(checked: boolean) => {}} classes="ml-auto mr-0" />

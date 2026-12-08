@@ -43,7 +43,7 @@ export default function Header() {
                             {user.subscriptionStartDate ? "Pro" : "Free"}
                         </div>
 
-                        <button className="relative rounded outline outline-gray-300 overflow-hidden cursor-pointer duration-150 hover:opacity-80 active:opacity-60 active:scale-97" onClick={() => setSettingsVisibility(true)}>
+                        <button className="relative rounded outline outline-gray-300 overflow-hidden cursor-pointer duration-150 hover:opacity-80 active:opacity-60 active:scale-97 dark:outline-neutral-700" onClick={() => setSettingsVisibility(true)}>
                             {user.avatar?.length ? (
                                 <Image 
                                     src={user.avatar}
@@ -51,11 +51,11 @@ export default function Header() {
                                     title={avatarLabel}
                                     width={39} 
                                     height={39}
-                                    className="block rounded object-cover aspect-square border-2 border-white"
+                                    className="block rounded object-cover aspect-square border-2 border-white dark:border-neutral-950"
                                     draggable={false}
                                 />
                             ) : (
-                                <div className="w-9.75 h-9.75 rounded border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300">
+                                <div className="w-9.75 h-9.75 rounded border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300 dark:border-neutral-950 dark:bg-neutral-900 dark:text-gray-600">
                                     <FontAwesomeIcon icon={faUser} />
                                 </div>
                             )}

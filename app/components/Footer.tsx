@@ -32,7 +32,7 @@ export default function Footer() {
                          <AnimatePresence>
                               {mobileMenuOpen && (
                                    <div className="p-5 border border-gray-300 rounded-2xl absolute bottom-[calc(100%+20px)] right-0 backdrop-blur bg-white/10">
-                                        <MobileFooterLink url="https://buymeacoffee.com/harveycoombs" text="Donate" classes="text-amber-500 text-shadow-md text-shadow-amber-200 dark:text-shadow-none pt-0" />
+                                        <MobileFooterLink url="https://buymeacoffee.com/harveycoombs" text="Donate" classes="text-amber-500 text-shadow-md text-shadow-amber-200  dark:text-shadow-amber-200/15 pt-0" />
                                         <MobileFooterLink url="/documents/privacy-policy.pdf" text="Privacy Policy" />
                                         <MobileFooterLink url="/documents/terms-of-service.pdf" text="Terms of Service" />
                                         
@@ -54,7 +54,7 @@ export default function Footer() {
      
                     <Panel classes="max-sm:hidden">
                          <div className="h-9.75 flex items-center gap-4 max-sm:gap-3">
-                              <Link href="https://buymeacoffee.com/harveycoombs" target="_blank" rel="noopener" draggable={false} className="text-amber-500 text-shadow-md text-shadow-amber-200 hover:underline dark:text-shadow-none">Donate</Link>
+                              <Link href="https://buymeacoffee.com/harveycoombs" target="_blank" rel="noopener" draggable={false} className="text-amber-500 text-shadow-md text-shadow-amber-200 hover:underline dark:text-shadow-amber-200/15">Donate</Link>
                               <Link href="/documents/privacy-policy.pdf" className="hover:underline" draggable={false}>Privacy Policy</Link>
                               <Link href="/documents/terms-of-service.pdf" className="hover:underline" draggable={false}>Terms of Service</Link>
                               <div className="hover:underline cursor-pointer" onClick={() => setDMCAFormOpen(true)} draggable={false}>DMCA Takedowns</div>

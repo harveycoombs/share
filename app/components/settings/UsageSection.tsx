@@ -42,7 +42,7 @@ export default function UsageSection({ onClose, onError }: any) {
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
-                <strong className="block text-lg font-semibold text-gray-800">Your Usage &mdash; {new Date().toLocaleString(undefined, { year: "numeric", month: "short" })}</strong>
+                <strong className="block text-lg font-semibold text-gray-800 dark:text-white">Your Usage &mdash; {new Date().toLocaleString(undefined, { year: "numeric", month: "short" })}</strong>
             
                 {loading ? (
                     <p className="text-sm font-medium">
@@ -52,7 +52,7 @@ export default function UsageSection({ onClose, onError }: any) {
                 ) : (
                     <>
                         <div className="flex items-center gap-1.25">
-                            <strong className="font-semibold text-gray-800">{formatBytes(size)}</strong>
+                            <strong className="font-semibold text-gray-800 dark:text-white">{formatBytes(size)}</strong>
                             <p className="text-xs font-medium">used, of {formatBytes(limit)} available</p>
                         </div>
 

@@ -70,7 +70,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
             <div className="space-y-3">
-                <strong className="block text-lg font-semibold text-gray-800">Subscription &amp; Billing</strong>
+                <strong className="block text-lg font-semibold text-gray-800 dark:text-white">Subscription &amp; Billing</strong>
 
                 {loading ? (
                     <p className="text-sm font-medium">
@@ -80,7 +80,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                 ) : (
                     <Panel classes="flex justify-between items-center">
                         <div>
-                            <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200" : "text-gray-800"}`}>{subscription ? "Plus" : "Free"}</strong>
+                            <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15" : "text-gray-800 dark:text-white"}`}>{subscription ? "Plus" : "Free"}</strong>
 
                             <p className="block text-sm font-medium">
                                 {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatNumber(subscription.items.data[0].plan.amount / 100)}/month` : "You do not have an active subscription"}
@@ -104,7 +104,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
 
                 <Divider />
 
-                <strong className="block font-semibold text-gray-800">Invoices</strong>
+                <strong className="block font-semibold text-gray-800 dark:text-white">Invoices</strong>
 
                 <div className="flex flex-col gap-1.5">
                     {loading ? (
@@ -151,9 +151,9 @@ function Invoice({ url, amount, created, currency, status }: any) {
 
     return (
         <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">
-            <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97">
+            <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97 dark:group-hover:bg-gray-800 dark:group-active:bg-gray-700">
                 <div>
-                    <strong className="block text-gray-800 font-semibold">{getCurrencySymbol(currency)}{formatNumber(amount / 100)}</strong>
+                    <strong className="block text-gray-800 font-semibold dark:text-white">{getCurrencySymbol(currency)}{formatNumber(amount / 100)}</strong>
                     <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
                 </div>
 
