@@ -97,7 +97,7 @@ export default function Settings({ onClose }: Properties) {
 function SidebarItem({ text, selected, onClick }: any) {
     return (
         <button 
-            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 ${selected ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`} 
+            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 dark:text-neutral-500 ${selected ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`} 
             onClick={onClick}
         >
             {text}

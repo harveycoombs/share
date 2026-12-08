@@ -44,12 +44,12 @@ export default function PlusPage() {
                         <h2 className="block text-xl font-semibold text-gray-800 dark:text-white">Free</h2>
                         
                         <div className="flex items-center gap-1">
-                            <div className="leading-none text-sm px-1.5 py-1 border border-gray-300 rounded-full bg-gray-100 text-gray-500 font-semibold dark:border-neutral-700">£0.00</div>
+                            <div className="leading-none text-sm px-1.5 py-1 border border-gray-300 rounded-full bg-gray-100 text-gray-500 font-semibold dark:border-neutral-700 dark:text-neutral-500">£0.00</div>
                             <div className="font-medium text-xs">/ month</div>
                         </div>
                     </div>
 
-                    <ul className="font-medium list-disc pl-4.5 marker:text-gray-800 text-gray-500 dark:marker:text-white">
+                    <ul className="font-medium list-disc pl-4.5 marker:text-gray-800 text-gray-500 dark:marker:text-white dark:text-neutral-500">
                         <li>Max individual upload size of 1GB</li>
                         <li>Max monthly total upload size of 2GB</li>
                         <li>Uploads expire in 24 hours</li>
@@ -58,15 +58,15 @@ export default function PlusPage() {
 
                 <Panel>
                     <div className="flex justify-between items-center border-b border-gray-300 pb-3 mb-3">
-                        <h2 className="block text-xl font-semibold text-gray-800">Plus</h2>
+                        <h2 className="block text-xl font-semibold text-gray-800 dark:text-white">Plus</h2>
                         
                         <div className="flex items-center gap-1">
-                            <div className="leading-none text-sm px-1.5 py-1 border border-gray-300 rounded-full bg-gray-100 text-gray-500 font-semibold dark:border-neutral-700">£1.00</div>
+                            <div className="leading-none text-sm px-1.5 py-1 border border-gray-300 rounded-full bg-gray-100 text-gray-500 font-semibold dark:border-neutral-700 dark:text-neutral-500">£1.00</div>
                             <div className="font-medium text-xs">/ month</div>
                         </div>
                     </div>
 
-                    <ul className="font-medium list-disc pl-4.5 marker:text-gray-800 text-gray-500 pb-3 dark:marker:text-white">
+                    <ul className="font-medium list-disc pl-4.5 marker:text-gray-800 text-gray-500 pb-3 dark:marker:text-white dark:text-neutral-500">
                         <li>Max individual upload size of 10GB</li>
                         <li>Max monthly total upload size of 20GB</li>
                         <li>Maximum upload expiration of 1 month</li>
