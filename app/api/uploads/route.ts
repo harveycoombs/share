@@ -5,6 +5,7 @@ import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getU
 import { decodeJWT} from "@/lib/jwt";
 import { deleteFolder, moveFile } from "@/lib/storage";
 import { verifyCaptcha } from "@/lib/captcha";
+import { determineIP } from "@/lib/utils";
 
 export const maxRequestBodySize = "4gb";
 
@@ -48,7 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
     }
 
-    const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
+    const ip = determineIP(request.headers);
 
     const accessid = await insertUploadHistory(user?.user_id, title, ip, total, size, password, contentType, expiration);
     return NextResponse.json({ accessid }, { status: 200 });

@@ -93,6 +93,10 @@ export function formatStripeDate(created: number): string {
     return new Date(created * 1000).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "short" });
 }
 
+export function determineIP(headers: Headers): string {
+    return headers.get("cf-connecting-ip") || headers.get("x-forwarded-for") || headers.get("x-real-ip") || "";
+}
+
 export async function geolocateIP(ip: string|null): Promise<string> {
      if (!ip?.length) return "GB";
 

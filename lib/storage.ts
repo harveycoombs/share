@@ -5,29 +5,30 @@ import mime from "mime";
 let _client: S3Client | null = null;
 
 function client(): S3Client {
-     _client ??= new S3Client({
-          region: "auto",
-          endpoint: process.env.R2_ENDPOINT!,
-          credentials: {
-               accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-               secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!
-          },
-          requestChecksumCalculation: "WHEN_REQUIRED",
-          responseChecksumValidation: "WHEN_REQUIRED"
-     });
+    _client ??= new S3Client({
+        region: "auto",
+        endpoint: process.env.R2_ENDPOINT!,
+        credentials: {
+            accessKeyId: process.env.R2_ACCESS_KEY_ID!,
+            secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!
+        },
+        requestChecksumCalculation: "WHEN_REQUIRED",
+        responseChecksumValidation: "WHEN_REQUIRED"
+    });
 
-     return _client;
+    return _client;
 }
 
 function bucket(): string {
-     return process.env.R2_BUCKET!;
+    return process.env.R2_BUCKET!;
 }
 
-export async function getSignedURL(key: string): Promise<string> {
+export async function getSignedURL(key: string, size: number): Promise<string> {
      const command = new PutObjectCommand({
           Bucket: bucket(),
           Key: key,
-          ContentType: mime.getType(key) || "application/octet-stream"
+          ContentType: mime.getType(key) || "application/octet-stream",
+          ContentLength: size
      });
 
      return await getSignedUrl(client(), command, { expiresIn: 120 });

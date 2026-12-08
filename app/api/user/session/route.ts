@@ -7,7 +7,7 @@ import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
-import { geolocateIP } from "@/lib/utils";
+import { geolocateIP, determineIP } from "@/lib/utils";
 
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -61,7 +61,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
         const subscription = subscriptions.length ? subscriptions[0] : null;
 
-        const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
+        const ip = determineIP(request.headers);
         const country = await geolocateIP(ip);
         
         const credentials = await encodeJWT({

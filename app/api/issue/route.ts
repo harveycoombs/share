@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { decodeJWT} from "@/lib/jwt";
 import { verifyCaptcha } from "@/lib/captcha";
 import sendEmail from "@/lib/email";
-import { escapeHTML } from "@/lib/utils";
+import { escapeHTML, determineIP } from "@/lib/utils";
 
 export async function POST(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -19,7 +19,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const validCaptcha = await verifyCaptcha(captchaToken);
     if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
 
-    const ipAddress = request.headers.get("x-forwarded-for") ?? "Unknown";
+    const ip = determineIP(request.headers) ?? "Unknown";
     const userAgent = request.headers.get("user-agent") ?? "Unknown";
 
     const cookieJar = await cookies();
@@ -30,7 +30,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const sent = await sendEmail({
             to: process.env.ADMIN_EMAIL ?? "",
             subject: "Share.surf - Issue",
-            html: `<p>${escapeHTML(description)}</p><br/><br/><p>Reporter Name: <strong>${escapeHTML(name)}</strong></p><p>Reporter Email Address: <strong>${escapeHTML(emailAddress)}</strong></p><p>User ID: <strong>${user?.user_id ?? "Guest"}</strong></p><p>IP Address: <strong>${escapeHTML(ipAddress)}</strong></p><p>User Agent: <strong>${escapeHTML(userAgent)}</strong></p>`
+            html: `<p>${escapeHTML(description)}</p><br/><br/><p>Reporter Name: <strong>${escapeHTML(name)}</strong></p><p>Reporter Email Address: <strong>${escapeHTML(emailAddress)}</strong></p><p>User ID: <strong>${user?.user_id ?? "Guest"}</strong></p><p>IP Address: <strong>${escapeHTML(ip)}</strong></p><p>User Agent: <strong>${escapeHTML(userAgent)}</strong></p>`
         });
 
         return NextResponse.json({ success: true }, { status: 200 });
