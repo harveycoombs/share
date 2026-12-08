@@ -22,7 +22,7 @@ export function generateRandomString(length: number = 8): string {
 }
 
 export function formatNumber(raw: number, locale: string = "en-GB"): string {
-    const formatter = new Intl.NumberFormat(locale);
+    const formatter = new Intl.NumberFormat(locale, { style: "currency" });
     return formatter.format(raw);
 }
 
