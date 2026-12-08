@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { Resend } from "resend";
 
 import { authenticate } from "@/lib/jwt";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export async function POST(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -14,13 +15,8 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (!description.length || !name.length || !emailAddress.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
-    const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `response=${captchaToken}&secret=${process.env.HCAPTCHA_SECRET_KEY!}`,
-    });
-
-    if (!captchaResponse.ok) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
+    const validCaptcha = await verifyCaptcha(captchaToken);
+    if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
 
     const ipAddress = request.headers.get("x-forwarded-for") ?? "Unknown";
     const userAgent = request.headers.get("user-agent") ?? "Unknown";

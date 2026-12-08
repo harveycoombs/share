@@ -7,6 +7,7 @@ import { normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited }
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail from "@/lib/email";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export async function GET(_: Request): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -36,14 +37,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (!checkEmailFormatIsValid(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
     if (checkEmailDomainIsProhibited(email)) return NextResponse.json({ error: "This email address cannot be used." }, { status: 400 });
 
-    const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ response: captchaToken, secret: process.env.HCAPTCHA_SECRET_KEY! }).toString(),
-    });
-
-    const captchaResult: any = captchaResponse.ok ? await captchaResponse.json() : null;
-    if (!captchaResult?.success) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
+    const validCaptcha = await verifyCaptcha(captchaToken);
+    if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
 
     const exists = await emailExists(email);
     if (exists) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });

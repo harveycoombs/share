@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getUserUpload } from "@/lib/uploads";
 import { authenticate } from "@/lib/jwt";
 import { deleteFolder, moveFile } from "@/lib/storage";
+import { verifyCaptcha } from "@/lib/captcha";
 
 export const maxRequestBodySize = "4gb";
 
@@ -43,16 +44,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const expiration = parseInt(data.expiration || "84600");
 
     if (!user) {
-        if (!captchaToken.length) return NextResponse.json({ error: "Captcha token is required." }, { status: 400 });
-
-        const captchaResponse = await fetch("https://hcaptcha.com/siteverify", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ response: captchaToken, secret: process.env.HCAPTCHA_SECRET_KEY! }).toString(),
-        });
-    
-        const captchaResult: any = captchaResponse.ok ? await captchaResponse.json() : null;
-        if (!captchaResult?.success) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
+        const validCaptcha = await verifyCaptcha(captchaToken);
+        if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
     }
 
     const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
