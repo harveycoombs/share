@@ -4,7 +4,19 @@ import { cookies } from "next/headers";
 import { authenticate } from "@/lib/jwt";
 import { determineCurrency } from "@/lib/utils";
 import { getPrices } from "@/lib/stripe/prices";
-import { createCheckout } from "@/lib/stripe/checkout";
+import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
+
+export async function GET(request: Request) {
+    const sessionid = new URL(request.url).searchParams.get("session_id") ?? "";
+    if (!sessionid.length) return NextResponse.json({ error: "Session ID was not provided." }, { status: 400 });
+
+    try {
+        const session = await getCheckout(sessionid);
+        return NextResponse.json({ session }, { status: 200 });
+    } catch (ex: any) {
+        return NextResponse.json({ error: ex.message }, { status: 500 });
+    }
+}
 
 export async function POST(request: Request) {
     try {

@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub, faDiscord } from "@fortawesome/free-brands-svg-icons";
 import { AnimatePresence } from "motion/react";
@@ -19,13 +18,7 @@ export default function Footer() {
      
      return (
           <footer className="p-5 select-none overflow-hidden">
-               <motion.div 
-                    initial={{ opacity: 0, y: 100 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 100 }}
-                    transition={{ duration: 0.3, type: "spring", damping: 10, stiffness: 100, delay: 0.15 }}
-                    className="flex justify-between items-center  text-sm font-medium max-lg:flex-col max-lg:gap-2"
-               >
+               <div className="flex justify-between items-center  text-sm font-medium max-lg:flex-col max-lg:gap-2">
                     <Panel classes="max-sm:w-full max-sm:flex max-sm:justify-between max-sm:items-center relative">
                          <div className="h-9.75 flex items-center">
                               2021 &ndash; {new Date().getFullYear()}
@@ -70,7 +63,7 @@ export default function Footer() {
                               <FooterIcon icon={faGithub} title="GitHub" url="https://github.com/harveycoombs/share" />
                          </div>
                     </Panel>
-               </motion.div>
+               </div>
      
                <AnimatePresence>
                     {DMCAFormOpen && <DCMAForm onClose={() => setDMCAFormOpen(false)} />}

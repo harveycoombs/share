@@ -1,9 +1,8 @@
 "use client";
-import { useState, useEffect, useCallback, useContext, useMemo } from "react";
+import { useState, useContext, useMemo } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { AnimatePresence } from "motion/react";
@@ -15,43 +14,22 @@ import Panel from "@/app/components/common/Panel";
 import Icon from "@/app/components/common/Icon";
 
 export default function Header() {
+    const router = useRouter();
     const path = usePathname();
     const user = useContext(UserContext);
 
     if (user && (path.startsWith("/signin") || path == "/signup")) {
-        window.location.href = "/";
+        router.push("/");
     }
 
-    if (path.startsWith("/signin") || path == "/signup" || path == "/authenticate") return null;
-
-    const [menuIsVisible, setMenuVisibility] = useState<boolean>(false);
     const [settingsAreVisible, setSettingsVisibility] = useState<boolean>(false);
-
-    const logout = useCallback(async () => {
-        await fetch("/api/user/session", { method: "DELETE" });
-        window.location.reload();
-    }, []);
 
     const avatarLabel = useMemo(() => `${user?.name} (You)`, [user]);
 
-    useEffect(() => {
-        document.addEventListener("click", closeMenu);
-        return () => document.removeEventListener("click", closeMenu);
-    }, []);
-
-    const closeMenu = useCallback((e: any) => {
-        if (e.target.matches("#menu, #menu *, #menu_button, #menu_button *")) return;
-        setMenuVisibility(false);
-    }, []);
+    if (path.startsWith("/signin") || path === "/signup" || path === "/mfa" || path === "/verify") return null;
     
     return (
-        <motion.header
-            initial={{ opacity: 0, y: -100 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -100 }}
-            transition={{ duration: 0.3, type: "spring", damping: 10, stiffness: 100 }}
-            className="p-5 flex justify-between items-center select-none"
-        >
+        <header className="p-5 flex justify-between items-center select-none">
             <Panel classes="backdrop-blur bg-white/10">
                 <Link href="/" className="duration-150 cursor-pointer select-none group hover:opacity-80 active:opacity-60" draggable={false}>
                     <Icon size={user ? 39 : 44} className="block duration-150 group-active:scale-97" />
@@ -94,6 +72,6 @@ export default function Header() {
             <AnimatePresence>
                 {settingsAreVisible && user && <Settings onClose={() => setSettingsVisibility(false)} />}
             </AnimatePresence>
-        </motion.header>
+        </header>
     );
 }

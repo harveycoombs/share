@@ -9,7 +9,6 @@ interface User {
      email_address?: string;
      name?: string;
      password?: string;
-     access_code?: number;
      auth_code?: number;
      totp_secret?: string;
      discord?: string;
@@ -125,28 +124,10 @@ export async function updateUserPasswordByEmail(emailAddress: string, password: 
      return !!meta.changes;
 }
 
-export async function updateUserStatus(userid: string, status: UserStatus): Promise<boolean> {
+export async function updateUserStatus(identifier: string, status: UserStatus): Promise<boolean> {
      const { meta } = await db()
-          .prepare("UPDATE users SET status = ? WHERE user_id = ?")
-          .bind(status, userid)
-          .run();
-
-     return !!meta.changes;
-}
-
-export async function verifyUserAccessCode(emailAddress: string, code: string): Promise<boolean> {
-     const total = await db()
-          .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND access_code = ?")
-          .bind(emailAddress, code)
-          .first<number>("total");
-
-     return !!total;
-}
-
-export async function updateUserAccessCode(emailAddress: string, code: string|null): Promise<boolean> {
-     const { meta } = await db()
-          .prepare("UPDATE users SET access_code = ? WHERE lower(email_address) = lower(?)")
-          .bind(code, emailAddress)
+          .prepare("UPDATE users SET status = ? WHERE user_id = ? OR email_address = ?")
+          .bind(status, identifier, identifier)
           .run();
 
      return !!meta.changes;

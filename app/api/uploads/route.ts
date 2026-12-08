@@ -32,12 +32,15 @@ export async function POST(request: Request): Promise<NextResponse> {
     const token = cookieJar.get("token")?.value;
     const user = await authenticate(token ?? "");
 
-    if (size > (user ? 750000000 : 250000000)) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
+    const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : 1073741824;
+
+    if (size > maxSize) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
 
     const title = data.title ?? "";
     const contentType = data.contentType ?? "";
     const password = data.password ?? "";
     const captchaToken = data.captchaToken ?? "";
+    const expiration = parseInt(data.expiration || "84600");
 
     if (!user) {
         if (!captchaToken.length) return NextResponse.json({ error: "Captcha token is required." }, { status: 400 });
@@ -54,7 +57,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
 
-    const accessid = await insertUploadHistory(user?.user_id, title, ip, total, size, password, contentType);
+    const accessid = await insertUploadHistory(user?.user_id, title, ip, total, size, password, contentType, expiration);
     return NextResponse.json({ accessid }, { status: 200 });
 }
 

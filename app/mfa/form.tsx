@@ -1,28 +1,38 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import Button from "@/app/components/common/Button";
 import Field from "@/app/components/common/Field";
 import Label from "@/app/components/common/Label";
+import Notice from "@/app/components/common/Notice";
 
 export default function AuthenticationForm() {
+    const router = useRouter();
+
     const [firstDigit, setFirstDigit] = useState<string>("");
     const [secondDigit, setSecondDigit] = useState<string>("");
     const [thirdDigit, setThirdDigit] = useState<string>("");
     const [fourthDigit, setFourthDigit] = useState<string>("");
     const [fifthDigit, setFifthDigit] = useState<string>("");
     const [sixthDigit, setSixthDigit] = useState<string>("");
-
-    const [feedback, setFeedback] = useState<any>(null);
-    const [errorExists, setErrorExists] = useState<boolean>(false);
-    const [warningExists, setWarningExists] = useState<boolean>(false);
+    
     const [loading, setLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string>("");
+    const [warning, setWarning] = useState<string>("");
+    const [success, setSuccess] = useState<string>("");
+
+    function resetFeedback() {
+        setError("");
+        setWarning("");
+        setSuccess("");
+    }
 
     async function verify(e: any) {
         e.preventDefault();
 
         if (!firstDigit?.length || !secondDigit?.length || !thirdDigit?.length || !fourthDigit?.length || !fifthDigit?.length || !sixthDigit?.length) {
-            setFeedback(<div className="text-sm font-medium text-amber-500 text-center mt-5">Please enter all digits</div>);
+            setWarning("Please enter all digits");
             return;
         }
 
@@ -31,24 +41,22 @@ export default function AuthenticationForm() {
         setLoading(true);
 
         const response = await fetch(`/api/totp?token=${token}`);
-        const json: any = await response.json();
-
-        switch (response.status) {
-            case 200:
-                if (!json.success) break;
-                window.location.href = "/";
-                break;
-            case 400:
-                setFeedback(<div className="text-sm font-medium text-amber-500 text-center mt-5">Invalid token</div>);
-                setWarningExists(true);
-                break;
-            default:
-                setFeedback(<div className="text-sm font-medium text-red-500 text-center mt-5">Something went wrong</div>);
-                setErrorExists(true);
-                break;
-        }
+        const { success, error }: any = await response.json();
 
         setLoading(false);
+
+        if (!response.ok) {
+            setError(error);
+            return;
+        }
+
+        if (!success) {
+            setError("Invalid code. Please check and try again.");
+        }
+
+        setSuccess("Success! You will be redirected shortly.");
+        router.push("/");
+        router.refresh();
     }
 
     function handleDigitInput(e: any, index: number) {
@@ -119,20 +127,27 @@ export default function AuthenticationForm() {
     }
 
     return (
-        <form className="w-full" onSubmit={verify} onInput={() => { setFeedback(null); setErrorExists(false); setWarningExists(false); }}>
-            {feedback}
+        <form className="w-75.5" onSubmit={verify} onInput={resetFeedback}>
+            {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
+            {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
+            {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
 
-            <Label classes="block mt-2.5" error={errorExists} warning={warningExists}>Authentication Code</Label>
+            <Label classes="block mt-2.5 mb-1" error={!!error.length} warning={!!warning.length}>Authentication Code</Label>
+            
             <div className="w-full mt-2.5 grid grid-cols-6 gap-2">
-                <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={firstDigit} onInput={(e: any) => handleDigitInput(e, 0)} onPaste={handlePaste} />
-                <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={secondDigit} onInput={(e: any) => handleDigitInput(e, 1)} onPaste={handlePaste} />
-                <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={thirdDigit} onInput={(e: any) => handleDigitInput(e, 2)} onPaste={handlePaste} />
-                <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={fourthDigit} onInput={(e: any) => handleDigitInput(e, 3)} onPaste={handlePaste} />
-                <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={fifthDigit} onInput={(e: any) => handleDigitInput(e, 4)} onPaste={handlePaste} />
-                <Field error={errorExists} warning={warningExists} classes="text-center" defaultValue={sixthDigit} onInput={(e: any) => handleDigitInput(e, 5)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={firstDigit} onInput={(e: any) => handleDigitInput(e, 0)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={secondDigit} onInput={(e: any) => handleDigitInput(e, 1)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={thirdDigit} onInput={(e: any) => handleDigitInput(e, 2)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={fourthDigit} onInput={(e: any) => handleDigitInput(e, 3)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={fifthDigit} onInput={(e: any) => handleDigitInput(e, 4)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={sixthDigit} onInput={(e: any) => handleDigitInput(e, 5)} onPaste={handlePaste} />
             </div>
 
-            <Button classes="block w-full mt-5" loading={loading} disabled={errorExists || warningExists}>Verify</Button>
+            <Button 
+                classes="block w-full mt-5" 
+                loading={loading} 
+                disabled={!!error.length || !!warning.length || !firstDigit.length || !secondDigit.length || !thirdDigit.length || !fourthDigit.length || !fifthDigit.length || !sixthDigit.length}
+            >Verify</Button>
         </form>
     );
 }

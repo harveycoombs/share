@@ -1,14 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleNotch, faXmark, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCircleNotch, faPlus } from "@fortawesome/free-solid-svg-icons";
 
 import Panel from "@/app/components/common/Panel";
 import Button from "@/app/components/common/Button";
 import Switch from "@/app/components/common/Switch";
 import Divider from "@/app/components/common/Divider";
 import FieldContainer from "@/app/components/common/FieldContainer";
-import { formatStripeDate, getCurrencySymbol } from "@/lib/utils";
+import { formatStripeDate, getCurrencySymbol, formatNumber } from "@/lib/utils";
 
 export default function SubscriptionSection({ onClose, onError, onWarning, onSuccess }: any) {
     const [loading, setLoading] = useState<boolean>(true);
@@ -80,7 +81,10 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                     <Panel classes="flex justify-between items-center">
                         <div>
                             <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200" : "text-gray-800"}`}>{subscription ? "Plus" : "Free"}</strong>
-                            <p className="block text-sm font-medium">{subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at $2.00/month` : "You do not have an active subscription"}</p>
+
+                            <p className="block text-sm font-medium">
+                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatNumber(subscription.items.data[0].plan.amount / 100)}/month` : "You do not have an active subscription"}
+                            </p>
                         </div>
 
                         {!subscription && (
@@ -102,20 +106,23 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
 
                 <strong className="block font-semibold text-gray-800">Invoices</strong>
 
-                {loading ? (
-                    <p className="text-sm font-medium">
-                        <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
-                        Loading your invoice history...
-                    </p>
-                ) : invoices.length ? invoices.map((invoice: any, index: number) => (
-                    <Invoice 
-                        key={index} 
-                        amount={invoice.amount_paid} 
-                        currency={invoice.currency} 
-                        created={invoice.created} 
-                        status={invoice.status} 
-                    />
-                )) : <p className="text-sm font-medium">No invoices</p>}
+                <div className="flex flex-col gap-1.5">
+                    {loading ? (
+                        <p className="text-sm font-medium">
+                            <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
+                            Loading your invoice history...
+                        </p>
+                    ) : invoices.length ? invoices.map((invoice: any, index: number) => (
+                        <Invoice 
+                            key={index} 
+                            url={invoice.invoice_pdf}
+                            amount={invoice.amount_paid} 
+                            currency={invoice.currency} 
+                            created={invoice.created} 
+                            status={invoice.status} 
+                        />
+                    )) : <p className="text-sm font-medium">No invoices</p>}
+                </div>
             </div>
 
             <div className="w-full flex gap-3">
@@ -127,7 +134,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
     );
 }
 
-function Invoice({ amount, created, currency, status }: any) {
+function Invoice({ url, amount, created, currency, status }: any) {
     let statusClasses;
 
     switch (status) {
@@ -143,13 +150,15 @@ function Invoice({ amount, created, currency, status }: any) {
     }
 
     return (
-        <Panel classes="flex justify-between items-center">
-            <div>
-                <strong className="block text-gray-800 font-semibold">{getCurrencySymbol(currency)}{amount / 100}</strong>
-                <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
-            </div>
+        <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">
+            <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97">
+                <div>
+                    <strong className="block text-gray-800 font-semibold">{getCurrencySymbol(currency)}{formatNumber(amount / 100)}</strong>
+                    <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
+                </div>
 
-            <div className={`text-xs uppercase leading-none px-1 py-0.5 rounded-full border select-none ${statusClasses}`}>{status}</div>
-        </Panel>
+                <div className={`text-xs uppercase leading-none px-1 py-0.5 rounded-full border select-none ${statusClasses}`}>{status}</div>
+            </Panel>
+        </Link>
     );
 }

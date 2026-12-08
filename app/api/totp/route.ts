@@ -4,8 +4,13 @@ import { authenticator } from "otplib";
 import qrcode from "qrcode";
 import { Resend } from "resend";
 
-import { authenticate, createJWT } from "@/lib/jwt";
-import { getUserByEmailAddress, getUserTOTPSecret, updateUserTOTPSettings } from "@/lib/users";
+import { authenticate } from "@/lib/jwt";
+import { getUserByEmailAddress, updateUserTOTPSettings, getUserTOTPSecret } from "@/lib/users";
+import { createJWT } from "@/lib/jwt";
+import { getFileMetadata } from "@/lib/storage";
+import { getSubscriptions } from "@/lib/stripe/subscriptions";
+import { createCustomer } from "@/lib/stripe/customers";
+import { geolocateIP } from "@/lib/utils";
 
 export async function GET(request: Request): Promise<NextResponse> {
     const token = new URL(request.url).searchParams.get("token") ?? "";
@@ -25,7 +30,30 @@ export async function GET(request: Request): Promise<NextResponse> {
     cookieJar.delete("email");
 
     const user = await getUserByEmailAddress(email);
-    const credentials = await createJWT(user);
+
+    try {
+        const metadata = await getFileMetadata(`avatars/${user.user_id}`);
+        user.avatar = metadata ? `https://uploads.share.surf/avatars/${user.user_id}` : "/images/default.jpg";
+    } catch {
+        user.avatar = null;
+    }
+
+    if (!user.stripe_customer_id?.length) {
+        user.stripe_customer_id = await createCustomer(user.email_address, user.name, user.user_id);
+    }
+
+    const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
+    const subscription = subscriptions.length ? subscriptions[0] : null;
+
+    const ip = (request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-host") ?? request.headers.get("x-forwarded-host")) ?? "";
+    const country = await geolocateIP(ip);
+    
+    const credentials = await createJWT({
+        ...user,
+        subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
+        country,
+        timestamp: new Date().getTime()
+    });
 
     response.cookies.set("token", credentials, {
         httpOnly: true,

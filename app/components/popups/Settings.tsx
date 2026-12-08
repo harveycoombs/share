@@ -1,6 +1,8 @@
 "use client";
 import { useState, useContext, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
 
@@ -10,6 +12,7 @@ import Notice from "@/app/components/common/Notice";
 import { UserContext } from "@/app/context/UserContext";
 
 import AccountSection from "@/app/components/settings/AccountSection";
+import UsageSection from "@/app/components/settings/UsageSection";
 import SubscriptionSection from "@/app/components/settings/SubscriptionSection";
 import NotificationsSection from "@/app/components/settings/NotificationsSection";
 import PrivacySection from "@/app/components/settings/PrivacySection";
@@ -19,20 +22,29 @@ interface Properties {
 }
 
 export default function Settings({ onClose }: Properties) {
+    const router = useRouter();
     const user = useContext(UserContext);
 
-    const [section, setSection] = useState<"account"|"subscription"|"notifications"|"privacy">("account");
+    const [section, setSection] = useState<"account"|"usage"|"subscription"|"notifications"|"privacy">("account");
     const [error, setError] = useState<string>("");
-    const [warning, setWarning] = useState<string>("");
+    const [warning, setWarning] = useState<string|React.ReactNode>("");
     const [success, setSuccess] = useState<string>("");
+    const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
     const logout = useCallback(async () => {
+        setLoggingOut(true);
         await fetch("/api/user/session", { method: "DELETE" });
-        window.location.reload();
+
+        setLoggingOut(false);
+        router.refresh();
     }, []);
 
     return user ? (
         <Popup title="Settings" classes="w-200 max-md:w-full" onClose={onClose}>
+            {success.length > 0 && <Notice color="green" classes="mt-3">{success}</Notice>}
+            {warning && warning != "" && <Notice color="amber" classes="mt-3">{warning}</Notice>}
+            {error.length > 0 && <Notice color="red" classes="mt-3">{error}</Notice>}
+
             <div className="w-full flex gap-3 pt-3">
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
@@ -58,20 +70,21 @@ export default function Settings({ onClose }: Properties) {
                             </div>
                         </button>
 
+                        <SidebarItem text="Usage" selected={section === "usage"} onClick={() => setSection("usage")} />
                         <SidebarItem text="Subscription" selected={section === "subscription"} onClick={() => setSection("subscription")} />
                         <SidebarItem text="Notifications" selected={section === "notifications"} onClick={() => setSection("notifications")} />
                         <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
                     </div>
 
-                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>Log out</button>
+                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97" onClick={logout}>
+                        {loggingOut && <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />}
+                        Sign{loggingOut && "ing"} out
+                    </button>
                 </Panel>
 
                 <div className="w-full shrink">
-                    {success.length > 0 && <Notice color="green">{success}</Notice>}
-                    {warning.length > 0 && <Notice color="amber">{warning}</Notice>}
-                    {error.length > 0 && <Notice color="red">{error}</Notice>}
-
                     {section === "account" && <AccountSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
+                    {section === "usage" && <UsageSection onClose={onClose} onError={setError} />}
                     {section === "subscription" && <SubscriptionSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "notifications" && <NotificationsSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "privacy" && <PrivacySection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}

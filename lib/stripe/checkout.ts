@@ -1,5 +1,15 @@
 import { getStripeClient } from "./stripe";
 
+export async function getCheckout(sessionid: string) {
+    const stripe = getStripeClient();
+
+    const checkout = await stripe.checkout.sessions.retrieve(sessionid, {
+        expand: ["line_items", "subscription"]
+    })
+
+    return checkout;
+}
+
 export async function createCheckout(
     base: string,
 	customerid: string,
