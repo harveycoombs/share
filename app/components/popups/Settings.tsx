@@ -65,7 +65,7 @@ export default function Settings({ onClose }: Properties) {
 
                             <div>
                                 <strong className="block text-sm leading-none font-semibold text-gray-800 dark:text-white">{user.name ?? "Unknown User"}</strong>
-                                <Pill text={user.subscriptionStartDate ? "Pro" : "Free"} color={user.subscriptionStartDate ? "amber" : "gray"} />
+                                <Pill text={user.subscriptionStartDate ? "Pro" : "Free"} color={user.subscriptionStartDate ? "amber" : "gray"} classes="!text-[0.625rem] mt-0.5" />
                             </div>
                         </button>
 
