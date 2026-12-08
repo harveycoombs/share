@@ -9,6 +9,7 @@ import Image from "next/image";
 import Popup from "@/app/components/common/Popup";
 import Panel from "@/app/components/common/Panel";
 import Notice from "@/app/components/common/Notice";
+import Pill from "@/app/components/common/Pill";
 import { UserContext } from "@/app/context/UserContext";
 
 import AccountSection from "@/app/components/settings/AccountSection";
@@ -53,20 +54,18 @@ export default function Settings({ onClose }: Properties) {
                             onClick={() => setSection("account")}
                         >
                             {user.avatar?.length ? (
-                                <div className="border-2 border-white outline outline-gray-300 rounded grid place-items-center dark:outline-neutral-950">
-                                    <Image src={user.avatar} alt="Profile picture" width={30} height={30} className="block object-cover aspect-square" />
+                                <div className="border-2 border-white outline outline-gray-300 rounded grid place-items-center dark:border-neutral-950 dark:outline-neutral-700">
+                                    <Image src={user.avatar} alt="Profile picture" width={30} height={30} className="block object-cover aspect-square rounded-xs" />
                                 </div>
                             ) : (
-                                <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center dark:border-neutral-700 ">
+                                <div className="w-9 h-9 border border-gray-300 rounded grid place-items-center dark:border-neutral-700">
                                     <FontAwesomeIcon icon={faUser} />
                                 </div>
                             )}
 
                             <div>
                                 <strong className="block text-sm leading-none font-semibold text-gray-800 dark:text-white">{user.name ?? "Unknown User"}</strong>
-                                <div className={`w-fit text-[0.6rem] uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${user.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"} mt-1`}>
-                                    {user.subscriptionStartDate?.length ? "Pro" : "Free"}
-                                </div>
+                                <Pill text={user.subscriptionStartDate ? "Pro" : "Free"} color={user.subscriptionStartDate ? "amber" : "gray"} />
                             </div>
                         </button>
 

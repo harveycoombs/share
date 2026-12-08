@@ -8,6 +8,7 @@ import Panel from "@/app/components/common/Panel";
 import Button from "@/app/components/common/Button";
 import Switch from "@/app/components/common/Switch";
 import Divider from "@/app/components/common/Divider";
+import Pill from "@/app/components/common/Pill";
 import FieldContainer from "@/app/components/common/FieldContainer";
 import { formatStripeDate, getCurrencySymbol, formatNumber } from "@/lib/utils";
 
@@ -135,20 +136,6 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
 }
 
 function Invoice({ url, amount, created, currency, status }: any) {
-    let statusClasses;
-
-    switch (status) {
-        case "paid":
-            statusClasses = "bg-emerald-500/25 text-emerald-500 border-emerald-500/50";
-            break;
-        case "open":
-            statusClasses = "bg-emerald-500/25 text-emerald-500 border-emerald-500/50";
-            break;
-        default:
-            statusClasses = "bg-gray-500/25 text-gray-500 border-gray-500/50";
-            break;
-    }
-
     return (
         <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">
             <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97 dark:group-hover:bg-gray-800 dark:group-active:bg-gray-700">
@@ -157,7 +144,7 @@ function Invoice({ url, amount, created, currency, status }: any) {
                     <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
                 </div>
 
-                <div className={`text-xs uppercase leading-none px-1 py-0.5 rounded-full border select-none ${statusClasses}`}>{status}</div>
+                <Pill text={status} color={(status === "paid") ? "green" : "gray"} />
             </Panel>
         </Link>
     );

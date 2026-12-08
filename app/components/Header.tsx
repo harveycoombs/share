@@ -12,6 +12,7 @@ import Button from "@/app/components/common/Button";
 import Settings from "@/app/components/popups/Settings";
 import Panel from "@/app/components/common/Panel";
 import Icon from "@/app/components/common/Icon";
+import Pill from "@/app/components/common/Pill";
 
 export default function Header() {
     const router = useRouter();
@@ -39,9 +40,7 @@ export default function Header() {
             <Panel classes="backdrop-blur bg-white/10">
                 {user ? (
                     <nav className="flex items-center gap-2.5 relative">
-                        <div className={`w-fit text-xs uppercase font-medium leading-none px-1 py-0.5 rounded-full border ${user.subscriptionStartDate ? "border-amber-400 bg-amber-100 text-amber-600" : "border-gray-400 bg-gray-100 text-gray-600"}`}>
-                            {user.subscriptionStartDate ? "Pro" : "Free"}
-                        </div>
+                        <Pill text={user.subscriptionStartDate ? "Plus" : "Free"} color={user.subscriptionStartDate ? "amber" : "gray"} />
 
                         <button className="relative rounded outline outline-gray-300 overflow-hidden cursor-pointer duration-150 hover:opacity-80 active:opacity-60 active:scale-97 dark:outline-neutral-700" onClick={() => setSettingsVisibility(true)}>
                             {user.avatar?.length ? (

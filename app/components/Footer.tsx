@@ -77,7 +77,7 @@ export default function Footer() {
 }
 
 function FooterIcon({ icon, title, url, classes = "" }: any) {
-     return <Link href={url} target="_blank" rel="noopener" title={title} draggable={false} className={`text-lg text-gray-400/60 leading-none translate-y-px cursor-pointer duration-150 hover:text-gray-400 active:text-gray-500/85 dark:text-zinc-500 dark:hover:text-zinc-300 dark:active:text-zinc-400 max-sm:block max-sm:text-xl ${classes?.length ? " " + classes : ""}`}><FontAwesomeIcon icon={icon} /></Link>
+     return <Link href={url} target="_blank" rel="noopener" title={title} draggable={false} className={`text-lg leading-none translate-y-px cursor-pointer duration-150 ${classes}`}><FontAwesomeIcon icon={icon} /></Link>
 }
 
 function MobileFooterLink({ url, text, classes = "" }: any) {
