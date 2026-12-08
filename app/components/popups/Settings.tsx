@@ -49,7 +49,7 @@ export default function Settings({ onClose }: Properties) {
                 <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
                     <div className="w-full">
                         <button
-                            className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50 dark:bg-gray-800" : "hover:bg-gray-50 dark:hover:bg-gray-800"} active:bg-gray-100 dark:active:bg-gray-700 active:scale-97`} 
+                            className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`} 
                             onClick={() => setSection("account")}
                         >
                             {user.avatar?.length ? (
@@ -97,7 +97,7 @@ export default function Settings({ onClose }: Properties) {
 function SidebarItem({ text, selected, onClick }: any) {
     return (
         <button 
-            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 ${selected ? "bg-gray-50 dark:bg-gray-800" : "hover:bg-gray-50 dark:hover:bg-gray-800"} active:bg-gray-100 dark:active:bg-gray-700 active:scale-97`} 
+            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 ${selected ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`} 
             onClick={onClick}
         >
             {text}

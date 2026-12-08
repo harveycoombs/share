@@ -230,7 +230,7 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
-                className={`p-1.5 rounded border border-gray-300 flex justify-between items-center relative overflow-hidden ${index ? "mt-3" : ""}`}
+                className={`p-1.5 rounded border border-gray-300 flex justify-between items-center relative overflow-hidden ${index ? "mt-3" : ""} dark:border-neutral-700`}
                 ref={uploadRef}
             >
                 {(feedback.length > 0) && <div className="absolute bottom-0 left-0 right-0 text-center text-xs font-medium p-1 bg-red-300/25 text-red-500">{feedback}</div>}
@@ -263,7 +263,7 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
                 </div>
 
                 <div className="flex items-center gap-1">
-                    <button className="py-1 px-1.5 rounded-xs text-lg cursor-pointer select-none duration-150 hover:bg-gray-50 active:bg-gray-100 active:scale-97">
+                    <button className="py-1 px-1.5 rounded-xs text-lg cursor-pointer select-none duration-150 hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-gray-800 dark:active:bg-gray-700 active:scale-97">
                         <FontAwesomeIcon icon={faEllipsis} />
                     </button>
 

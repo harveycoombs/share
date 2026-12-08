@@ -55,7 +55,7 @@ export default function Header() {
                                     draggable={false}
                                 />
                             ) : (
-                                <div className="w-9.75 h-9.75 rounded border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300 dark:border-neutral-950 dark:bg-neutral-900 dark:text-gray-600">
+                                <div className="w-9.75 h-9.75 rounded border-3 border-white bg-gray-50 grid place-items-center text-lg text-gray-300 dark:border-neutral-950 dark:bg-neutral-900 dark:text-neutral-600">
                                     <FontAwesomeIcon icon={faUser} />
                                 </div>
                             )}
