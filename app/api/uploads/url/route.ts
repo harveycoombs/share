@@ -19,7 +19,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     if (!uploadid.length) return NextResponse.json({ error: "Invalid upload ID." }, { status: 400 });
     if (!filename.length) return NextResponse.json({ error: "Invalid filename." }, { status: 400 });
-    if (!size || size > maxSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
+    //if (!size || size > maxSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
 
     const url = await getSignedURL(`uploads/${uploadid}/${filename}`, size);
     return NextResponse.json({ url }, { status: 200 });

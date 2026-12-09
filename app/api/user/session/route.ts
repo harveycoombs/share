@@ -9,7 +9,7 @@ import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
 import { geolocateIP, determineIP } from "@/lib/utils";
 
-export async function GET(_: Request): Promise<NextResponse> {
+export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value ?? "";
     const user = await decodeJWT(token);

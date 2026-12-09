@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { decodeJWT} from "@/lib/jwt";
 import { getTotalUploadsThisMonth } from "@/lib/uploads";
 
-export async function GET(_: Request) {
+export async function GET() {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");

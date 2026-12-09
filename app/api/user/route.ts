@@ -10,7 +10,7 @@ import sendEmail from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
 import { escapeHTML } from "@/lib/utils";
 
-export async function GET(_: Request): Promise<NextResponse> {
+export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");
@@ -113,7 +113,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     return NextResponse.json({ updated }, { status: 200 });
 }
 
-export async function DELETE(_: Request): Promise<NextResponse> {
+export async function DELETE(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");

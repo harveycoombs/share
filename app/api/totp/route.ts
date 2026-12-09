@@ -91,7 +91,7 @@ export async function POST(): Promise<NextResponse> {
     return NextResponse.json({ qr, secret });
 }
 
-export async function DELETE(_: Request): Promise<NextResponse> {
+export async function DELETE(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");

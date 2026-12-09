@@ -7,7 +7,7 @@ import { getUserDetails } from "@/lib/users";
 import { getUploadHistory } from "@/lib/uploads";
 import sendEmail from "@/lib/email";
 
-export async function GET(_: Request): Promise<NextResponse> {
+export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");

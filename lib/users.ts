@@ -4,16 +4,16 @@ import { normalizeEmail, getPastTimestamp } from "@/lib/utils";
 import { generateHash, verify } from "./passwords";
 
 interface User {
-     user_id?: string;
-     created_at?: number;
-     email_address?: string;
-     name?: string;
-     password?: string;
-     auth_code?: string;
-     totp_secret?: string;
-     discord?: string;
-     status?: UserStatus;
-     stripe_customer_id?: string;
+    user_id?: string;
+    created_at?: number;
+    email_address?: string;
+    name?: string;
+    password?: string;
+    auth_code?: string;
+    totp_secret?: string;
+    discord?: string;
+    status?: UserStatus;
+    stripe_customer_id?: string;
 }
 
 export enum UserStatus {
