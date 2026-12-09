@@ -351,8 +351,6 @@ export default function Home() {
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
-
-
                                 {passwordFieldIsVisible ? (
                                     <div className={`relative${passwordFieldIsVisible ? " max-sm:w-full max-sm:grow" : ""}`}>
                                         <Field 
@@ -366,7 +364,7 @@ export default function Home() {
                                         <div className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-slate-300 leading-none cursor-pointer duration-150 hover:text-slate-400 active:text-slate-500" onClick={() => setPasswordFieldVisibility(false)}>
                                             <FontAwesomeIcon icon={faXmark} />
                                         </div> 
-                                    </div>                                    
+                                    </div>
                                 ) : (
                                     user?.subscriptionStartDate?.length ? (
                                         <Button variant="secondary" padding="py-3.25 px-2.75" title="Set Upload Password" onClick={() => setPasswordFieldVisibility(true)}>
