@@ -351,11 +351,33 @@ export default function Home() {
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
-                                {!user?.subscriptionStartDate?.length && (
-                                    <Button variant="plus" url="/plus">
-                                        Get Plus
-                                        <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
-                                    </Button>
+
+
+                                {passwordFieldIsVisible ? (
+                                    <div className={`relative${passwordFieldIsVisible ? " max-sm:w-full max-sm:grow" : ""}`}>
+                                        <Field 
+                                            type="password"
+                                            placeholder="Password"
+                                            classes={passwordFieldIsVisible ? "max-sm:w-full max-sm:grow-1" : ""}
+                                            readOnly={!sessionExists}
+                                            onChange={(e: any) => setPassword(e.target.value)}
+                                        />
+
+                                        <div className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-slate-300 leading-none cursor-pointer duration-150 hover:text-slate-400 active:text-slate-500" onClick={() => setPasswordFieldVisibility(false)}>
+                                            <FontAwesomeIcon icon={faXmark} />
+                                        </div> 
+                                    </div>                                    
+                                ) : (
+                                    user?.subscriptionStartDate?.length ? (
+                                        <Button variant="secondary" padding="py-3.25 px-2.75" title="Set Upload Password" onClick={() => setPasswordFieldVisibility(true)}>
+                                            <FontAwesomeIcon icon={faKey} className="text-base" />
+                                        </Button>
+                                    ) : (
+                                        <Button variant="plus" url="/plus">
+                                            Get Plus
+                                            <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
+                                        </Button>
+                                    )
                                 )}
                             </div>
                         </Panel>
