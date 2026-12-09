@@ -62,7 +62,7 @@ export default function NotificationsSection({ onClose, onError, onSuccess }: an
             {loading ? (
                 <p className="text-sm font-medium">
                     <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />
-                    Loading your invoice history...
+                    Loading your notification preferences...
                 </p>
             ) : (            
                 <div className="space-y-3">

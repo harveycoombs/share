@@ -11,8 +11,8 @@ export async function GET() {
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
-    const notifications = await getNotificationPreferences(user.user_id);
-    return NextResponse.json({ notifications }, { status: 200 });
+    const preferences = await getNotificationPreferences(user.user_id);
+    return NextResponse.json({ preferences }, { status: 200 });
 }
 
 export async function PATCH(request: Request) {
@@ -27,9 +27,9 @@ export async function PATCH(request: Request) {
 
         const { emailAddressChanges, passwordChanges, MFAChanges }: any = await request.json();
 
-        const existingNotifications = await getNotificationPreferences(user.user_id);
+        const existingPreferences = await getNotificationPreferences(user.user_id);
 
-        if (existingNotifications) {
+        if (existingPreferences) {
             updated = await updateNotificationPreferences(user.user_id, {
                 email_address_changes: emailAddressChanges,
                 password_changes: passwordChanges,
@@ -43,7 +43,7 @@ export async function PATCH(request: Request) {
             });
         }
 
-        return NextResponse.json({ updated }, { status: 200 });
+        return NextResponse.json({ success: updated }, { status: 200 });
     } catch (ex: any) {
         return NextResponse.json({ error: ex.message }, { status: 500 });
     }
