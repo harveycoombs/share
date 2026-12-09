@@ -10,7 +10,8 @@ import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
 import { geolocateIP, determineIP } from "@/lib/utils";
-import sendEmail from "@/lib/email"; 
+import { getNotificationPreferences } from "@/lib/notifications";
+import sendEmail from "@/lib/email";
 
 export async function GET(request: Request): Promise<NextResponse> {
     const token = new URL(request.url).searchParams.get("token") ?? "";
@@ -81,11 +82,15 @@ export async function POST(): Promise<NextResponse> {
     const updated = await updateUserTOTPSettings(user.user_id, secret);
 
     if (updated) {
-        const sent = await sendEmail({
-            to: user.email_address,
-            subject: "Share.surf - 2FA Enabled",
-            html: "TOTP 2-factor authentication has been enabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
-        });
+        const preferences = await getNotificationPreferences(user.user_id);
+
+        if (preferences?.mfa_changes) {
+            await sendEmail({
+                to: user.email_address,
+                subject: "Share.surf - 2FA Enabled",
+                html: "TOTP 2-factor authentication has been enabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
+            });
+        }
     }
 
     return NextResponse.json({ qr, secret });
@@ -101,11 +106,15 @@ export async function DELETE(): Promise<NextResponse> {
     const disabled = await updateUserTOTPSettings(user.user_id, "");
 
     if (disabled) {
-        const sent = await sendEmail({
-            to: user.email_address,
-            subject: "Share.surf - 2FA Disabled",
-            html: "TOTP 2-factor authentication has been disabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
-        });
+        const preferences = await getNotificationPreferences(user.user_id);
+
+        if (preferences?.mfa_changes) {
+            await sendEmail({
+                to: user.email_address,
+                subject: "Share.surf - 2FA Disabled",
+                html: "TOTP 2-factor authentication has been disabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
+            });
+        }
     }
 
     return NextResponse.json({ disabled });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { uploadFile } from "@/lib/storage";
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { cookies } from "next/headers";
 
 export async function PUT(request: any) {

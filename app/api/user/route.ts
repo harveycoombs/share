@@ -1,4 +1,4 @@
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
@@ -9,6 +9,7 @@ import { deleteFolder } from "@/lib/storage";
 import sendEmail from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
 import { escapeHTML } from "@/lib/utils";
+import { getNotificationPreferences } from "@/lib/notifications";
 
 export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -51,7 +52,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const baseUrl = new URL(request.url).origin;
 
         try {
-            const sent = await sendEmail({
+            await sendEmail({
                 to: email,
                 subject: "Share.surf - Verification",
                 html: `<p>Hello ${escapeHTML(name)},</p> <p>Thank you for signing up to <i>Share.surf</i>. Log into your new account by <a href="${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
@@ -97,13 +98,17 @@ export async function PATCH(request: Request): Promise<NextResponse> {
             const updated = await updateUserAuthCode(email, code);
 
             if (updated) {
-                const baseUrl = new URL(request.url).origin;
+                const preferences = await getNotificationPreferences(user.user_id);
 
-                const sent = await sendEmail({
-                    to: email,
-                    subject: "Share.surf - Verification",
-                    html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Your email address used for your <i>Share.surf</i> account has been changed. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
-                });
+                if (preferences?.email_address_changes) {
+                    const baseUrl = new URL(request.url).origin;
+
+                    await sendEmail({
+                        to: email,
+                        subject: "Share.surf - Verification",
+                        html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Your email address used for your <i>Share.surf</i> account has been changed. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                    });
+                }
             }
         } catch (ex: any) {
             console.error(ex);
@@ -129,6 +134,12 @@ export async function DELETE(): Promise<NextResponse> {
             await deleteFolder(`uploads/${upload.access_id}/`).catch((ex: any) => console.error(ex.message));
             await deleteUpload(user.user_id, upload.upload_id);
         }
+
+        await sendEmail({
+            to: user.email_address,
+            subject: "Share.surf - Account Deletion",
+            html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Your <i>Share.surf</i> account has been deleted. We are sorry to see you go. If this was in error, contact support by <a href="mailto:contact@harveycoombs.com" style="font-weight: bold;">clicking here</a>.</p>`
+        });
     }
 
     return NextResponse.json({ deleted });

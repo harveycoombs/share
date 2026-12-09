@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { getTotalUploadsThisMonth } from "@/lib/uploads";
 
 export async function GET() {

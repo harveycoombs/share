@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import AdmZip from "adm-zip";
 
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { getUserDetails } from "@/lib/users";
 import { getUploadHistory } from "@/lib/uploads";
 import sendEmail from "@/lib/email";

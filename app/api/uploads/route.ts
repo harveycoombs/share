@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getUserUpload } from "@/lib/uploads";
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { deleteFolder, moveFile } from "@/lib/storage";
 import { verifyCaptcha } from "@/lib/captcha";
 import { determineIP } from "@/lib/utils";

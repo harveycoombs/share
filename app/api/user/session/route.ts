@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { getUserByEmailAddress, verifyCredentials, getUserTOTPSecret } from "@/lib/users";
 import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";

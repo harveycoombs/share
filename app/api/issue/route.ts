@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { verifyCaptcha } from "@/lib/captcha";
 import sendEmail from "@/lib/email";
 import { escapeHTML, determineIP } from "@/lib/utils";

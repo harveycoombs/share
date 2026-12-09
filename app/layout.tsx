@@ -10,7 +10,7 @@ import "./globals.css";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import UserProvider from "@/app/context/UserContext";
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 
 const font = Geist({
     weight: ["300", "400", "500", "600", "700", "800", "900"],

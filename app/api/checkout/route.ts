@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { decodeJWT} from "@/lib/jwt";
+import { decodeJWT } from "@/lib/jwt";
 import { determineCurrency } from "@/lib/utils";
 import { getPrices } from "@/lib/stripe/prices";
 import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
