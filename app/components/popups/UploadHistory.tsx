@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect, useRef, useMemo } from "react";
-import Link from "next/link";
+import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark, faEllipsis } from "@fortawesome/free-solid-svg-icons";
@@ -147,18 +147,18 @@ function getTypeColors(contentType: string) {
     }
 }
 
-function Upload({ index, data, bulkSelect, onSelect }: any) {
+function Upload({ index, uploadID, accessID, title, contentType, files, size, uploadDate, views, bulkSelect, onSelect, onRefresh }: any) {
+    const router = useRouter();
+
     const [feedback, setFeedback] = useState<string>("");
 
-    const [uploadTitle, setUploadTitle] = useState<string>(data.title);
+    const [uploadTitle, setUploadTitle] = useState<string>(title);
     const [editing, setEditing] = useState<boolean|null>(null);
 
     const [editLoading, setEditLoading] = useState<boolean>(false);
-    const [deleteLoading, setDeleteLoading] = useState<boolean>(false);
+    const [deleting, setDeleting] = useState<boolean>(false);
 
     const [deletionIntent, setDeletionIntent] = useState<boolean>(false);
-
-    const uploadRef = useRef<HTMLDivElement>(null);
     
     async function deleteUpload() {
         if (!deletionIntent) {
@@ -167,23 +167,21 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
         }
 
         setFeedback("");
-        setDeleteLoading(true);
+        setDeleting(true);
 
         const response = await fetch("/api/uploads", {
             method: "DELETE", 
-            body: JSON.stringify({ uploadid: data.upload_id })
+            body: JSON.stringify({ uploadid: uploadID })
         });
 
         const json: any = await response.json();
 
-        setDeleteLoading(false);
+        setDeleting(false);
 
         if (!response.ok || !json.success) {
             setFeedback("Something went wrong");
             return;
         }
-
-        uploadRef?.current?.remove();
     }
 
     useEffect(() => {
@@ -196,7 +194,7 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
             const response = await fetch("/api/uploads", {
                 method: "PATCH",
                 body: JSON.stringify({
-                    uploadid: data.upload_id,
+                    uploadid: uploadID,
                     name: uploadTitle
                 })
             });
@@ -221,17 +219,22 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
         })();
     }, [editing]);
 
-    const type = useMemo(() => data.content_type ?? "application/octet-stream", [data.content_type]);
+    const type = useMemo(() => contentType ?? "application/octet-stream", [contentType]);
     const colors = useMemo(() => getTypeColors(type), [type]);
+
+    function viewUpload() {
+        router.push(`/${accessID}`);
+        router.refresh();
+    }
 
     return (
         <AnimatePresence>
-            <motion.div 
+            <motion.button 
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
                 className={`p-1.5 rounded border border-gray-300 flex justify-between items-center relative overflow-hidden ${index ? "mt-3" : ""} dark:border-neutral-700`}
-                ref={uploadRef}
+                onClick={viewUpload}
             >
                 {(feedback.length > 0) && <div className="absolute bottom-0 left-0 right-0 text-center text-xs font-medium p-1 bg-red-300/25 text-red-500">{feedback}</div>}
 
@@ -258,18 +261,18 @@ function Upload({ index, data, bulkSelect, onSelect }: any) {
                             </div>
                         </strong>
 
-                        <div className={`text-xs font-medium opacity-65 mt-0.5 select-none`}>{data.files} File{data.files > 1 ? "s" : ""} &middot; {formatBytes(data.size)} &middot; {new Date(data.upload_date).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} &middot; {data.views} View{data.views != 1 ? "s" : ""}</div>
+                        <div className={`text-xs font-medium opacity-65 mt-0.5 select-none`}>{files} File{files > 1 ? "s" : ""} &middot; {formatBytes(size)} &middot; {new Date(uploadDate).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} &middot; {views} View{views != 1 ? "s" : ""}</div>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-1">
-                    <button className="py-1 px-1.5 rounded-xs text-lg cursor-pointer select-none duration-150 hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-gray-800 dark:active:bg-gray-700 active:scale-97">
-                        <FontAwesomeIcon icon={faEllipsis} />
+                    <button className={`py-1 px-1.5 rounded-xs text-lg ${deleting ? "pointer-events-none" : "cursor-pointer"} select-none duration-150 hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-gray-800 dark:active:bg-gray-700 active:scale-97`} onClick={deleteUpload}>
+                        <FontAwesomeIcon icon={deleting ? faCircleNotch : faTrashAlt} />
                     </button>
 
-                    {bulkSelect && <input type="checkbox" className="w-4 h-4 ml-1 accent-blue-500" onInput={(e: any) => onSelect(e, data.upload_id)} />}
+                    {bulkSelect && <input type="checkbox" className="w-4 h-4 ml-1 accent-blue-500" onInput={(e: any) => onSelect(e, uploadID)} />}
                 </div>
-            </motion.div>
+            </motion.button>
         </AnimatePresence>
     ); 
 }
