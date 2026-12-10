@@ -332,7 +332,7 @@ export default function Home() {
                             </div>
                         )}
 
-                        <Panel classes={`flex justify-between items-center mt-5 mb-4.5 ${passwordFieldIsVisible ? "max-sm:flex-col max-sm:gap-2" : ""}`}>
+                        <Panel classes={`flex justify-between items-center mt-5 mb-4.5 ${passwordFieldIsVisible ? "max-sm:flex-col max-sm:gap-2" : ""} gap-3`}>
                             <div className="flex items-center gap-3">
                                 <Button onClick={browseFiles} classes={`inline-block align-middle${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>Browse Files</Button>
                                 

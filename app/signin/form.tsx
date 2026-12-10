@@ -42,7 +42,7 @@ export default function LoginForm() {
         }
 
         const response = await fetch(`/api/user/check?email=${encodeURIComponent(email)}`);
-        const { exists, usingPassword }: any = await response.json();
+        const { exists }: any = await response.json();
 
         if (!response.ok) {
             setError("Unable to check email address. Please try again later.");
@@ -55,7 +55,7 @@ export default function LoginForm() {
             return;
         }
 
-        setValidEmail(usingPassword);
+        setValidEmail(exists);
 
         setLoading(false);
     }

@@ -19,7 +19,7 @@ export default function Popup({ title, onClose, children, classes, ...rest }: Pr
             animate={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }}
             exit={{ backgroundColor: "rgba(0,0,0,0)", backdropFilter: "blur(0px)" }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="fixed inset-0 z-50 grid place-items-center max-sm:px-6" id="popup" 
+            className="fixed inset-0 z-50 grid place-items-center max-lg:px-5" id="popup" 
             onMouseDown={(e: any) => {if (e.target.matches("#popup")) onClose() }}
         >
             <motion.div 

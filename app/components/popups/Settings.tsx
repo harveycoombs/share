@@ -2,7 +2,7 @@
 import { useState, useContext, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import { faCircleNotch, faChartPie, faReceipt, faBell, faLock, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import Image from "next/image";
 
@@ -47,7 +47,7 @@ export default function Settings({ onClose }: Properties) {
             {error.length > 0 && <Notice color="red" classes="mt-3">{error}</Notice>}
 
             <div className="w-full flex gap-3 pt-3">
-                <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120">
+                <Panel classes="w-50 h-full shrink-0 flex flex-col justify-between min-h-120 max-sm:w-fit">
                     <div className="w-full">
                         <button
                             className={`p-1.75 w-full flex items-center gap-2 rounded cursor-pointer text-left select-none duration-150 ${section === "account" ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`} 
@@ -63,21 +63,25 @@ export default function Settings({ onClose }: Properties) {
                                 </div>
                             )}
 
-                            <div>
+                            <div className="max-sm:hidden">
                                 <strong className="block text-sm leading-none font-semibold text-gray-800 dark:text-white">{user.name ?? "Unknown User"}</strong>
                                 <Pill text={user.subscriptionStartDate ? "Pro" : "Free"} color={user.subscriptionStartDate ? "amber" : "gray"} classes="!text-[0.625rem] mt-0.5" />
                             </div>
                         </button>
 
-                        <SidebarItem text="Usage" selected={section === "usage"} onClick={() => setSection("usage")} />
-                        <SidebarItem text="Subscription" selected={section === "subscription"} onClick={() => setSection("subscription")} />
-                        <SidebarItem text="Notifications" selected={section === "notifications"} onClick={() => setSection("notifications")} />
-                        <SidebarItem text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
+                        <SidebarItem icon={faChartPie} text="Usage" selected={section === "usage"} onClick={() => setSection("usage")} />
+                        <SidebarItem icon={faReceipt} text="Subscription" selected={section === "subscription"} onClick={() => setSection("subscription")} />
+                        <SidebarItem icon={faBell} text="Notifications" selected={section === "notifications"} onClick={() => setSection("notifications")} />
+                        <SidebarItem icon={faLock} text="Privacy & Security" selected={section === "privacy"} onClick={() => setSection("privacy")} />
                     </div>
 
-                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97 dark:hover:bg-red-500/15 dark:active:bg-red-500/25" onClick={logout}>
-                        {loggingOut && <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25" />}
-                        Sign{loggingOut && "ing"} out
+                    <button className="block w-full p-1.75 rounded mt-1 text-sm text-red-500 font-medium text-left cursor-pointer select-none duration-150 hover:bg-red-50 active:bg-red-100 active:scale-97 dark:hover:bg-red-500/15 dark:active:bg-red-500/25 max-sm:py-3" onClick={logout}>
+                        {loggingOut ? <FontAwesomeIcon icon={faCircleNotch} className="animate-spin mr-1.25 block max-sm:text-xl max-sm:w-fit max-sm:mx-auto" /> : (
+                            <span className="block sm:hidden mr-1.25 w-fit mx-auto">
+                                <FontAwesomeIcon icon={faRightFromBracket} className="text-xl" />
+                            </span>
+                        )}
+                        <span className="max-sm:hidden">Sign{loggingOut && "ing"} out</span>
                     </button>
                 </Panel>
 
@@ -93,13 +97,17 @@ export default function Settings({ onClose }: Properties) {
     ) : null;
 }
 
-function SidebarItem({ text, selected, onClick }: any) {
+function SidebarItem({ text, icon, selected, onClick }: any) {
     return (
         <button 
-            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 dark:text-neutral-500 ${selected ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`} 
+            className={`block w-full p-1.75 rounded mt-1 text-sm text-gray-500 font-medium text-left cursor-pointer select-none duration-150 dark:text-neutral-500 ${selected ? "bg-gray-50 dark:bg-neutral-900" : "hover:bg-gray-50 dark:hover:bg-neutral-900"} active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97 max-sm:py-3`} 
             onClick={onClick}
         >
-            {text}
+            <span className="block sm:hidden w-fit mx-auto">
+                <FontAwesomeIcon icon={icon} className="text-xl" />
+            </span>
+
+            <span className="max-sm:hidden">{text}</span>
         </button>
     );
 }

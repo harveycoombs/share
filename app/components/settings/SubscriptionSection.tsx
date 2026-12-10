@@ -84,7 +84,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                             <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15" : "text-gray-800 dark:text-white"}`}>{subscription ? "Plus" : "Free"}</strong>
 
                             <p className="block text-sm font-medium">
-                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatNumber(subscription.items.data[0].plan.amount / 100)}/month` : "You do not have an active subscription"}
+                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatNumber(subscription.items.data[0].plan.amount / 100)}/month` : "No active subscription"}
                             </p>
                         </div>
 
@@ -127,10 +127,12 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
             </div>
 
             <div className="w-full flex gap-3">
-                <Button classes={subscription ? "w-1/3" : "w-1/2"} loading={updating} onClick={updateSubscription}>Save Changes</Button>
+                <Button classes={subscription ? "w-1/3" : "w-1/2"} loading={updating} onClick={updateSubscription}>Save<span className="max-sm:hidden"> Changes</span></Button>
                 <Button variant="secondary" classes={subscription ? "w-1/3" : "w-1/2"} onClick={onClose}>Close</Button>
-                <Button variant="destructive" classes={subscription ? "w-1/3" : "w-1/2"} loading={cancelling} onClick={cancelSubscription}>Cancel Subscription</Button>
+                {subscription && <Button variant="destructive" classes="w-1/3 max-sm:hidden" loading={cancelling} onClick={cancelSubscription}>Cancel Subscription</Button>}
             </div>
+
+            {subscription && <Button variant="destructive" classes="block w-full mt-3 sm:hidden" loading={cancelling} onClick={cancelSubscription}>Cancel Subscription</Button>}
         </div>
     );
 }

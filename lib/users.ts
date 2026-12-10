@@ -23,6 +23,8 @@ export enum UserStatus {
      Deleted
 }
 
+const DOT_INSENSITIVE_DOMAINS = ["gmail.com", "googlemail.com", "protonmail.com", "proton.me", "pm.me", "protonmail.ch"];
+
 export async function getUserByID(userid: string): Promise<User|null> {
      const user = await db()
           .prepare("SELECT user_id, name FROM users WHERE user_id = ? AND status < 2")
@@ -69,12 +71,16 @@ export async function verifyCredentials(emailAddress: string, password: string):
 }
 
 export async function emailExists(emailAddress: string, excludeUserId: string = ""): Promise<boolean> {
-     const total = await db()
-          .prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 2")
-          .bind(normalizeEmail(emailAddress), excludeUserId, excludeUserId)
-          .first<number>("total");
+    const name = emailAddress.split("@")[0];
+    const provider = emailAddress.split("@")[1];
+    const emailAddressNoDots = `${name.replaceAll(".", "")}@${provider}`;
 
-     return !!total;
+    const statement = DOT_INSENSITIVE_DOMAINS.includes(provider) 
+        ? db().prepare("SELECT COUNT(*) AS total FROM users WHERE (lower(email_address) = lower(?) OR lower(email_address) = lower(?)) AND (? = '' OR user_id != ?) AND status < 2").bind(normalizeEmail(emailAddress), normalizeEmail(emailAddressNoDots), excludeUserId, excludeUserId)
+        : db().prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 2").bind(normalizeEmail(emailAddress), excludeUserId, excludeUserId);
+
+    const total = await statement.first<number>("total");
+    return !!total;
 }
 
 export async function createUser(name: string, emailAddress: string, password: string|null = null, discordid: string|null = null): Promise<{ success: boolean, duplicate: boolean, code: string|null }> {

@@ -34,7 +34,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");
 
-    const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : 1073741824;
+    const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : user ? 1073741824 : 104857600;
 
     if (size > maxSize) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
 

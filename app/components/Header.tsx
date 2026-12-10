@@ -30,14 +30,14 @@ export default function Header() {
     if (path.startsWith("/signin") || path === "/signup" || path === "/mfa" || path === "/verify") return null;
     
     return (
-        <header className="p-5 flex justify-between items-center select-none">
-            <Panel classes="backdrop-blur bg-white/10">
+        <header className="p-5 flex justify-between items-center select-none max-md:gap-5">
+            <Panel classes="backdrop-blur bg-white/10 max-md:shrink-0">
                 <Link href="/" className="duration-150 cursor-pointer select-none group hover:opacity-80 active:opacity-60" draggable={false}>
                     <Icon size={user ? 39 : 44} className="block duration-150 group-active:scale-97" />
                 </Link>
             </Panel>
 
-            <Panel classes="backdrop-blur bg-white/10">
+            <Panel classes={`w-fit backdrop-blur bg-white/10 ${user ? "max-md:justify-end" : "max-md:w-full"}`}>
                 {user ? (
                     <nav className="flex items-center gap-2.5 relative">
                         <Pill text={user.subscriptionStartDate ? "Plus" : "Free"} color={user.subscriptionStartDate ? "amber" : "gray"} />
@@ -62,8 +62,8 @@ export default function Header() {
                     </nav>
                 ) : (
                     <nav className="flex items-center gap-3">
-                        <Button url="/signin" classes="block max-sm:w-1/2 max-sm:px-3.25">Sign In</Button>
-                        <Button url="/signup" classes="block max-sm:w-1/2 max-sm:px-3.25" variant="secondary">Sign Up</Button>
+                        <Button url="/signin" classes="block max-md:w-1/2">Sign In</Button>
+                        <Button url="/signup" classes="block max-md:w-1/2" variant="secondary">Sign Up</Button>
                     </nav>
                 )}
             </Panel>

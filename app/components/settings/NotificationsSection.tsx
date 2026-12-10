@@ -83,7 +83,7 @@ export default function NotificationsSection({ onClose, onError, onSuccess }: an
             )}
 
             <div className="w-full flex gap-3">
-                <Button classes="w-1/2" disabled={loading} loading={updating} onClick={updatePreferences}>Save Changes</Button>
+                <Button classes="w-1/2" disabled={loading} loading={updating} onClick={updatePreferences}>Save<span className="max-sm:hidden"> Changes</span></Button>
                 <Button variant="secondary" classes="w-1/2" onClick={onClose}>Close</Button>
             </div>
         </div>

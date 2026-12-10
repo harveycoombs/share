@@ -29,16 +29,16 @@ export default function PlusPage() {
 
     return (
         <main className="min-page-height flex flex-col items-center justify-center">
-            <section className="pb-15 text-center">
+            <section className="pb-15 text-center max-md:px-5">
                 <PremiumLogo height={50} width={389} className="block mx-auto" />
-                <h1 className="block mx-auto mt-10 text-5xl text-gray-800 font-semibold dark:text-white">Get the most out of Share, with <span className="text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15">Plus</span></h1>
+                <h1 className="block mx-auto mt-10 text-5xl text-gray-800 font-semibold dark:text-white max-lg:text-4xl">Get the most out of Share, with <span className="text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15">Plus</span></h1>
 
                 <p className="text-lg font-medium mt-5">Upgrade your experience with larger upload limits, longer expiration times &amp; more</p>
             </section>
 
             {error.length > 0 && <Notice color="red">{error}</Notice>}
 
-            <section className="max-w-208 grid grid-cols-2 gap-6 mx-auto">
+            <section className="w-208 grid grid-cols-2 gap-6 mx-auto max-md:grid-cols-1 max-md:px-5 max-md:w-full">
                 <Panel>
                     <div className="flex justify-between items-center border-b border-gray-300 pb-3 mb-3">
                         <h2 className="block text-xl font-semibold text-gray-800 dark:text-white">Free</h2>
