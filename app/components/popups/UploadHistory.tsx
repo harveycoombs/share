@@ -3,10 +3,11 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark, faEllipsis } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark } from "@fortawesome/free-solid-svg-icons";
 
 import Popup from "@/app/components/common/Popup";
 import Field from "@/app/components/common/Field";
+import Button from "@/app/components/common/Button";
 import { formatBytes } from "@/lib/utils";
 
 interface Properties {
@@ -24,21 +25,23 @@ export default function UploadHistory({ onClose }: Properties) {
     const [search, setSearch] = useState<string>("");
 
     useEffect(() => {
+        getUploadHistory();
+    }, [search]);
+
+    async function getUploadHistory() {
         setLoading(true);
         setError("");
 
-        (async () => {
-            const response = await fetch(`/api/uploads?search=${search}`);
-            const json: any = await response.json();
+        const response = await fetch(`/api/uploads?search=${search}`);
+        const json: any = await response.json();
 
-            setUploads(json.uploads ?? []);
-            setLoading(false);
+        setUploads(json.uploads ?? []);
+        setLoading(false);
 
-            if (response.ok) return;
+        if (response.ok) return;
 
-            setError((response.status == 401) ? "Sign in to view your upload history" : json.error);
-        })();
-    }, [search]);
+        setError((response.status == 401) ? "Sign in to view your upload history" : json.error);
+    }
 
     function resetSelection() {
         setSelecting(false);
@@ -102,7 +105,23 @@ export default function UploadHistory({ onClose }: Properties) {
             <div className="h-150">{
                 error.length ? <div className="w-full h-full pb-16 grid place-items-center select-none text-red-500 leading-none">{error}</div> 
                 : loading ? <div className="w-full h-full pb-16 grid place-items-center select-none text-gray-400/60 leading-none text-2xl"><FontAwesomeIcon icon={faCircleNotch} className="animate-spin" /></div> 
-                : uploads.length ? <div className="w-full h-full">{uploads.map((upload: any, index: number) => <Upload key={upload.upload_id} index={index} data={upload} bulkSelect={selecting} onSelect={updateSelection} />)}</div>
+                : uploads.length ? <div className="w-full h-full">{uploads.map((upload: any, index: number) => (
+                    <Upload 
+                        key={upload.upload_id} 
+                        index={index} 
+                        uploadID={upload.upload_id}
+                        accessID ={upload.access_id}
+                        title ={upload.title}
+                        contentType ={upload.content_type}
+                        files ={upload.files}
+                        size ={upload.size}
+                        uploadDate ={upload.upload_date}
+                        views ={upload.views}
+                        onRefresh={getUploadHistory}
+                        bulkSelect={selecting} 
+                        onSelect={updateSelection} 
+                    />
+                ))}</div>
                 : <div className="w-full h-full pb-16 grid place-items-center select-none text-gray-400">You haven't uploaded anything yet</div>
             }</div>
         </Popup>
@@ -160,7 +179,10 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
 
     const [deletionIntent, setDeletionIntent] = useState<boolean>(false);
     
-    async function deleteUpload() {
+    async function deleteUpload(e: any) {
+        e.stopPropagation();
+        e.preventDefault();
+
         if (!deletionIntent) {
             setDeletionIntent(true);
             return;
@@ -182,6 +204,8 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
             setFeedback("Something went wrong");
             return;
         }
+
+        onRefresh();
     }
 
     useEffect(() => {
@@ -222,19 +246,15 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
     const type = useMemo(() => contentType ?? "application/octet-stream", [contentType]);
     const colors = useMemo(() => getTypeColors(type), [type]);
 
-    function viewUpload() {
-        router.push(`/${accessID}`);
-        router.refresh();
-    }
-
     return (
         <AnimatePresence>
-            <motion.button 
+            <motion.a 
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
-                className={`p-1.5 rounded border border-gray-300 flex justify-between items-center relative overflow-hidden ${index ? "mt-3" : ""} dark:border-neutral-700`}
-                onClick={viewUpload}
+                className={`w-full p-1.5 rounded border border-gray-300 flex justify-between items-center cursor-pointer relative overflow-hidden duration-150 ${index ? "mt-3" : ""} dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-900 active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`}
+                target="_blank"
+                href={`/${accessID}`}
             >
                 {(feedback.length > 0) && <div className="absolute bottom-0 left-0 right-0 text-center text-xs font-medium p-1 bg-red-300/25 text-red-500">{feedback}</div>}
 
@@ -266,13 +286,13 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
                 </div>
 
                 <div className="flex items-center gap-1">
-                    <button className={`py-1 px-1.5 rounded-xs text-lg ${deleting ? "pointer-events-none" : "cursor-pointer"} select-none duration-150 hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-gray-800 dark:active:bg-gray-700 active:scale-97`} onClick={deleteUpload}>
-                        <FontAwesomeIcon icon={deleting ? faCircleNotch : faTrashAlt} />
-                    </button>
+                    <Button variant="destructive" padding="py-2 px-1.5" loading={deleting} onClick={deleteUpload}>
+                        <FontAwesomeIcon icon={faTrashAlt} />
+                    </Button>
 
                     {bulkSelect && <input type="checkbox" className="w-4 h-4 ml-1 accent-blue-500" onInput={(e: any) => onSelect(e, uploadID)} />}
                 </div>
-            </motion.button>
+            </motion.a>
         </AnimatePresence>
     ); 
 }
