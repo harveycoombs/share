@@ -50,7 +50,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const subscription = subscriptions.length ? subscriptions[0] : null;
 
     const ip = determineIP(request.headers);
-    const country = await geolocateIP(ip);
+    const country = request.headers.get("cf-ipcountry") || await geolocateIP(ip)
     
     const credentials = await encodeJWT({
         ...user,

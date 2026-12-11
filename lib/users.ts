@@ -36,7 +36,7 @@ export async function getUserByID(userid: string): Promise<User|null> {
 
 export async function getUserByEmailAddress(emailAddress: string): Promise<any> {
      const user = await db()
-          .prepare("SELECT user_id, name, email_address, stripe_customer_id FROM users WHERE lower(email_address) = lower(?) AND status < 2")
+          .prepare("SELECT user_id, name, email_address, stripe_customer_id, totp_secret FROM users WHERE lower(email_address) = lower(?) AND status < 2")
           .bind(emailAddress)
           .first();
 

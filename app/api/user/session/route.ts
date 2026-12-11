@@ -7,7 +7,7 @@ import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
-import { geolocateIP, determineIP } from "@/lib/utils";
+import { determineIP, geolocateIP } from "@/lib/utils";
 
 export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -32,9 +32,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const success = await verifyCredentials(email, password);
         if (!success) return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
 
-        const TOTPSecret = await getUserTOTPSecret(email);
-
-        if (TOTPSecret?.length) {
+        if (user.totp_secret?.length) {
             const response = NextResponse.json({ success: true, destination: "/mfa" }, { status: 200 });
             const signedEmail = await encodeJWT({ email: user.email_address });
 
@@ -62,8 +60,10 @@ export async function POST(request: Request): Promise<NextResponse> {
         const subscription = subscriptions.length ? subscriptions[0] : null;
 
         const ip = determineIP(request.headers);
-        const country = await geolocateIP(ip);
+        const country = request.headers.get("cf-ipcountry") || await geolocateIP(ip);
         
+        delete user.totp_secret;
+
         const credentials = await encodeJWT({
             ...user,
             subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
