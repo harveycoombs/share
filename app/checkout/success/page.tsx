@@ -7,7 +7,7 @@ import Button from "@/app/components/common/Button";
 import Notice from "@/app/components/common/Notice";
 import Divider from "@/app/components/common/Divider";
 import Panel from "@/app/components/common/Panel";
-import { getCurrencySymbol, formatStripeDate, formatNumber } from "@/lib/utils";
+import { getCurrencySymbol, formatStripeDate, formatMoney } from "@/lib/utils";
 
 export default function CheckoutSuccessPage() {
     const user = useContext(UserContext);
@@ -121,7 +121,7 @@ export default function CheckoutSuccessPage() {
 
                     <div className="flex justify-between items-center">
                         <div>
-                            <strong className="block text-gray-800 font-semibold">{description} &middot; {getCurrencySymbol(currency)}{formatNumber(amount / 100)}</strong>
+                            <strong className="block text-gray-800 font-semibold">{description} &middot; {getCurrencySymbol(currency)}{formatMoney(amount / 100)}</strong>
                             {!!subscriptionStartDate && <p className="block text-sm font-medium">{formatStripeDate(subscriptionStartDate)} &ndash; {formatStripeDate(subscriptionStartDate + 2592000)}</p>}
                         </div>
 

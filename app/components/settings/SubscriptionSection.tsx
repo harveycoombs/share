@@ -10,7 +10,7 @@ import Switch from "@/app/components/common/Switch";
 import Divider from "@/app/components/common/Divider";
 import Pill from "@/app/components/common/Pill";
 import FieldContainer from "@/app/components/common/FieldContainer";
-import { formatStripeDate, getCurrencySymbol, formatNumber } from "@/lib/utils";
+import { formatStripeDate, getCurrencySymbol, formatMoney } from "@/lib/utils";
 
 export default function SubscriptionSection({ onClose, onError, onWarning, onSuccess }: any) {
     const [loading, setLoading] = useState<boolean>(true);
@@ -84,7 +84,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                             <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15" : "text-gray-800 dark:text-white"}`}>{subscription ? "Plus" : "Free"}</strong>
 
                             <p className="block text-sm font-medium">
-                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatNumber(subscription.items.data[0].plan.amount / 100)}/month` : "No active subscription"}
+                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatMoney(subscription.items.data[0].plan.amount / 100)}/month` : "No active subscription"}
                             </p>
                         </div>
 
@@ -142,7 +142,7 @@ function Invoice({ url, amount, created, currency, status }: any) {
         <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">
             <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97 dark:group-hover:bg-gray-800 dark:group-active:bg-gray-700">
                 <div>
-                    <strong className="block text-gray-800 font-semibold dark:text-white">{getCurrencySymbol(currency)}{formatNumber(amount / 100)}</strong>
+                    <strong className="block text-gray-800 font-semibold dark:text-white">{getCurrencySymbol(currency)}{formatMoney(amount / 100)}</strong>
                     <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
                 </div>
 

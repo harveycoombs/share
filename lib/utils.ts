@@ -17,8 +17,12 @@ export function generateRandomString(length: number = 8): string {
     return result;
 }
 
-export function formatNumber(raw: number, locale: string = "en-GB"): string {
-    const formatter = new Intl.NumberFormat(locale, { style: "currency" });
+export function formatMoney(raw: number, locale: string = "en-GB"): string {
+    const formatter = new Intl.NumberFormat(locale, { 
+        style: "currency", 
+        currency: determineCurrency(locale.split("-")[1]) 
+    });
+
     return formatter.format(raw);
 }
 
