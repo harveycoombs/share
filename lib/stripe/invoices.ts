@@ -8,3 +8,12 @@ export async function getInvoices(customerid?: string|null): Promise<any[]> {
 
     return invoices.data;
 }
+
+export async function getInvoice(invoiceid: string): Promise<any> {
+    if (!invoiceid?.length) return null;
+
+    const stripe = getStripeClient();
+    const invoice = await stripe.invoices.retrieve(invoiceid);
+
+    return invoice;
+}
