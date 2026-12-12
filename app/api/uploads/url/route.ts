@@ -9,7 +9,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");
 
-    const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : 1073741824;
+    const maxSize = user?.subscriptionStartDate?.length ? 10844792422 : user ? 1181116006 : 105906176;
 
     const { searchParams } = new URL(request.url);
 
@@ -19,7 +19,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     if (!uploadid.length) return NextResponse.json({ error: "Invalid upload ID." }, { status: 400 });
     if (!filename.length) return NextResponse.json({ error: "Invalid filename." }, { status: 400 });
-    //if (!size || size > maxSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
+    if (!size || size > maxSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
 
     const url = await getSignedURL(`uploads/${uploadid}/${filename}`, size);
     return NextResponse.json({ url }, { status: 200 });

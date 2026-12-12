@@ -61,13 +61,14 @@ export default function Home() {
 
         const title = (files.length > 1) ? "files.zip" : files[0].name;
         const contentType = (files.length > 1) ? "application/zip" : files[0]?.type || "application/octet-stream";
+        const size = Array.from(files).map(file => file.size).reduce((previous, current) => previous + current);
 
         (async () => {
             const uploadid = await insertUpload(title, contentType, captchaToken);
 
             if (!uploadid.length) return;
 
-            const url = await getUploadURL(uploadid, title);
+            const url = await getUploadURL(uploadid, title, size);
 
             if (!url.length) return;
     
@@ -157,8 +158,8 @@ export default function Home() {
         return data.accessid ?? "";
     }
 
-    async function getUploadURL(uploadid: string, filename: string) {
-        const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}`);
+    async function getUploadURL(uploadid: string, filename: string, size: number) {
+        const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}&size=${size}`);
         const data: any = await response.json();
 
         if (!response.ok) {
