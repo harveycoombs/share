@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getUserUpload } from "@/lib/uploads";
+import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getUserUpload, getTotalUploadsThisMonth } from "@/lib/uploads";
 import { decodeJWT } from "@/lib/jwt";
 import { deleteFolder, moveFile } from "@/lib/storage";
 import { verifyCaptcha } from "@/lib/captcha";
 import { determineIP } from "@/lib/utils";
+import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT, MONTHLY_PLUS_LIMIT, MONTHLY_FREE_LIMIT, MONTHLY_GUEST_LIMIT } from "@/lib/constants";
 
 export const maxRequestBodySize = "4gb";
 
@@ -26,7 +27,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
 
     const total = data.total ?? 0;
-    const size = data.size ?? 0;
+    const individualSize = data.size ?? 0;
 
     if (!total) return NextResponse.json({ error: "No files were uploaded." }, { status: 400 });
 
@@ -34,9 +35,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");
 
-    const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : user ? 1073741824 : 104857600;
+    const maxIndividualSize = user?.subscriptionStartDate?.length ? INDIVIDUAL_PLUS_LIMIT : user ? INDIVIDUAL_FREE_LIMIT : INDIVIDUAL_GUEST_LIMIT;
+    const maxMonthlySize = user?.subscriptionStartDate?.length ? MONTHLY_PLUS_LIMIT : user ? MONTHLY_FREE_LIMIT : MONTHLY_GUEST_LIMIT;
 
-    if (size > maxSize) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
+    if (individualSize > maxIndividualSize) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
+
+    const { size } = await getTotalUploadsThisMonth(user.user_id, determineIP(request.headers));
+    if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 413 });
 
     const title = data.title ?? "";
     const contentType = data.contentType ?? "";

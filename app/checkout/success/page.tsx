@@ -7,7 +7,7 @@ import Button from "@/app/components/common/Button";
 import Notice from "@/app/components/common/Notice";
 import Divider from "@/app/components/common/Divider";
 import Panel from "@/app/components/common/Panel";
-import { getCurrencySymbol, formatStripeDate, formatNumber } from "@/lib/utils";
+import { formatStripeDate, formatMoney } from "@/lib/utils";
 
 export default function CheckoutSuccessPage() {
     const user = useContext(UserContext);
@@ -106,14 +106,14 @@ export default function CheckoutSuccessPage() {
 
     return (
         <main className="min-page-height flex flex-col justify-center items-center gap-6">
-            <section className="w-270">
+            <section className="w-270 max-lg:w-full max-lg:px-5">
                 <h1 className="block text-3xl font-semibold text-gray-800">Thank you for your order, {user.name}</h1>
                 <p>You are now subscribed to <strong className="font-semibold text-gray-800">Share.surf <span className="text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15">Plus</span></strong>, billed at £1.00 each month.</p>
             </section>
 
             {error.length > 0 && <Notice color="red" classes="block w-full">{error}</Notice>}
 
-            <section className="w-270 flex gap-6">
+            <section className="w-270 flex gap-6 max-lg:w-full max-lg:px-5">
                 <Panel classes="w-full space-y-3">
                     <h2 className="block text-lg font-semibold text-gray-800 leading-none">Order Summary</h2>
 
@@ -121,7 +121,7 @@ export default function CheckoutSuccessPage() {
 
                     <div className="flex justify-between items-center">
                         <div>
-                            <strong className="block text-gray-800 font-semibold">{description} &middot; {getCurrencySymbol(currency)}{formatNumber(amount / 100)}</strong>
+                            <strong className="block text-gray-800 font-semibold">{description} &middot; {formatMoney(amount / 100)}</strong>
                             {!!subscriptionStartDate && <p className="block text-sm font-medium">{formatStripeDate(subscriptionStartDate)} &ndash; {formatStripeDate(subscriptionStartDate + 2592000)}</p>}
                         </div>
 

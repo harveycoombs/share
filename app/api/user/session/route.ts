@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { decodeJWT } from "@/lib/jwt";
-import { getUserByEmailAddress, verifyCredentials, getUserTOTPSecret } from "@/lib/users";
+import { getUserByEmailAddress, verifyCredentials, updateUserStripeCustomerID } from "@/lib/users";
 import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
@@ -53,7 +53,12 @@ export async function POST(request: Request): Promise<NextResponse> {
         }
 
         if (!user.stripe_customer_id?.length) {
-            user.stripe_customer_id = await createCustomer(user.email_address, user.name, user.user_id);
+            const customerid = await createCustomer(user.email_address, user.name, user.user_id);
+            const updated = await updateUserStripeCustomerID(user.user_id, customerid);
+            
+            if (updated) {
+                user.stripe_customer_id = customerid;
+            }
         }
 
         const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });

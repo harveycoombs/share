@@ -15,8 +15,9 @@ import Notice from "@/app/components/common/Notice";
 import Panel from "@/app/components/common/Panel";
 import Menu from "@/app/components/common/Menu";
 import AccountPrompt from "@/app/components/popups/AccountPrompt";
-import { formatTime } from "@/lib/utils";
+import { formatTime, formatBytes } from "@/lib/utils";
 import { UserContext } from "./context/UserContext";
+import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT } from "@/lib/constants";
 
 export default function Home() {
     const user = useContext(UserContext);
@@ -49,8 +50,11 @@ export default function Home() {
     useEffect(() => {
         if (!files?.length || (!captchaToken.length && !user)) return;
 
-        if (Array.from(files).reduce((total: number, file: File) => total + file.size, 0) > (user ? 750000000 : 250000000)) {
-            setError("File is too large");
+        const size = Array.from(files).map(file => file.size).reduce((previous, current) => previous + current);
+        const maxSize = user?.subscriptionStartDate?.length ? INDIVIDUAL_PLUS_LIMIT : user ? INDIVIDUAL_FREE_LIMIT : INDIVIDUAL_GUEST_LIMIT;
+
+        if (size > maxSize) {
+            setError(`Upload is too large, it must be ${formatBytes(maxSize, true)} or below, in total.`);
             setLoading(false);
             return;
         }
@@ -67,7 +71,7 @@ export default function Home() {
 
             if (!uploadid.length) return;
 
-            const url = await getUploadURL(uploadid, title);
+            const url = await getUploadURL(uploadid, title, size);
 
             if (!url.length) return;
     
@@ -140,34 +144,31 @@ export default function Home() {
             body: JSON.stringify({ title, size, contentType, password, total: files.length, captchaToken: captcha, expiration: customExpiration || expiration }),
         });
 
-        const data: any = await response.json();
+        const { accessid, error }: any = await response.json();
 
-        switch (response.status) {
-            case 413:
-                setError("File is too large");
-                break;
-            case 408:
-                setError("Server timed out");
-                break;
-            case 500:
-                setError("Something went wrong");
-                break;
-        }
-
-        return data.accessid ?? "";
-    }
-
-    async function getUploadURL(uploadid: string, filename: string) {
-        const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}`);
-        const data: any = await response.json();
+        setLoading(false);
 
         if (!response.ok) {
-            setError("An internal server error occurred");
+            setError(error || "An internal server error occurred");
+            return "";
+        }
+
+        return accessid ?? "";
+    }
+
+    async function getUploadURL(uploadid: string, filename: string, size: number) {
+        const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}&size=${size}`);
+        const { url, error }: any = await response.json();
+
+        setLoading(false);
+
+        if (!response.ok) {
+            setError(error || "An internal server error occurred");
             setLoading(false);
             return "";
         }
 
-        return data.url ?? "";
+        return url ?? "";
     }
 
     const resetUploader = useCallback(() => {
