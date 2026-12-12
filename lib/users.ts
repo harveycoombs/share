@@ -208,11 +208,19 @@ export async function resetPassword(emailAddress: string, code: string, password
     return !!meta.changes;
 }
 
+export async function getUserStripeCustomerID(userid: string): Promise<string|null> {
+    const customerid = await db()
+        .prepare("SELECT stripe_customer_id FROM users WHERE user_id = ?")
+        .bind(userid)
+        .first<string|null>("stripe_customer_id");
+
+    return customerid;
+}
+
 export async function updateUserStripeCustomerID(userid: string, customerid: string): Promise<boolean> {
     const { meta } = await db()
         .prepare("UPDATE users SET stripe_customer_id = ? WHERE user_id = ?")
-        .bind(userid)
-        .bind(customerid)
+        .bind(customerid, userid)
         .run();
 
     return !!meta.changes;

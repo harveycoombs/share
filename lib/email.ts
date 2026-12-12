@@ -17,7 +17,7 @@ export default async function sendEmail({ to, subject, title, html, attachments 
     preparedHTML = preparedHTML
         .replaceAll("{{title}}", title)
         .replace("{{year}}", new Date().getFullYear().toString())
-        .replace("{{body}}", () => html);
+        .replace("{{body}}", html);
 
     const resend = new Resend(process.env.RESEND_API_KEY!);
     const result = await resend.emails.send({ from: "noreply@share.surf", to, subject, attachments, html: preparedHTML });

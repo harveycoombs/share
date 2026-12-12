@@ -5,6 +5,8 @@ import { decodeJWT } from "@/lib/jwt";
 import { determineCurrency } from "@/lib/utils";
 import { getPrices } from "@/lib/stripe/prices";
 import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
+import { createCustomer } from "@/lib/stripe/customers";
+import { getUserStripeCustomerID, updateUserStripeCustomerID } from "@/lib/users";
 
 export async function GET(request: Request) {
     const cookieJar = await cookies();
@@ -36,6 +38,15 @@ export async function POST(request: Request) {
         const prices = await getPrices(process.env.STRIPE_PRODUCT_ID ?? "", currency);
 
         if (!prices.length) return NextResponse.json({ error: "Plus subscriptions are currently unavailable. Please try again later." }, { status: 500 });
+
+        let customerid = user.stripe_customer_id || await getUserStripeCustomerID(user.user_id);
+
+        if (!customerid?.length) {
+            customerid = await createCustomer(user.email_address, user.name, user.user_id);
+            const updated = await updateUserStripeCustomerID(user.user_id, customerid);
+
+            if (!updated) throw new Error("Unable to set customer ID");
+        }
 
         const url = await createCheckout(
             new URL(request.url).origin,

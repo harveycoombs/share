@@ -10,7 +10,7 @@ import Switch from "@/app/components/common/Switch";
 import Divider from "@/app/components/common/Divider";
 import Pill from "@/app/components/common/Pill";
 import FieldContainer from "@/app/components/common/FieldContainer";
-import { formatStripeDate, getCurrencySymbol, formatMoney } from "@/lib/utils";
+import { formatStripeDate, formatMoney } from "@/lib/utils";
 
 export default function SubscriptionSection({ onClose, onError, onWarning, onSuccess }: any) {
     const [loading, setLoading] = useState<boolean>(true);
@@ -142,7 +142,7 @@ function Invoice({ url, amount, created, currency, status }: any) {
         <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">
             <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97 dark:group-hover:bg-gray-800 dark:group-active:bg-gray-700">
                 <div>
-                    <strong className="block text-gray-800 font-semibold dark:text-white">{getCurrencySymbol(currency)}{formatMoney(amount / 100)}</strong>
+                    <strong className="block text-gray-800 font-semibold dark:text-white">{formatMoney(amount / 100)}</strong>
                     <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
                 </div>
 

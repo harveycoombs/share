@@ -5,6 +5,7 @@ import { verifyUploadPassword, incrementUploadViews, checkPasswordIsSet, getUplo
 import { decodeJWT, encodeJWT } from "@/lib/jwt";
 import { getUserUpdatedDate, getSessionUser } from "@/lib/users";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
+import { getFileMetadata } from "@/lib/storage";
 
 const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/mfa", "/plus", "/checkout", "/verify"];
 
@@ -33,8 +34,18 @@ async function refreshToken(request: NextRequest): Promise<TokenRefresh> {
 
 	const [subscription] = await getSubscriptions(fresh.stripe_customer_id, { status: "active" });
 
+    let avatar;
+
+    try {
+        const metadata = await getFileMetadata(`avatars/${user.user_id}`);
+        avatar = metadata ? `https://uploads.share.surf/avatars/${user.user_id}` : "/images/default.jpg";
+    } catch {
+        avatar = null;
+    }
+
 	const refreshed = await encodeJWT({
 		...fresh,
+        avatar,
 		country: user.country,
 		subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
 		timestamp: Date.now()
