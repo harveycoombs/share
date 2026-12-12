@@ -1,10 +1,10 @@
-export function formatBytes(bytes: number): string {
+export function formatBytes(bytes: number, round: boolean = false): string {
     if (!bytes) return "0 B";
 
     const sizes = ["B", "KB", "MB", "GB", "TB"];
     const size = Math.floor(Math.log(bytes) / Math.log(1024));
 
-    return `${(bytes / Math.pow(1024, size)).toFixed(2)} ${sizes[size]}`;
+    return round ? `${Math.round(bytes / Math.pow(1024, size))} ${sizes[size]}` : `${(bytes / Math.pow(1024, size)).toFixed(2)} ${sizes[size]}`;
 }
 
 export function generateRandomString(length: number = 8): string {

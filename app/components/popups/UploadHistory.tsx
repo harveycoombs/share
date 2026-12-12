@@ -102,7 +102,7 @@ export default function UploadHistory({ onClose }: Properties) {
                 {feedback.length > 0 && <div className="p-1.5 leading-none text-xs font-medium text-center bg-red-400 text-white rounded-md mt-2">{feedback}</div>}
             </div>
 
-            <div className="h-150">{
+            <div className="h-150 overflow-y-auto">{
                 error.length ? <div className="w-full h-full pb-16 grid place-items-center select-none text-red-500 leading-none">{error}</div> 
                 : loading ? <div className="w-full h-full pb-16 grid place-items-center select-none text-gray-400/60 leading-none text-2xl"><FontAwesomeIcon icon={faCircleNotch} className="animate-spin" /></div> 
                 : uploads.length ? <div className="w-full h-full">{uploads.map((upload: any, index: number) => (
