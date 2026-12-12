@@ -22,5 +22,5 @@ export async function GET(request: Request): Promise<NextResponse> {
     if (!size || size > maxSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
 
     const url = await getSignedURL(`uploads/${uploadid}/${filename}`, size);
-    return NextResponse.json({ url }, { status: 200 });
+    return NextResponse.json({ url, maxSize, size }, { status: 200 });
 }
