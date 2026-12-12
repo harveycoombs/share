@@ -6,7 +6,7 @@ import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, 
 import { normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
-import sendEmail from "@/lib/email";
+import sendEmail, { getTemplate } from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
 import { escapeHTML } from "@/lib/utils";
 import { getNotificationPreferences } from "@/lib/notifications";
@@ -55,7 +55,8 @@ export async function POST(request: Request): Promise<NextResponse> {
             await sendEmail({
                 to: email,
                 subject: "Share.surf - Verification",
-                html: `<p>Hello ${escapeHTML(name)},</p> <p>Thank you for signing up to <i>Share.surf</i>. Log into your new account by <a href="${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                title: "Verify Your Email Address",
+                html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}` })
             });
         } catch (ex: any) {
             console.error(ex);
@@ -106,7 +107,8 @@ export async function PATCH(request: Request): Promise<NextResponse> {
                     await sendEmail({
                         to: email,
                         subject: "Share.surf - Verification",
-                        html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Your email address used for your <i>Share.surf</i> account has been changed. Verify your email address by <a href="${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}" style="font-weight: bold;">clicking here</a>.</p>`
+                        title: "Verify Your Email Address",
+                        html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}` })
                     });
                 }
             }
@@ -138,7 +140,8 @@ export async function DELETE(): Promise<NextResponse> {
         await sendEmail({
             to: user.email_address,
             subject: "Share.surf - Account Deletion",
-            html: `<p>Hello ${escapeHTML(user.name)},</p> <p>Your <i>Share.surf</i> account has been deleted. We are sorry to see you go. If this was in error, contact support by <a href="mailto:contact@harveycoombs.com" style="font-weight: bold;">clicking here</a>.</p>`
+            title: "Account Deleted",
+            html: await getTemplate("account-deleted", { name: escapeHTML(user.name) })
         });
     }
 

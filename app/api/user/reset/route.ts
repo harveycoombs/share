@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { resetPassword } from "@/lib/users";
+import { resetPassword, getUserByEmailAddress } from "@/lib/users";
 import { verifyCaptcha } from "@/lib/captcha";
-import sendEmail from "@/lib/email";
+import sendEmail, { getTemplate } from "@/lib/email";
+import { escapeHTML } from "@/lib/utils";
 
 export async function PATCH(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -24,10 +25,13 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
         if (!updated) return NextResponse.json({ error: "Failed to reset password." }, { status: 500 });
 
+        const user = await getUserByEmailAddress(email);
+
         const sent = await sendEmail({
             to: email,
             subject: "Share.surf - Password Changed",
-            html: `<p>Hello, your password has just been changed. If you did not make this change, <a href="mailto:contact@harveycoombs.com" style="font-weight:bold;">Contact Support</a>.</p>`
+            title: "Password Changed",
+            html: await getTemplate("account-change", { name: escapeHTML(user?.name ?? ""), field: "password" })
         });
 
         return NextResponse.json({ success: true });

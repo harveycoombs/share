@@ -5,7 +5,8 @@ import AdmZip from "adm-zip";
 import { decodeJWT } from "@/lib/jwt";
 import { getUserDetails } from "@/lib/users";
 import { getUploadHistory } from "@/lib/uploads";
-import sendEmail from "@/lib/email";
+import sendEmail, { getTemplate } from "@/lib/email";
+import { escapeHTML } from "@/lib/utils";
 
 export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -33,7 +34,8 @@ export async function GET(): Promise<NextResponse> {
     const sent = await sendEmail({
         to: details?.email_address ?? "",
         subject: "Share - GDPR Data Export",
-        html: "Please see the attached file for your data.",
+        title: "Your Data Export",
+        html: await getTemplate("data-export", { name: escapeHTML(details?.name ?? "") }),
         attachments: [{
             filename: "data.zip",
             content: Buffer.from(buffer)

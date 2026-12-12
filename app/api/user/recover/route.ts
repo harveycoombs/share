@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { updateUserAuthCode } from "@/lib/users";
+import { updateUserAuthCode, getUserByEmailAddress } from "@/lib/users";
 import { verifyCaptcha } from "@/lib/captcha";
-import sendEmail from "@/lib/email";
+import sendEmail, { getTemplate } from "@/lib/email";
+import { escapeHTML } from "@/lib/utils";
 
 export async function PATCH(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
@@ -21,10 +22,13 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 
         if (!updated) return NextResponse.json({ error: "Failed to generate authentication code." }, { status: 500 });
 
+        const user = await getUserByEmailAddress(email);
+
         const sent = await sendEmail({
             to: email,
             subject: "Share.surf - Reset Password",
-            html: `<p>Hello, You can reset your password by entering the following code:<br/><b style="font-size: 1.5rem;">${code}</b></p>`
+            title: "Reset Your Password",
+            html: await getTemplate("forgot-password", { name: escapeHTML(user?.name ?? ""), code })
         });
 
         return NextResponse.json({ success: true });

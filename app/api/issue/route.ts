@@ -30,6 +30,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const sent = await sendEmail({
             to: process.env.ADMIN_EMAIL ?? "",
             subject: "Share.surf - Issue",
+            title: "Issue Report",
             html: `<p>${escapeHTML(description)}</p><br/><br/><p>Reporter Name: <strong>${escapeHTML(name)}</strong></p><p>Reporter Email Address: <strong>${escapeHTML(emailAddress)}</strong></p><p>User ID: <strong>${user?.user_id ?? "Guest"}</strong></p><p>IP Address: <strong>${escapeHTML(ip)}</strong></p><p>User Agent: <strong>${escapeHTML(userAgent)}</strong></p>`
         });
 

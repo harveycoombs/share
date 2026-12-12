@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { getStripeClient } from "@/lib/stripe/stripe";
+import { updateUserUpdatedDateByStripeCustomerID, getUserByStripeCustomerID } from "@/lib/users";
+import sendEmail, { getTemplate } from "@/lib/email";
+import { escapeHTML, getCurrencySymbol } from "@/lib/utils";
 
 export async function POST(request: Request): Promise<NextResponse> {
     const signature = request.headers.get("stripe-signature");
@@ -24,6 +27,24 @@ export async function POST(request: Request): Promise<NextResponse> {
             case "invoice.created":
                 break;
             case "invoice.paid":
+                const invoice = event.data.object;
+
+                if (invoice.billing_reason == "subscription_create" || invoice.billing_reason == "subscription_cycle") {
+                    const user = await getUserByStripeCustomerID(invoice.customer?.toString() ?? "");
+
+                    const subscribed = invoice.billing_reason == "subscription_create";
+
+                    if (user) {
+                        await sendEmail({
+                            to: user.email_address,
+                            subject: subscribed ? "Share.surf - Subscribed" : "Share.surf - Payment Received",
+                            title: subscribed ? "Welcome to Plus" : "Payment Received",
+                            html: subscribed
+                                ? await getTemplate("subscribed", { name: escapeHTML(user.name) })
+                                : await getTemplate("paid", { name: escapeHTML(user.name), amount: `${getCurrencySymbol(invoice.currency)}${(invoice.amount_paid / 100).toFixed(2)}` })
+                        }).catch((ex: any) => console.error(ex));
+                    }
+                }
                 break;
             case "invoice.payment_failed":
             case "invoice.payment_action_required":
@@ -31,9 +52,20 @@ export async function POST(request: Request): Promise<NextResponse> {
             case "checkout.session.completed":
                 break;
             case "customer.subscription.created":
-                const { id, customer } = event.data.object;
+                const { customer } = event.data.object;
+                await updateUserUpdatedDateByStripeCustomerID(customer?.toString());
                 break;
             case "customer.subscription.deleted":
+                const subscriber = await getUserByStripeCustomerID(event.data.object.customer?.toString() ?? "");
+
+                if (subscriber) {
+                    await sendEmail({
+                        to: subscriber.email_address,
+                        subject: "Share.surf - Unsubscribed",
+                        title: "Subscription Cancelled",
+                        html: await getTemplate("unsubscribed", { name: escapeHTML(subscriber.name) })
+                    }).catch((ex: any) => console.error(ex));
+                }
                 break;
         }
 

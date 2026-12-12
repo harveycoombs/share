@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 import { updateUserPassword, verifyCredentials, checkUserPasswordUsage } from "@/lib/users";
 import { getNotificationPreferences } from "@/lib/notifications";
-import sendEmail from "@/lib/email";
+import sendEmail, { getTemplate } from "@/lib/email";
 import { escapeHTML } from "@/lib/utils";
 
 export async function PATCH(request: Request) {
@@ -37,7 +37,8 @@ export async function PATCH(request: Request) {
             await sendEmail({
                 to: user.email_address,
                 subject: "Share.surf - Verification",
-                html: `<p>Hello ${escapeHTML(user.name)},</p> <p>The password for your <i>Share.surf</i> account has been changed. If you did not make this change, contact support by <a href="mailto:contact@harveycoombs.com" style="font-weight: bold;">clicking here</a>.</p>`
+                title: "Password Changed",
+                html: await getTemplate("account-change", { name: escapeHTML(user.name), field: "password" })
             });            
         }
     }

@@ -88,6 +88,7 @@ export async function POST(): Promise<NextResponse> {
             await sendEmail({
                 to: user.email_address,
                 subject: "Share.surf - 2FA Enabled",
+                title: "2FA Enabled",
                 html: "TOTP 2-factor authentication has been enabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
             });
         }
@@ -112,6 +113,7 @@ export async function DELETE(): Promise<NextResponse> {
             await sendEmail({
                 to: user.email_address,
                 subject: "Share.surf - 2FA Disabled",
+                title: "2FA Disabled",
                 html: "TOTP 2-factor authentication has been disabled on your account. If you did not request this, please <a href='mailto:contact@harveycoombs.com'>click here</a> to receive support."
             });
         }

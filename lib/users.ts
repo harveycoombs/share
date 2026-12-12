@@ -101,8 +101,8 @@ export async function createUser(name: string, emailAddress: string, password: s
 
 export async function updateUser(userid: string, name: string, emailAddress: string): Promise<boolean> {
      const { meta } = await db()
-          .prepare("UPDATE users SET name = ?, email_address = ? WHERE user_id = ?")
-          .bind(name, normalizeEmail(emailAddress), userid)
+          .prepare("UPDATE users SET name = ?, email_address = ?, updated_at = ? WHERE user_id = ?")
+          .bind(name, normalizeEmail(emailAddress), Date.now(), userid)
           .run();
 
      return !!meta.changes;
@@ -236,6 +236,24 @@ export async function getUserUpdatedDate(userid: string): Promise<number|null> {
           .first<number|null>("updated_at");
 
      return number;
+}
+
+export async function updateUserUpdatedDateByStripeCustomerID(customerid: string): Promise<boolean> {
+    const { meta } = await db()
+        .prepare("UPDATE users SET updated_at = ? WHERE stripe_customer_id = ? AND status < 2")
+        .bind(Date.now(), customerid)
+        .run();
+
+    return !!meta.changes;
+}
+
+export async function getUserByStripeCustomerID(customerid: string): Promise<any> {
+    const user = await db()
+        .prepare("SELECT user_id, name, email_address FROM users WHERE stripe_customer_id = ? AND status < 2")
+        .bind(customerid)
+        .first();
+
+    return user;
 }
 
 export async function getSessionUser(userid: string): Promise<any> {

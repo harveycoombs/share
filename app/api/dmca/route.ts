@@ -23,6 +23,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const sent = await sendEmail({
             to: process.env.ADMIN_EMAIL ?? "",
             subject: "Share.surf - DMCA Takedown Request",
+            title: "DMCA Takedown Request",
             html: `<p>${escapeHTML(description)}</p><br/><br/><p>Name: <strong>${escapeHTML(name)}</strong></p><p>Email Address: <strong>${escapeHTML(emailAddress)}</strong></p><p>Organisation: <strong>${escapeHTML(organisation)}</strong></p>`
         });
 
