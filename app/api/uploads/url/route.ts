@@ -9,7 +9,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");
 
-    const maxSize = user?.subscriptionStartDate?.length ? 10844792422 : user ? 1181116006 : 105906176;
+    const maxSize = user?.subscriptionStartDate?.length ? 10737418240 : user ? 1073741824 : 104857600;
 
     const { searchParams } = new URL(request.url);
 
