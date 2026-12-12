@@ -89,7 +89,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                         </div>
 
                         {!subscription && (
-                            <Button padding="px-3.25 py-2.5" variant="plus">
+                            <Button padding="px-3.25 py-2.5" variant="plus" url="/plus">
                                 Get Plus
                                 <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
                             </Button>
