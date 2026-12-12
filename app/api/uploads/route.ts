@@ -41,7 +41,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (individualSize > maxIndividualSize) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
 
     const { size } = await getTotalUploadsThisMonth(user.user_id, determineIP(request.headers));
-    if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 400 });
+    if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 413 });
 
     const title = data.title ?? "";
     const contentType = data.contentType ?? "";

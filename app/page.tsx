@@ -144,34 +144,31 @@ export default function Home() {
             body: JSON.stringify({ title, size, contentType, password, total: files.length, captchaToken: captcha, expiration: customExpiration || expiration }),
         });
 
-        const data: any = await response.json();
+        const { accessid, error }: any = await response.json();
 
-        switch (response.status) {
-            case 413:
-                setError("File is too large");
-                break;
-            case 408:
-                setError("Server timed out");
-                break;
-            case 500:
-                setError("Something went wrong");
-                break;
+        setLoading(false);
+
+        if (!response.ok) {
+            setError(error || "An internal server error occurred");
+            return "";
         }
 
-        return data.accessid ?? "";
+        return accessid ?? "";
     }
 
     async function getUploadURL(uploadid: string, filename: string, size: number) {
         const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}&size=${size}`);
-        const data: any = await response.json();
+        const { url, error }: any = await response.json();
+
+        setLoading(false);
 
         if (!response.ok) {
-            setError("An internal server error occurred");
+            setError(error || "An internal server error occurred");
             setLoading(false);
             return "";
         }
 
-        return data.url ?? "";
+        return url ?? "";
     }
 
     const resetUploader = useCallback(() => {
