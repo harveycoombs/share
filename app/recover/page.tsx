@@ -21,8 +21,8 @@ export default function RecoveryPage() {
     }, []);
 
     return (
-          <main className="min-h-[calc(100vh-101px)] grid place-items-center">
-               <section>
+          <main className="min-h-[calc(100vh-101px)] grid place-items-center max-xs:grid-cols-1 max-xs:px-5">
+               <section className="max-xs:w-full">
                     <Link href="/" className="block w-fit mx-auto mb-5 select-none cursor-pointer duration-150 hover:opacity-80 active:opacity-60">
                          <Logo width={240} height={34} />
                     </Link>

@@ -127,7 +127,7 @@ export default function AuthenticationForm() {
     }
 
     return (
-        <form className="w-75.5" onSubmit={verify} onInput={resetFeedback}>
+        <form className="w-75.5 max-xs:w-full" onSubmit={verify} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
@@ -135,12 +135,12 @@ export default function AuthenticationForm() {
             <Label classes="block mt-2.5 mb-1" error={!!error.length} warning={!!warning.length}>Authentication Code</Label>
             
             <div className="w-full mt-2.5 grid grid-cols-6 gap-2">
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={firstDigit} onInput={(e: any) => handleDigitInput(e, 0)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={secondDigit} onInput={(e: any) => handleDigitInput(e, 1)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={thirdDigit} onInput={(e: any) => handleDigitInput(e, 2)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={fourthDigit} onInput={(e: any) => handleDigitInput(e, 3)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={fifthDigit} onInput={(e: any) => handleDigitInput(e, 4)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center" defaultValue={sixthDigit} onInput={(e: any) => handleDigitInput(e, 5)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={firstDigit} onInput={(e: any) => handleDigitInput(e, 0)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={secondDigit} onInput={(e: any) => handleDigitInput(e, 1)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={thirdDigit} onInput={(e: any) => handleDigitInput(e, 2)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={fourthDigit} onInput={(e: any) => handleDigitInput(e, 3)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={fifthDigit} onInput={(e: any) => handleDigitInput(e, 4)} onPaste={handlePaste} />
+                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={sixthDigit} onInput={(e: any) => handleDigitInput(e, 5)} onPaste={handlePaste} />
             </div>
 
             <Button 

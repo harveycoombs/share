@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useCallback, useContext } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClockRotateLeft, faStopwatch, faKey, faXmark, faPlus, faFolderPlus, faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import { faClockRotateLeft, faStopwatch, faKey, faXmark, faPlus, faFolderPlus, faCircleNotch, faCopy, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { AnimatePresence, motion } from "motion/react";
 import JSZip from "jszip";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
@@ -37,6 +37,7 @@ export default function Home() {
     const [expiration, setExpiration] = useState<number>(86400);
     const [customExpiration, setCustomExpiration] = useState<number>(0);
     const [uploadTime, setUploadTime] = useState<string>("");
+    const [copyStatus, setCopyStatus] = useState<""|"copied"|"failed">("");
     const [historyIsVisible, setHistoryVisibility] = useState<boolean>(false);
     const [sessionExists, setSessionExistence] = useState<boolean>(false);
     const [accountPromptIsVisible, setAccountPromptVisibility] = useState<boolean>(false);
@@ -184,6 +185,7 @@ export default function Home() {
         setProgress(0);
         setFiles(null);
         setUploadTime("");
+        setCopyStatus("");
         setPassword("");
         setCaptchaToken("");
 
@@ -192,16 +194,27 @@ export default function Home() {
         }
     }, []);
 
+    const uploadURL = `https://share.surf/${id}`;
+
     const copyUploadURL = useCallback(async (e: any) => {
+        e.preventDefault();
+
         if (!id) return;
 
-        const url = `https://share.surf/${id}`;
+        try {
+            await navigator.clipboard.writeText(uploadURL);
+            setCopyStatus("copied");
+        } catch {
+            setCopyStatus("failed");
+        }
+    }, [id, uploadURL]);
 
-        await navigator.clipboard.writeText(url);
-        e.target.innerText = "Copied to Clipboard";
+    useEffect(() => {
+        if (copyStatus !== "copied") return;
 
-        setTimeout(() => e.target.innerText = url, 1200);
-    }, [id]);
+        const timeout = setTimeout(() => setCopyStatus(""), 2000);
+        return () => clearTimeout(timeout);
+    }, [copyStatus]);
 
     const handleDragOverEvent = useCallback((e: any) => {
         e.preventDefault();
@@ -279,25 +292,39 @@ export default function Home() {
                         <PremiumLogo 
                             width={389} 
                             height={50}
-                            className="w-fit mx-auto select-none" 
+                            className="block max-w-full h-auto mx-auto select-none" 
                             title={`Subscriber since ${new Date(user.subscriptionStartDate).toLocaleDateString(undefined, { year: "numeric", day: "numeric", month: "long" })}`} 
                         />
-                    ) : <Logo width={364} height={50} className="w-fit mx-auto select-none" />}
+                    ) : <Logo width={364} height={50} className="block max-w-full h-auto mx-auto select-none" />}
 
                     <h2 className="block text-lg text-gray-900 font-medium mt-4 text-center dark:text-white">The no-frills file sharing service</h2>
                 </div>
 
                 {id.length > 0 && (
                     <div>
-                        <strong 
-                              className={`block w-fit mx-auto text-2xl font-semibold text-center select-none ${id ? " text-green-500 cursor-pointer break-all" : ""} max-sm:text-2xl max-sm:leading-relaxed`} 
-                              onClick={copyUploadURL}
+                        <a
+                            href={uploadURL}
+                            className="block w-fit mx-auto text-2xl font-semibold text-center text-green-500 cursor-pointer break-all select-text max-sm:text-xl max-sm:leading-relaxed"
+                            title="Copy Link"
+                            onClick={copyUploadURL}
                         >
-                             {id ? `${document.location.href}${id}` : ""}
-                         </strong>
+                            {uploadURL}
+                        </a>
 
-                        <div className="flex items-center gap-5 w-fit mx-auto mt-4">
-                            <Button onClick={resetUploader}>Upload More</Button>
+                        <p className={`text-sm font-medium text-center mt-2 ${copyStatus === "failed" ? "" : "sr-only"}`} role="status">
+                            {copyStatus === "copied" ? "Copied to clipboard" : copyStatus === "failed" ? "Couldn't copy automatically. Press and hold the link to copy it." : ""}
+                        </p>
+
+                        <div className="flex items-center gap-5 w-fit mx-auto mt-4 max-sm:w-full max-sm:flex-col max-sm:gap-4">
+                            <div className="flex gap-3 max-sm:w-full">
+                                <Button classes="min-w-32 max-sm:w-1/2" onClick={copyUploadURL}>
+                                    <FontAwesomeIcon icon={copyStatus === "copied" ? faCheck : faCopy} className="mr-1.5" />
+                                    {copyStatus === "copied" ? "Copied" : "Copy Link"}
+                                </Button>
+
+                                <Button variant="secondary" classes="max-sm:w-1/2" onClick={resetUploader}>Upload More</Button>
+                            </div>
+
                             <div className="text-sm font-medium leading-none"><FontAwesomeIcon icon={faStopwatch} className="mr-1.5" />Upload took {uploadTime}</div>
                         </div>
                     </div>
@@ -332,7 +359,7 @@ export default function Home() {
                         <Notice color={error.length ? "red" : "blue"}>{error.length ? error : "Drag or paste files onto this page to upload"}</Notice>
 
                         {!user && !captchaToken.length && !!files?.length && !inserting && !uploading && (
-                            <div className="my-5 w-fit relative left-1/2 -translate-x-1/2">
+                            <div className="my-5 w-fit relative left-1/2 -translate-x-1/2 max-xs:scale-83">
                                 <HCaptcha
                                     sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"
                                     onVerify={(token: string, _: any) => setCaptchaToken(token)}
@@ -340,9 +367,9 @@ export default function Home() {
                             </div>
                         )}
 
-                        <Panel classes={`flex justify-between items-center mt-5 mb-4.5 ${passwordFieldIsVisible ? "max-sm:flex-col max-sm:gap-2" : ""} gap-3`}>
-                            <div className="flex items-center gap-3">
-                                <Button onClick={browseFiles} classes={`inline-block align-middle${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>Browse Files</Button>
+                        <Panel classes={`flex justify-between items-center mt-5 mb-4.5 ${passwordFieldIsVisible ? "max-sm:flex-col" : ""} gap-3 max-sm:gap-2`}>
+                            <div className={`flex items-center gap-3 max-sm:gap-2${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>
+                                <Button onClick={browseFiles} classes={`inline-block align-middle max-xs:px-3.5${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>Browse<span className="max-sm:hidden"> Files</span></Button>
                                 
                                 <Button
                                     variant="secondary"
@@ -354,7 +381,7 @@ export default function Home() {
                                 </Button>
                             </div>
 
-                            <div className={`flex items-center gap-3 ${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>
+                            <div className={`flex items-center gap-3 max-sm:gap-2${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>
                                 <Button variant="secondary" padding="py-3.25 px-2.75" title={sessionExists ? "View Upload History" : "Sign In To View Upload History"} onClick={() => sessionExists ? setHistoryVisibility(true) : setAccountPromptVisibility(true)}>
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
@@ -379,8 +406,8 @@ export default function Home() {
                                             <FontAwesomeIcon icon={faKey} className="text-base" />
                                         </Button>
                                     ) : (
-                                        <Button variant="plus" url="/plus">
-                                            Get Plus
+                                        <Button variant="plus" url="/plus" classes="whitespace-nowrap max-xs:px-3.5">
+                                            <span className="max-xs:hidden">Get </span>Plus
                                             <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
                                         </Button>
                                     )
@@ -388,7 +415,7 @@ export default function Home() {
                             </div>
                         </Panel>
 
-                        <div className="text-sm font-medium leading-none flex justify-between items-center">
+                        <div className="text-sm font-medium leading-none flex justify-between items-center max-sm:flex-wrap max-sm:gap-2">
                             {!user?.subscriptionStartDate?.length ? <div>Expires after 24 hours</div> : (
                                 <div className="flex items-center gap-1.5">
                                     <span>Expires in</span>

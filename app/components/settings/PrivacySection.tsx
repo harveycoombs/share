@@ -139,7 +139,7 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
                 <strong className="block text-lg font-semibold text-gray-800 dark:text-white">Privacy & Security</strong>
 
                 <FieldContainer label="Data & GDPR">
-                    <Button variant="secondary" classes="block w-full min-w-44.5" loading={dataRequestLoading} disabled={dataRequestDisabled} onClick={requestData}>{dataRequestDisabled ? "Requested" : "Request Data"}</Button>
+                    <Button variant="secondary" classes="block w-full min-w-44.5 max-sm:min-w-0" loading={dataRequestLoading} disabled={dataRequestDisabled} onClick={requestData}>{dataRequestDisabled ? "Requested" : "Request Data"}</Button>
                 </FieldContainer>
 
                 <Divider />
@@ -170,10 +170,10 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
                 )}
             </div>
 
-            <div className="w-full flex gap-3">
-                <Button classes="w-1/3" loading={updating} onClick={updatePassword}>Save Password</Button>
-                <Button classes="w-1/3" variant="secondary" onClick={onClose}>Close</Button>
-                <Button classes="w-1/3" variant="destructive" loading={deleting} onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>
+            <div className="w-full flex gap-3 max-sm:flex-wrap">
+                <Button classes="w-1/3 max-sm:grow" loading={updating} onClick={updatePassword}>Save<span className="max-sm:hidden"> Password</span></Button>
+                <Button classes="w-1/3 max-sm:grow" variant="secondary" onClick={onClose}>Close</Button>
+                <Button classes="w-1/3 max-sm:w-full" variant="destructive" loading={deleting} onClick={deleteAccount}>{deletionIntent ? "Are You Sure?" : "Delete Account"}</Button>
             </div>
         </div>
     );

@@ -102,7 +102,7 @@ export default function LoginForm() {
     }
 
     return (
-        <form className="w-75.5" onSubmit={validEmail ? login : check} onInput={resetFeedback}>
+        <form className="w-75.5 max-xs:w-full" onSubmit={validEmail ? login : check} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}

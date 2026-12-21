@@ -85,7 +85,7 @@ export default function Settings({ onClose }: Properties) {
                     </button>
                 </Panel>
 
-                <div className="w-full shrink">
+                <div className="w-full min-w-0 shrink">
                     {section === "account" && <AccountSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}
                     {section === "usage" && <UsageSection onClose={onClose} onError={setError} />}
                     {section === "subscription" && <SubscriptionSection onClose={onClose} onError={setError} onWarning={setWarning} onSuccess={setSuccess} />}

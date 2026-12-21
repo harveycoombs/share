@@ -79,7 +79,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                         Loading your subscription data...
                     </p>
                 ) : (
-                    <Panel classes="flex justify-between items-center">
+                    <Panel classes="flex justify-between items-center gap-3 max-sm:flex-col max-sm:items-start">
                         <div>
                             <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15" : "text-gray-800 dark:text-white"}`}>{subscription ? "Plus" : "Free"}</strong>
 
@@ -89,7 +89,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                         </div>
 
                         {!subscription && (
-                            <Button padding="px-3.25 py-2.5" variant="plus" url="/plus">
+                            <Button padding="px-3.25 py-2.5" classes="shrink-0 max-sm:w-full" variant="plus" url="/plus">
                                 Get Plus
                                 <FontAwesomeIcon icon={faPlus} className="ml-0.75" />
                             </Button>
@@ -127,8 +127,8 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
             </div>
 
             <div className="w-full flex gap-3">
-                <Button classes={subscription ? "w-1/3" : "w-1/2"} loading={updating} onClick={updateSubscription}>Save<span className="max-sm:hidden"> Changes</span></Button>
-                <Button variant="secondary" classes={subscription ? "w-1/3" : "w-1/2"} onClick={onClose}>Close</Button>
+                <Button classes={subscription ? "w-1/3 max-sm:w-1/2" : "w-1/2"} loading={updating} onClick={updateSubscription}>Save<span className="max-sm:hidden"> Changes</span></Button>
+                <Button variant="secondary" classes={subscription ? "w-1/3 max-sm:w-1/2" : "w-1/2"} onClick={onClose}>Close</Button>
                 {subscription && <Button variant="destructive" classes="w-1/3 max-sm:hidden" loading={cancelling} onClick={cancelSubscription}>Cancel Subscription</Button>}
             </div>
 

@@ -20,7 +20,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const search = new URL(request.url).searchParams.get("search") ?? "";
     const uploads = await getUploadHistory(user.user_id, search);
 
-    return NextResponse.json({ uploads }, { status: 200 });
+    return NextResponse.json({ uploads }, { status: 200 }); 
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -40,7 +40,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (individualSize > maxIndividualSize) return NextResponse.json({ error: "Uploaded files are too large." }, { status: 413 });
 
-    const { size } = await getTotalUploadsThisMonth(user.user_id, determineIP(request.headers));
+    const { size } = await getTotalUploadsThisMonth(user?.user_id ?? null, determineIP(request.headers));
     if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 413 });
 
     const title = data.title ?? "";
@@ -56,7 +56,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const ip = determineIP(request.headers);
 
-    const accessid = await insertUploadHistory(user?.user_id, title, ip, total, size, password, contentType, expiration);
+    const accessid = await insertUploadHistory(user?.user_id ?? null, title, ip, total, size, password, contentType, expiration);
     return NextResponse.json({ accessid }, { status: 200 });
 }
 

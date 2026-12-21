@@ -93,7 +93,7 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
     }
 
     return (
-        <form className="w-75.5" onSubmit={recover} onInput={resetFeedback}>
+        <form className="w-75.5 max-xs:w-full" onSubmit={recover} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
             {warning.length > 0 && <Notice color="amber" classes="mb-5">{warning}</Notice>}
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
@@ -117,7 +117,7 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
                 </motion.div>
             )}
 
-            <div className="my-4 w-fit relative left-1/2 -translate-x-1/2">
+            <div className="my-4 w-fit relative left-1/2 -translate-x-1/2 max-xs:scale-83">
                 <HCaptcha
                     ref={captchaRef}
                     sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"

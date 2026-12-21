@@ -67,7 +67,7 @@ export default function IssueForm({ onClose }: Properties) {
 
     return (
         <Popup title="Report An Issue" onClose={onClose}>
-            <div className="w-75.5">
+            <div className="w-75.5 max-w-full">
                 {success === false && <Notice color="red" classes="mt-2.75"><FontAwesomeIcon icon={faExclamationCircle} className="mr-1.5" />Something went wrong</Notice>}
 
                 <Label classes="block w-full mt-2.75">Your Name</Label>
@@ -79,7 +79,7 @@ export default function IssueForm({ onClose }: Properties) {
                 <Label classes="block w-full mt-2.75">Describe the issue</Label>
                 <TextBox classes="block w-full max-h-50 min-h-10" warning={success === false && !description.length} onInput={(e: any) => setDescription(e.target.value)} rows={8} />
 
-                <div className="mt-5 mb-4.5 w-fit relative left-1/2 -translate-x-1/2">
+                <div className="mt-5 mb-4.5 w-fit relative left-1/2 -translate-x-1/2 max-xs:scale-83">
                     <HCaptcha
                         sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"
                         onVerify={(token: string, _: any) => setCaptchaToken(token)}

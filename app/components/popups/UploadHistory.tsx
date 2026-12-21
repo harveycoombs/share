@@ -73,11 +73,11 @@ export default function UploadHistory({ onClose }: Properties) {
     return (
         <Popup title="Upload History" onClose={onClose} classes="w-125 max-sm:w-full">
             <div className="sticky top-0 z-10 bg-white py-3 dark:bg-neutral-950">
-                <div className="w-full flex items-center justify-between">
-                    <Field type="text" placeholder="Search" onInput={(e: any) => setSearch(e.target.value)} />
+                <div className="w-full flex items-center justify-between gap-3">
+                    <Field type="text" classes="max-sm:w-full max-sm:min-w-0" placeholder="Search" onInput={(e: any) => setSearch(e.target.value)} />
 
                     {selecting ? (
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 shrink-0">
                             <div className="text-xs font-medium text-gray-400 mr-1.5 select-none">{selectedUploads.length} Selected</div>
 
                             <button 
@@ -102,7 +102,7 @@ export default function UploadHistory({ onClose }: Properties) {
                 {feedback.length > 0 && <div className="p-1.5 leading-none text-xs font-medium text-center bg-red-400 text-white rounded-md mt-2">{feedback}</div>}
             </div>
 
-            <div className="h-150 overflow-y-auto">{
+            <div className="h-150 overflow-y-auto max-sm:h-[60vh]">{
                 error.length ? <div className="w-full h-full pb-16 grid place-items-center select-none text-red-500 leading-none">{error}</div> 
                 : loading ? <div className="w-full h-full pb-16 grid place-items-center select-none text-gray-400/60 leading-none text-2xl"><FontAwesomeIcon icon={faCircleNotch} className="animate-spin" /></div> 
                 : uploads.length ? <div className="w-full h-full">{uploads.map((upload: any, index: number) => (
@@ -252,18 +252,18 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
-                className={`w-full p-1.5 rounded border border-gray-300 flex justify-between items-center cursor-pointer relative overflow-hidden duration-150 ${index ? "mt-3" : ""} dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-900 active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`}
+                className={`w-full p-1.5 rounded border border-gray-300 flex justify-between items-center gap-3 cursor-pointer relative overflow-hidden duration-150 ${index ? "mt-3" : ""} dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-900 active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`}
                 target="_blank"
                 href={`/${accessID}`}
             >
                 {(feedback.length > 0) && <div className="absolute bottom-0 left-0 right-0 text-center text-xs font-medium p-1 bg-red-300/25 text-red-500">{feedback}</div>}
 
-                <div>
+                <div className="min-w-0">
                     <div className={`inline-grid place-items-center align-middle w-9 h-9 aspect-square mr-2.5 rounded-xs border ${colors.background} ${colors.icon} ${colors.border} max-sm:hidden`}>
                         <FontAwesomeIcon icon={getTypeIcon(type)} />
                     </div>
 
-                    <div className="inline-block align-middle">
+                    <div className="inline-block align-middle max-w-full">
                         <strong className="flex items-center gap-1 text-sm" title={uploadTitle}>
                              {editing ? (
                                    <input 
@@ -271,10 +271,10 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
                                         value={uploadTitle} 
                                         onChange={(e) => setUploadTitle(e.target.value)} 
                                         onBlur={() => setEditing(false)} 
-                                        className="font-semibold bg-transparent outline-hidden" 
+                                        className="font-semibold bg-transparent outline-hidden max-sm:w-full max-sm:min-w-0" 
                                         autoFocus 
                                    />
-                              ) : <div className="font-semibold text-gray-800 dark:text-white">{uploadTitle.length > 22 ? uploadTitle.slice(0, 22) + "..." : uploadTitle}</div>}
+                              ) : <div className="font-semibold text-gray-800 dark:text-white max-sm:truncate">{uploadTitle.length > 22 ? uploadTitle.slice(0, 22) + "..." : uploadTitle}</div>}
 
                             <div className={`ml-1 cursor-pointer duration-150`} title="Edit Name" onClick={() => setEditing(!editing)}>
                                 {editLoading ? <FontAwesomeIcon icon={faCircleNotch} className="animate-spin opacity-65" /> : editing ? <FontAwesomeIcon icon={faCheck} /> : <FontAwesomeIcon icon={faPenToSquare} />}
@@ -285,7 +285,7 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                     <Button variant="destructive" padding="py-2 px-1.5" loading={deleting} onClick={deleteUpload}>
                         <FontAwesomeIcon icon={faTrashAlt} />
                     </Button>

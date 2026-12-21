@@ -17,11 +17,11 @@ export default function Footer() {
      const [DMCAFormOpen, setDMCAFormOpen] = useState<boolean>(false);
      
      return (
-          <footer className="p-5 select-none overflow-hidden">
+          <footer className="p-5 select-none overflow-hidden max-sm:overflow-visible">
                <div className="flex justify-between items-center  text-sm font-medium max-lg:flex-col max-lg:gap-2">
                     <Panel classes="max-sm:w-full max-sm:flex max-sm:justify-between max-sm:items-center relative">
-                         <div className="h-9.75 flex items-center">
-                              2021 &ndash; {new Date().getFullYear()}
+                         <div className="h-9.75 flex items-center whitespace-nowrap max-sm:text-xs">
+                              <span className="max-xs:hidden">2021 &ndash;&nbsp;</span>{new Date().getFullYear()}
                               <span className="mx-1">&middot;</span>
                               <span title="Formerly cynohost.com" className="mr-1">Share</span>
                               <Link href={`https://github.com/harveycoombs/share/releases/tag/${packageJson.version}`}>{packageJson.version}</Link>
@@ -31,7 +31,7 @@ export default function Footer() {
 
                          <AnimatePresence>
                               {mobileMenuOpen && (
-                                   <div className="p-5 border border-gray-300 rounded-2xl absolute bottom-[calc(100%+20px)] right-0 backdrop-blur bg-white/10">
+                                   <div className="p-5 border border-gray-300 rounded-2xl absolute z-10 bottom-[calc(100%+20px)] right-0 whitespace-nowrap backdrop-blur bg-white/10 sm:hidden dark:border-neutral-700">
                                         <MobileFooterLink url="https://buymeacoffee.com/harveycoombs" text="Donate" classes="text-amber-500 text-shadow-md text-shadow-amber-200  dark:text-shadow-amber-200/15 pt-0" />
                                         <MobileFooterLink url="/documents/privacy-policy.pdf" text="Privacy Policy" />
                                         <MobileFooterLink url="/documents/terms-of-service.pdf" text="Terms of Service" />

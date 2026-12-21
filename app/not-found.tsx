@@ -5,7 +5,7 @@ import Button from "@/app/components/common/Button";
 
 export default function NotFound() {
     return (
-        <main className="min-h-[calc(100vh-119px)] grid place-items-center">
+        <main className="min-h-[calc(100vh-119px)] grid place-items-center max-sm:px-5">
             <section className="text-center">
                 <FontAwesomeIcon icon={faCircleQuestion} className="block text-6xl text-red-500" />
 

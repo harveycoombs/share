@@ -25,7 +25,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     if (!filename.length) return NextResponse.json({ error: "Invalid filename." }, { status: 400 });
     if (uploadSize > maxIndividualSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
 
-    const { size } = await getTotalUploadsThisMonth(user.user_id, determineIP(request.headers));
+    const { size } = await getTotalUploadsThisMonth(user?.user_id ?? null, determineIP(request.headers));
     if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 413 });
 
     const url = await getSignedURL(`uploads/${uploadid}/${filename}`, size);

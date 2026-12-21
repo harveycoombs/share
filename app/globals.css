@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+     --breakpoint-xs: 23rem;
+}
+
 @layer utilities {
      * {
           box-sizing: border-box;
