@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCircleNotch, faCode, faFile, faFilePdf, faFileZipper, faImage, faListCheck, faMusic, faPenToSquare, faTrashAlt, faVideo, faXmark, faUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 
 import Popup from "@/app/components/common/Popup";
 import Field from "@/app/components/common/Field";
@@ -167,8 +167,6 @@ function getTypeColors(contentType: string) {
 }
 
 function Upload({ index, uploadID, accessID, title, contentType, files, size, uploadDate, views, bulkSelect, onSelect, onRefresh }: any) {
-    const router = useRouter();
-
     const [feedback, setFeedback] = useState<string>("");
 
     const [uploadTitle, setUploadTitle] = useState<string>(title);
@@ -179,10 +177,7 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
 
     const [deletionIntent, setDeletionIntent] = useState<boolean>(false);
     
-    async function deleteUpload(e: any) {
-        e.stopPropagation();
-        e.preventDefault();
-
+    async function deleteUpload() {
         if (!deletionIntent) {
             setDeletionIntent(true);
             return;
@@ -248,13 +243,12 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
 
     return (
         <AnimatePresence>
-            <motion.a 
+            <motion.div 
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
-                className={`w-full p-1.5 rounded border border-gray-300 flex justify-between items-center gap-3 cursor-pointer relative overflow-hidden duration-150 ${index ? "mt-3" : ""} dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-900 active:bg-gray-100 dark:active:bg-neutral-800 active:scale-97`}
-                target="_blank"
-                href={`/${accessID}`}
+                className={`w-full p-1.5 rounded border border-gray-300 flex justify-between items-center gap-3 cursor-pointer relative overflow-hidden duration-150 ${index ? "mt-3" : ""} dark:border-neutral-700`}
+                //onClick={openUpload}
             >
                 {(feedback.length > 0) && <div className="absolute bottom-0 left-0 right-0 text-center text-xs font-medium p-1 bg-red-300/25 text-red-500">{feedback}</div>}
 
@@ -286,13 +280,17 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
+                    <Button url={`/${accessID}`} target="_blank" variant="secondary" padding="py-2 px-1.5">
+                        <FontAwesomeIcon icon={faUpRightFromSquare} className="pointer-events-none" />
+                    </Button>
+
                     <Button variant="destructive" padding="py-2 px-1.5" loading={deleting} onClick={deleteUpload}>
-                        <FontAwesomeIcon icon={faTrashAlt} />
+                        <FontAwesomeIcon icon={faTrashAlt} className="pointer-events-none" />
                     </Button>
 
                     {bulkSelect && <input type="checkbox" className="w-4 h-4 ml-1 accent-blue-500" onInput={(e: any) => onSelect(e, uploadID)} />}
                 </div>
-            </motion.a>
+            </motion.div>
         </AnimatePresence>
     ); 
 }

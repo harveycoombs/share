@@ -18,13 +18,13 @@ interface Upload {
      access_id?: string;
 }
 
-export async function getUploadHistory(userid: string, search: string = ""): Promise<any[]> {
+export async function getUploadHistory(userid: string, search: string = ""): Promise<Upload[]> {
      const { results } = await db()
           .prepare("SELECT upload_id, access_id, created_at AS upload_date, ip_address, user_id, title, files, size, content_type, views FROM uploads WHERE user_id = ? AND (title LIKE ? OR ? = '')")
           .bind(userid, `%${search}%`, search)
           .all<Upload>();
 
-     return results?.map(row => ({ ...row, available: 0 })) || [];
+     return results || [];
 }
 
 export async function insertUploadHistory(userid: string | null | undefined, title: string, ip: string, files: number, size: number, password: string, contentType: string, expiration: number): Promise<string> {
