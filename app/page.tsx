@@ -26,6 +26,7 @@ export default function Home() {
     const [id, setID] = useState<string>("");
     
     const [inserting, setInserting] = useState<boolean>(false);
+    const [signing, setSigning] = useState<boolean>(false);
     const [uploading, setUploading] = useState<boolean>(false);
 
     const [dragging, setDragging] = useState<boolean>(false);
@@ -63,8 +64,6 @@ export default function Home() {
             return;
         }
 
-        setInserting(true);
-
         const start = Date.now();
 
         const title = (files.length > 1) ? "files.zip" : files[0].name;
@@ -73,16 +72,14 @@ export default function Home() {
         (async () => {
             const uploadid = await insertUpload(title, contentType, captchaToken);
 
-            setInserting(false);
-
             if (!uploadid.length) return;
-
-            setUploading(true);
 
             const url = await getUploadURL(uploadid, title, size);
 
             if (!url.length) return;
     
+            setUploading(true);
+
             const request = new XMLHttpRequest();
 
             request.open("PUT", url, true);
@@ -145,14 +142,17 @@ export default function Home() {
     async function insertUpload(title: string, contentType: string, captcha: string): Promise<string> {
         if (!files?.length) return "";
 
+        setInserting(true);
+
         const size = Array.from(files).reduce((total: number, file: File) => total + file.size, 0);
 
         const response = await fetch("/api/uploads", {
             method: "POST",
             body: JSON.stringify({ title, size, contentType, password, total: files.length, captchaToken: captcha, expiration: customExpiration || expiration }),
         });
-
         const { accessid, error }: any = await response.json();
+
+        setInserting(false);
 
         if (!response.ok) {
             setError(error || "An internal server error occurred");
@@ -163,8 +163,12 @@ export default function Home() {
     }
 
     async function getUploadURL(uploadid: string, filename: string, size: number) {
+        setSigning(true);
+
         const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}&size=${size}`);
         const { url, error }: any = await response.json();
+
+        setSigning(false);
 
         if (!response.ok) {
             setError(error || "An internal server error occurred");
