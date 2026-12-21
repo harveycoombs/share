@@ -24,7 +24,10 @@ export default function Home() {
 
     const [files, setFiles] = useState<FileList|null>(null);
     const [id, setID] = useState<string>("");
-    const [loading, setLoading] = useState<boolean>(false);
+    
+    const [inserting, setInserting] = useState<boolean>(false);
+    const [uploading, setUploading] = useState<boolean>(false);
+
     const [dragging, setDragging] = useState<boolean>(false);
     const [error, setError] = useState<string>("");
     const [progress, setProgress] = useState<number>(0);
@@ -55,11 +58,12 @@ export default function Home() {
 
         if (size > maxSize) {
             setError(`Upload is too large, it must be ${formatBytes(maxSize, true)} or below, in total.`);
-            setLoading(false);
+            setInserting(false);
+            setUploading(false);
             return;
         }
 
-        setLoading(true);
+        setInserting(true);
 
         const start = Date.now();
 
@@ -69,7 +73,11 @@ export default function Home() {
         (async () => {
             const uploadid = await insertUpload(title, contentType, captchaToken);
 
+            setInserting(false);
+
             if (!uploadid.length) return;
+
+            setUploading(true);
 
             const url = await getUploadURL(uploadid, title, size);
 
@@ -101,7 +109,7 @@ export default function Home() {
             request.addEventListener("readystatechange", (e: any) => {
                 if (e.target.readyState != 4) return;
     
-                setLoading(false);
+                setUploading(false);
     
                 const end = Date.now();
                 setUploadTime(formatTime(end - start));
@@ -146,8 +154,6 @@ export default function Home() {
 
         const { accessid, error }: any = await response.json();
 
-        setLoading(false);
-
         if (!response.ok) {
             setError(error || "An internal server error occurred");
             return "";
@@ -160,11 +166,8 @@ export default function Home() {
         const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}&size=${size}`);
         const { url, error }: any = await response.json();
 
-        setLoading(false);
-
         if (!response.ok) {
             setError(error || "An internal server error occurred");
-            setLoading(false);
             return "";
         }
 
@@ -177,7 +180,6 @@ export default function Home() {
         setProgress(0);
         setFiles(null);
         setUploadTime("");
-        setLoading(false);
         setPassword("");
         setCaptchaToken("");
 
@@ -297,9 +299,10 @@ export default function Home() {
                     </div>
                 )}
 
-                {loading && progress < 100 && (
+                {uploading && progress < 100 && (
                     <div className="w-115 mx-auto max-sm:w-full">
-                        <strong className="block text-center text-2xl font-bold mb-4">{Math.round(progress)}&#37;</strong>
+                        <strong className="block text-center text-xl font-medium text-gray-800 mb-4">{Math.round(progress)}&#37; Uploaded</strong>
+
                         <motion.progress 
                             className="block appearance-none w-full h-3 border-none origin-center"
                             max={100}
@@ -311,7 +314,7 @@ export default function Home() {
                     </div>
                 )}
 
-                {loading && progress >= 100 && (
+                {uploading && progress >= 100 && (
                     <div className="w-115 mx-auto text-center max-sm:w-full">
                         <div className="flex items-center justify-center gap-1.5 font-semibold">
                             <FontAwesomeIcon icon={faCircleNotch} className="text-xl animate-spin" />
@@ -320,11 +323,11 @@ export default function Home() {
                     </div>
                 )}
 
-                {!loading && !id.length && (
+                {!uploading && !inserting && !id.length && (
                     <div className="w-115 mx-auto max-sm:w-full">
                         <Notice color={error.length ? "red" : "blue"}>{error.length ? error : "Drag or paste files onto this page to upload"}</Notice>
 
-                        {!user && !captchaToken.length && !!files?.length && !loading && (
+                        {!user && !captchaToken.length && !!files?.length && !inserting && !uploading && (
                             <div className="my-5 w-fit relative left-1/2 -translate-x-1/2">
                                 <HCaptcha
                                     sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"

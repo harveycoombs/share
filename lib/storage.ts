@@ -28,7 +28,7 @@ export async function getSignedURL(key: string, size: number): Promise<string> {
           Bucket: bucket(),
           Key: key,
           ContentType: mime.getType(key) || "application/octet-stream",
-          ContentLength: size
+          //ContentLength: size
      });
 
      return await getSignedUrl(client(), command, { expiresIn: 120 });
