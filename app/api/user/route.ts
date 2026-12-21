@@ -134,7 +134,7 @@ export async function DELETE(): Promise<NextResponse> {
 
         for (const upload of uploads) {
             await deleteFolder(`uploads/${upload.access_id}/`).catch((ex: any) => console.error(ex.message));
-            await deleteUpload(user.user_id, upload.upload_id);
+            await deleteUpload(user.user_id, upload.upload_id ?? "");
         }
 
         await sendEmail({
