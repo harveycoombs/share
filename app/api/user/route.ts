@@ -8,6 +8,7 @@ import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail, { getTemplate } from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
+import { generateHash } from "@/lib/passwords";
 import { escapeHTML } from "@/lib/utils";
 import { getNotificationPreferences } from "@/lib/notifications";
 
@@ -32,12 +33,15 @@ export async function POST(request: Request): Promise<NextResponse> {
     
     const name = (data.name ?? "").trim();
     const email = normalizeEmail(data.email);
+    const password = data.password ?? "";
     const captchaToken = data.captchaToken ?? "";
 
-    if (!name.length || !email.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
+    if (!name.length || !email.length || !password.length || !captchaToken.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 
     if (!checkEmailFormatIsValid(email)) return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
     if (checkEmailDomainIsProhibited(email)) return NextResponse.json({ error: "This email address cannot be used." }, { status: 400 });
+
+    if (typeof password !== "string" || password.length < 8) return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
 
     const validCaptcha = await verifyCaptcha(captchaToken);
     if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
@@ -45,7 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const exists = await emailExists(email);
     if (exists) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });
 
-    const { success, duplicate, code } = await createUser(name, email);
+    const { success, duplicate, code } = await createUser(name, email, await generateHash(password));
     if (duplicate) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });
 
     if (success) {
@@ -56,7 +60,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                 to: email,
                 subject: "Share.surf - Verification",
                 title: "Verify Your Email Address",
-                html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}` })
+                html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}` })
             });
         } catch (ex: any) {
             return NextResponse.json({ error: ex.message }, { status: 500 });

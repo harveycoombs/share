@@ -16,6 +16,7 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
     
     const [name, setName] = useState<string>("");
     const [email, setEmail] = useState<string>("");
+    const [password, setPassword] = useState<string>("");
     const [captchaToken, setCaptchaToken] = useState<string>("");
     const [consent, setConsent] = useState<boolean>(false);
 
@@ -65,7 +66,7 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
         resetFeedback();
         setLoading(true);
 
-        if (!name?.length || !email?.length || !captchaToken?.length || !consent) {
+        if (!name?.length || !email?.length || !password.length || !captchaToken?.length || !consent) {
             setWarning("One or more fields were not provided");
             setLoading(false);
             return;
@@ -76,6 +77,7 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
             body: JSON.stringify({
                 name,
                 email,
+                password,
                 captchaToken
             })
         });
@@ -110,6 +112,9 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
 
             <Label classes="block mt-2.5 mb-1">Email Address</Label>
             <Field type="email" classes="block w-full" readOnly={success.length > 0} defaultValue={initialEmail} onInput={(e: any) => setEmail(e.target.value.trim())} />
+
+            {!success.length && <Label classes="block mt-2.5 mb-1">Password</Label>}
+            {!success.length && <Field type="password" classes="block w-full" autoComplete="new-password" minLength={8} required onInput={(e: any) => setPassword(e.target.value)} />}
 
             <AnimatePresence>
                 {proceed && !success.length && (

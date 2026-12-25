@@ -1,5 +1,15 @@
-import * as fs from "fs/promises";
 import { Resend } from "resend";
+
+import accountChange from "@/templates/account-change.html";
+import accountDeleted from "@/templates/account-deleted.html";
+import accountSuspended from "@/templates/account-suspended.html";
+import dataExport from "@/templates/data-export.html";
+import forgotPassword from "@/templates/forgot-password.html";
+import layout from "@/templates/layout.html";
+import paid from "@/templates/paid.html";
+import subscribed from "@/templates/subscribed.html";
+import unsubscribed from "@/templates/unsubscribed.html";
+import verifyEmail from "@/templates/verify-email.html";
 
 interface EmailParameters {
     to: string;
@@ -9,12 +19,22 @@ interface EmailParameters {
     attachments?: any[]
 }
 
-export const TEMPLATE_DIR = `${process.cwd()}/templates`;
+const TEMPLATES = {
+    "account-change": accountChange,
+    "account-deleted": accountDeleted,
+    "account-suspended": accountSuspended,
+    "data-export": dataExport,
+    "forgot-password": forgotPassword,
+    paid,
+    subscribed,
+    unsubscribed,
+    "verify-email": verifyEmail
+};
+
+export type TemplateName = keyof typeof TEMPLATES;
 
 export default async function sendEmail({ to, subject, title, html, attachments = [] }: EmailParameters): Promise<boolean> {
-    let preparedHTML = await fs.readFile(`${TEMPLATE_DIR}/layout.html`, { encoding: "utf-8" });
-
-    preparedHTML = preparedHTML
+    const preparedHTML = layout
         .replaceAll("{{title}}", title)
         .replace("{{year}}", new Date().getFullYear().toString())
         .replace("{{body}}", html);
@@ -27,7 +47,6 @@ export default async function sendEmail({ to, subject, title, html, attachments 
     return !!result?.data;
 }
 
-export async function getTemplate(name: string, values: Record<string, string> = {}): Promise<string> {
-    const html = await fs.readFile(`${TEMPLATE_DIR}/${name}.html`, { encoding: "utf-8" });
-    return html.replace(/{{(\w+)}}/g, (match, key) => values[key] ?? match);
+export async function getTemplate(name: TemplateName, values: Record<string, string> = {}): Promise<string> {
+    return TEMPLATES[name].replace(/{{(\w+)}}/g, (match, key) => values[key] ?? match);
 }
