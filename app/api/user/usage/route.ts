@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { decodeJWT } from "@/lib/jwt";
-import { getTotalUploadsThisMonth } from "@/lib/uploads";
+import { getTotalUserUploadsThisMonth } from "@/lib/uploads";
 import { determineIP } from "@/lib/utils";
 
 export async function GET(request: Request) {
@@ -13,8 +13,7 @@ export async function GET(request: Request) {
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
     try {
-        const ip = determineIP(request.headers);
-        const { total, size } = await getTotalUploadsThisMonth(user.user_id, ip);
+        const { total, size } = await getTotalUserUploadsThisMonth(user.user_id);
 
         return NextResponse.json({ total, size }, { status: 200 });
     } catch (ex: any) {

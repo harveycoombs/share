@@ -131,3 +131,15 @@ export async function getTotalUploadsThisMonth(userid: string, ip: string): Prom
 
     return { ...result, currentMonth };
 }
+
+export async function getTotalUserUploadsThisMonth(userid: string): Promise<any> {
+    const now = new Date();
+    const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+    const result = await db()
+        .prepare("SELECT COUNT(*) AS total, SUM(size) AS size FROM uploads WHERE user_id = ? AND created_at >= ?")
+        .bind(userid, currentMonth)
+        .first<{ total: number, size: number }>();
+
+    return { ...result, currentMonth };
+}
