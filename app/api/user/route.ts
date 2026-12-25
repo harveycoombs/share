@@ -59,7 +59,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                 html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/signin/confirm?email=${encodeURIComponent(email)}&code=${code}` })
             });
         } catch (ex: any) {
-            console.error(ex);
+            return NextResponse.json({ error: ex.message }, { status: 500 });
         }
     }
 
