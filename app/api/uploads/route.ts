@@ -24,7 +24,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-    const data:any = await request.json();
+    const data: any = await request.json();
 
     const total = data.total ?? 0;
     const individualSize = data.size ?? 0;
@@ -56,7 +56,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const ip = determineIP(request.headers);
 
-    const accessid = await insertUploadHistory(user?.user_id ?? null, title, ip, total, size, password, contentType, expiration);
+    const accessid = await insertUploadHistory(user?.user_id ?? null, title, ip, total, individualSize, password, contentType, expiration);
     return NextResponse.json({ accessid }, { status: 200 });
 }
 
