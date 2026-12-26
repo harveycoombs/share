@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import { faUser } from "@fortawesome/free-regular-svg-icons";
 
 import Field from "@/app/components/common/Field";
 import Button from "@/app/components/common/Button";
@@ -144,7 +145,20 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
                     <>
                         <div className="flex gap-3 items-center w-fit select-none">
                             <div className="border border-dashed border-gray-300 rounded p-1.5 dark:border-neutral-700">
-                                <Image src={avatar} alt={`${name}'s avatar`} width={70} height={70} className="object-cover aspect-square rounded-xs" draggable={false} />
+                                {avatar.length ? (
+                                    <Image 
+                                        src={avatar} 
+                                        alt={`${name}'s avatar`} 
+                                        width={70} 
+                                        height={70} 
+                                        className="object-cover aspect-square rounded-xs" 
+                                        draggable={false} 
+                                    />
+                                ) : (
+                                    <div className="rounded-xs grid place-items-center text-3xl bg-gray-50 text-gray-300 dark:border-neutral-950 dark:bg-neutral-900 dark:text-neutral-600">
+                                        <FontAwesomeIcon icon={faUser} />
+                                    </div>
+                                )}
                             </div>
 
                             <div>
