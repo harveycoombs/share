@@ -8,16 +8,26 @@ interface NotificationPreferences {
 }
 
 export async function getNotificationPreferences(userid: string): Promise<NotificationPreferences|null> {
-     const result = await db()
-          .prepare("SELECT email_address_changes, password_changes, mfa_changes FROM notification_preferences WHERE user_id = ?")
-          .bind(userid)
-          .first<{ email_address_changes: number|null; password_changes: number|null; mfa_changes: number|null; }>();
+    const result = await db()
+        .prepare("SELECT email_address_changes, password_changes, mfa_changes FROM notification_preferences WHERE user_id = ?")
+        .bind(userid)
+        .first<{ email_address_changes: number|null; password_changes: number|null; mfa_changes: number|null; }>();
           
-     return result ? {
+    if (!result) {
+        await insertNotificationPreferences(userid, {
+            email_address_changes: true,
+            password_changes: true,
+            mfa_changes: true
+        });
+
+        return await getNotificationPreferences(userid);
+    }
+
+    return {
         email_address_changes: (result.email_address_changes === 1),
         password_changes: (result.password_changes === 1),
         mfa_changes: (result.mfa_changes === 1)
-     } : null;
+    };
 }
 
 export async function insertNotificationPreferences(userid: string, preferences: NotificationPreferences): Promise<boolean> {

@@ -83,20 +83,16 @@ export async function emailExists(emailAddress: string, excludeUserId: string = 
     return !!total;
 }
 
-export async function createUser(name: string, emailAddress: string, password: string|null = null, discordid: string|null = null): Promise<{ success: boolean, duplicate: boolean, code: string|null }> {
-     const code = discordid?.length ? null : crypto.randomUUID();
+export async function createUser(name: string, emailAddress: string, password: string|null = null, discordid: string|null = null): Promise<any> {
+    const userid = crypto.randomUUID();
+    const code = discordid?.length ? null : crypto.randomUUID();
 
-     try {
-          const { meta } = await db()
-               .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
-               .bind(crypto.randomUUID(), Date.now(), name, normalizeEmail(emailAddress), code, Date.now(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
-               .run();
+    const { meta } = await db()
+        .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(userid, Date.now(), name, normalizeEmail(emailAddress), code, Date.now(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
+        .run();
 
-          return { success: !!meta.changes, duplicate: false, code };
-     } catch (ex: any) {
-          if (/UNIQUE constraint failed/i.test(ex?.message ?? "")) return { success: false, duplicate: true, code: null };
-          throw ex;
-     }
+    return { success: !!meta.changes, userid, code };
 }
 
 export async function updateUser(userid: string, name: string, emailAddress: string): Promise<boolean> {

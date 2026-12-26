@@ -3,14 +3,13 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus, updateUserAuthCode } from "@/lib/users";
-import { normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited } from "@/lib/utils";
+import { normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited, escapeHTML } from "@/lib/utils";
+import { insertNotificationPreferences, getNotificationPreferences } from "@/lib/notifications";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail, { getTemplate } from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
 import { generateHash } from "@/lib/passwords";
-import { escapeHTML } from "@/lib/utils";
-import { getNotificationPreferences } from "@/lib/notifications";
 
 export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -49,10 +48,15 @@ export async function POST(request: Request): Promise<NextResponse> {
     const exists = await emailExists(email);
     if (exists) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });
 
-    const { success, duplicate, code } = await createUser(name, email, await generateHash(password));
-    if (duplicate) return NextResponse.json({ error: "Email address already in use." }, { status: 409 });
+    const { success, userid, code } = await createUser(name, email, await generateHash(password));
 
     if (success) {
+        await insertNotificationPreferences(userid, {
+            email_address_changes: true,
+            password_changes: true,
+            mfa_changes: true
+        });
+
         const baseUrl = new URL(request.url).origin;
 
         try {
