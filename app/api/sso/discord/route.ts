@@ -42,6 +42,8 @@ export async function GET(request: NextRequest) {
         if (!userResponse.ok) return NextResponse.json({ error: "Unable to fetch user details.", details: user }, { status: 400 });
         if (!user?.id?.length) return NextResponse.json({ error: "User not found.", details: user }, { status: 400 });
     
+        if (!user.verified) return NextResponse.json({ error: "Your Discord account is unverified." }, { status: 400 });
+
         const response = NextResponse.redirect("https://share.surf/");
 
         const emailAlreadyExists = await emailExists(user.email);
@@ -72,7 +74,7 @@ export async function GET(request: NextRequest) {
                     const avatarResponse = await fetch(`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`);
                     const avatarBuffer = await avatarResponse.arrayBuffer();
 
-                    await uploadFile(avatarBuffer, `avatars/${user.user_id}`);
+                    await uploadFile(avatarBuffer, `avatars/${createdUser.user_id}`);
                 }
 
                 const avatar = user.avatar?.length ? `https://uploads.share.surf/avatars/${createdUser.user_id}` : "/images/default.jpg";

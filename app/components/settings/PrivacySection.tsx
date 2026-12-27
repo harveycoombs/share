@@ -58,6 +58,8 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
         });
         const { success, error }: any = await response.json();
 
+        setUpdating(false);
+
         if (!response.ok) {
             onError(error);
             return;

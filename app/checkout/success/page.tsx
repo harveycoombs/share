@@ -107,7 +107,7 @@ export default function CheckoutSuccessPage() {
     return (
         <main className="min-page-height flex flex-col justify-center items-center gap-6">
             <section className="w-270 max-w-full max-xl:px-5">
-                <h1 className="block text-3xl font-semibold text-gray-800 wrap-anywhere max-sm:text-2xl">Thank you for your order, {user.name}</h1>
+                <h1 className="block text-3xl font-semibold text-gray-800 wrap-anywhere max-sm:text-2xl">Thank you for your order, {user?.name}</h1>
                 <p>You are now subscribed to <strong className="font-semibold text-gray-800">Share.surf <span className="text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15">Plus</span></strong>, billed at £1.00 each month.</p>
             </section>
 

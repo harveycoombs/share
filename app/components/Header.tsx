@@ -1,5 +1,5 @@
 "use client";
-import { useState, useContext, useMemo } from "react";
+import { useState, useContext, useMemo, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,9 +19,11 @@ export default function Header() {
     const path = usePathname();
     const user = useContext(UserContext);
 
-    if (user && (path.startsWith("/signin") || path == "/signup")) {
-        router.push("/");
-    }
+    useEffect(() => {
+        if (user && (path.startsWith("/signin") || path == "/signup")) {
+            router.push("/");
+        }
+    }, []);
 
     const [settingsAreVisible, setSettingsVisibility] = useState<boolean>(false);
 

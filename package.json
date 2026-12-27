@@ -6,7 +6,6 @@
     "build": "next build --turbo",
     "dev": "next dev --turbo",
     "start": "next start",
-    "lint": "next lint",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",

@@ -40,7 +40,7 @@ export default function Footer() {
                                         <div className="py-1 hover:underline cursor-pointer" onClick={() => setIssueFormOpen(true)} draggable={false}>Report an Issue</div>
                                         
                                         <div className="flex gap-2 pt-1">
-                                             <FooterIcon icon={faDiscord} title="GitHub" url="https://discord.gg/6yKZ6vmMyv" />
+                                             <FooterIcon icon={faDiscord} title="Discord" url="https://discord.gg/6yKZ6vmMyv" />
                                              <FooterIcon icon={faGithub} title="GitHub" url="https://github.com/harveycoombs/share" />
                                         </div>
                                    </div>
@@ -59,7 +59,7 @@ export default function Footer() {
                               <Link href="/documents/terms-of-service.pdf" className="hover:underline" draggable={false}>Terms of Service</Link>
                               <div className="hover:underline cursor-pointer" onClick={() => setDMCAFormOpen(true)} draggable={false}>DMCA Takedowns</div>
                               <div className="hover:underline cursor-pointer" onClick={() => setIssueFormOpen(true)} draggable={false}>Report an Issue</div>
-                              <FooterIcon icon={faDiscord} title="GitHub" url="https://discord.gg/6yKZ6vmMyv" />
+                              <FooterIcon icon={faDiscord} title="Discord" url="https://discord.gg/6yKZ6vmMyv" />
                               <FooterIcon icon={faGithub} title="GitHub" url="https://github.com/harveycoombs/share" />
                          </div>
                     </Panel>

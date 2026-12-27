@@ -56,15 +56,19 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
 
         if (!emailAddress.length) {
             onWarning("Please provide an email address before continuing.");
+            setUpdating(false);
             return;
         }
 
         if (!name.length) {
             onWarning("Please provide a name before continuing.");
+            setUpdating(false);
+            return;
         }
 
         if (!checkEmailFormatIsValid(emailAddress)) {
             onWarning("Invalid email address format.");
+            setUpdating(false);
             return;
         }
 
@@ -99,14 +103,14 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
             body: data
         });
 
-        const json: any = await response.json();
+        const { uploaded, url }: any = await response.json();
 
-        if (!json.uploaded) {
+        if (!uploaded) {
             onError("Something went wrong");
             return;
         }
 
-        setAvatar(avatar);
+        setAvatar(url);
     }
 
     async function resendVerificationEmail() {

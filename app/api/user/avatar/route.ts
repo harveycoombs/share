@@ -17,7 +17,10 @@ export async function PUT(request: any) {
 
     const file = files[0];
 
-    await uploadFile(file, `avatars/${user.user_id}`);
-
-    return NextResponse.json({ uploaded: true }, { status: 200 });
+    try {
+        await uploadFile(file, `avatars/${user.user_id}`);
+        return NextResponse.json({ uploaded: true, url: `https://uploads.share.surf/avatars/${user.user_id}` }, { status: 200 });
+    } catch (ex: any) {
+        return NextResponse.json({ error: ex.message }, { status: 500 });
+    }
 }

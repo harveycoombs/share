@@ -52,6 +52,7 @@ export default function AuthenticationForm() {
 
         if (!success) {
             setError("Invalid code. Please check and try again.");
+            return;
         }
 
         setSuccess("Success! You will be redirected shortly.");
@@ -135,12 +136,60 @@ export default function AuthenticationForm() {
             <Label classes="block mt-2.5 mb-1" error={!!error.length} warning={!!warning.length}>Authentication Code</Label>
             
             <div className="w-full mt-2.5 grid grid-cols-6 gap-2">
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={firstDigit} onInput={(e: any) => handleDigitInput(e, 0)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={secondDigit} onInput={(e: any) => handleDigitInput(e, 1)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={thirdDigit} onInput={(e: any) => handleDigitInput(e, 2)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={fourthDigit} onInput={(e: any) => handleDigitInput(e, 3)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={fifthDigit} onInput={(e: any) => handleDigitInput(e, 4)} onPaste={handlePaste} />
-                <Field error={!!error.length} warning={!!warning.length} classes="text-center max-xs:px-1" defaultValue={sixthDigit} onInput={(e: any) => handleDigitInput(e, 5)} onPaste={handlePaste} />
+                <Field 
+                    error={!!error.length} 
+                    warning={!!warning.length} 
+                    classes="text-center max-xs:px-1" 
+                    maxLength={1} 
+                    value={firstDigit} 
+                    onInput={(e: any) => handleDigitInput(e, 0)} 
+                    onPaste={handlePaste} 
+                />
+                <Field 
+                    error={!!error.length} 
+                    warning={!!warning.length} 
+                    classes="text-center max-xs:px-1" 
+                    maxLength={1} 
+                    value={secondDigit}
+                    onInput={(e: any) => handleDigitInput(e, 1)}
+                    onPaste={handlePaste} 
+                />
+                <Field 
+                    error={!!error.length} 
+                    warning={!!warning.length} 
+                    classes="text-center max-xs:px-1" 
+                    maxLength={1} 
+                    value={thirdDigit} 
+                    onInput={(e: any) => handleDigitInput(e, 2)} 
+                    onPaste={handlePaste} 
+                />
+                <Field 
+                    error={!!error.length} 
+                    warning={!!warning.length} 
+                    classes="text-center max-xs:px-1" 
+                    maxLength={1} 
+                    value={fourthDigit}
+                    onInput={(e: any) => handleDigitInput(e, 3)}
+                    onPaste={handlePaste} 
+                />
+                <Field 
+                    error={!!error.length} 
+                    warning={!!warning.length} 
+                    classes="text-center max-xs:px-1" 
+                    maxLength={1} 
+                    value={fifthDigit} 
+                    onInput={(e: any) => handleDigitInput(e, 4)} 
+                    onPaste={handlePaste} 
+                />
+                <Field 
+                    error={!!error.length} 
+                    warning={!!warning.length} 
+                    classes="text-center max-xs:px-1" 
+                    maxLength={1} 
+                    value={sixthDigit} 
+                    onInput={(e: any) => handleDigitInput(e, 5)} 
+                    onPaste={handlePaste} 
+                />
             </div>
 
             <Button 

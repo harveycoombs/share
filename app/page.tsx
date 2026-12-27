@@ -39,18 +39,10 @@ export default function Home() {
     const [uploadTime, setUploadTime] = useState<string>("");
     const [copyStatus, setCopyStatus] = useState<""|"copied"|"failed">("");
     const [historyIsVisible, setHistoryVisibility] = useState<boolean>(false);
-    const [sessionExists, setSessionExistence] = useState<boolean>(false);
     const [accountPromptIsVisible, setAccountPromptVisibility] = useState<boolean>(false);
     const [captchaToken, setCaptchaToken] = useState<string>("");
 
     const uploader = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        (async () => {
-            const response = await fetch("/api/user/session");
-            setSessionExistence(response.ok);
-        })();
-    }, []);
 
     useEffect(() => {
         if (!files?.length || (!captchaToken.length && !user)) return;
@@ -384,7 +376,7 @@ export default function Home() {
                             </div>
 
                             <div className={`flex items-center gap-3 max-sm:gap-2${passwordFieldIsVisible ? " max-sm:w-full" : ""}`}>
-                                <Button variant="secondary" padding="py-3.25 px-2.75" title={sessionExists ? "View Upload History" : "Sign In To View Upload History"} onClick={() => sessionExists ? setHistoryVisibility(true) : setAccountPromptVisibility(true)}>
+                                <Button variant="secondary" padding="py-3.25 px-2.75" title={user ? "View Upload History" : "Sign In To View Upload History"} onClick={() => user ? setHistoryVisibility(true) : setAccountPromptVisibility(true)}>
                                     <FontAwesomeIcon icon={faClockRotateLeft} className="text-base" />
                                 </Button>
 
@@ -394,7 +386,7 @@ export default function Home() {
                                             type="password"
                                             placeholder="Password"
                                             classes={passwordFieldIsVisible ? "max-sm:w-full max-sm:grow-1" : ""}
-                                            readOnly={!sessionExists}
+                                            readOnly={!user}
                                             onChange={(e: any) => setPassword(e.target.value)}
                                         />
 
@@ -434,7 +426,7 @@ export default function Home() {
                                 </div>
                             )}
                             <div className="hidden mx-2 max-sm:hidden">&middot;</div>
-                            <div>{user?.subscriptionStartDate?.length ? "10GB" : "1GB"} upload limit</div>
+                            <div>{user?.subscriptionStartDate?.length ? "10GB" : user ? "1GB" : "100MB"} upload limit</div>
                         </div>
                     </div>
                 )}
@@ -449,7 +441,7 @@ export default function Home() {
             />
 
             <AnimatePresence>
-                {historyIsVisible && sessionExists && <UploadHistory onClose={() => setHistoryVisibility(false)} />}
+                {historyIsVisible && user && <UploadHistory onClose={() => setHistoryVisibility(false)} />}
             </AnimatePresence>
 
             <AnimatePresence>

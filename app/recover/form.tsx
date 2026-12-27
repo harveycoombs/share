@@ -63,11 +63,6 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
         e.preventDefault();
 
         resetFeedback();
-
-        if (!/^[0-9]{6}$/.test(code)) {
-            setWarning("Invalid code. Please check and try again.");
-        }
-
         setLoading(true);
 
         const response = await fetch("/api/user/reset", {
