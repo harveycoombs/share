@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
         const url = await createCheckout(
             new URL(request.url).origin,
-            user.stripe_customer_id,
+            customerid,
             prices[0].id
         );
 

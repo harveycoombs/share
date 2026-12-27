@@ -4,7 +4,7 @@ import { authenticator } from "otplib";
 import qrcode from "qrcode";
 
 import { decodeJWT } from "@/lib/jwt";
-import { getUserByEmailAddress, updateUserTOTPSettings, getUserTOTPSecret } from "@/lib/users";
+import { getUserByEmailAddress, updateUserTOTPSettings, getUserTOTPSecret, updateUserStripeCustomerID } from "@/lib/users";
 import { encodeJWT } from "@/lib/jwt";
 import { getFileMetadata } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
@@ -44,6 +44,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     if (!user.stripe_customer_id?.length) {
         user.stripe_customer_id = await createCustomer(user.email_address, user.name, user.user_id);
+        await updateUserStripeCustomerID(user.user_id, user.stripe_customer_id);
     }
 
     const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
