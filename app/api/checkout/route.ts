@@ -20,6 +20,10 @@ export async function GET(request: Request) {
 
     try {
         const session = await getCheckout(sessionid);
+        const customerid = await getUserStripeCustomerID(user.user_id);
+
+        if (session.customer != customerid) return NextResponse.json({ error: "You do not have permission to access this checkout session." }, { status: 401 });
+
         return NextResponse.json({ session }, { status: 200 });
     } catch (ex: any) {
         return NextResponse.json({ error: ex.message }, { status: 500 });
