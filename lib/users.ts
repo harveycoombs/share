@@ -196,7 +196,7 @@ export async function resetPassword(emailAddress: string, code: string, password
     const passwordHash = await generateHash(password);
 
     const { meta } = await db()
-        .prepare("UPDATE users SET password = ?, auth_code = NULL, updated_at = ? WHERE email_address = ? AND auth_code = ? AND auth_code_updated_at >= ?")
+        .prepare("UPDATE users SET password = ?, auth_code = NULL, updated_at = ? WHERE lower(email_address) = lower(?) AND auth_code = ? AND auth_code_updated_at >= ?")
         .bind(passwordHash, Date.now(), emailAddress, code, getPastTimestamp(1800))
         .run();
 
