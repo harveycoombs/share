@@ -28,6 +28,6 @@ export async function GET(request: Request): Promise<NextResponse> {
     const { size } = await getTotalUploadsThisMonth(user?.user_id ?? null, determineIP(request.headers));
     if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 413 });
 
-    const url = await getSignedURL(`uploads/${uploadid}/${filename}`, size);
+    const url = await getSignedURL(`uploads/${uploadid}/${filename}`, uploadSize);
     return NextResponse.json({ url }, { status: 200 });
 }
