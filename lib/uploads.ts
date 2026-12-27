@@ -46,10 +46,19 @@ export async function insertUploadHistory(userid: string | null | undefined, tit
     return meta.changes ? accessid : "";
 }
 
-export async function deleteUpload(userid: string, id: string): Promise<boolean> {
+export async function deleteUpload(userid: string, uploadid: string): Promise<boolean> {
      const { meta } = await db()
           .prepare("DELETE FROM uploads WHERE user_id = ? AND upload_id = ?")
-          .bind(userid, id)
+          .bind(userid, uploadid)
+          .run();
+     
+     return !!meta.changes;
+}
+
+export async function deleteUploadFromAccessID(accessid: string): Promise<boolean> {
+     const { meta } = await db()
+          .prepare("DELETE FROM uploads WHERE access_id = ?")
+          .bind(accessid)
           .run();
      
      return !!meta.changes;
@@ -141,4 +150,13 @@ export async function getTotalUserUploadsThisMonth(userid: string): Promise<any>
         .first<{ total: number, size: number }>();
 
     return { ...result, currentMonth };
+}
+
+export async function checkUploadIsExpired(accessid: string): Promise<boolean> {
+    const total = await db()
+        .prepare("SELECT COUNT(*) AS total FROM uploads WHERE access_id = ? AND expires_at < ?") 
+        .bind(accessid, Date.now())
+        .first<{ total: number }>("total");
+
+    return !!total;
 }

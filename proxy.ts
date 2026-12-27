@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { verifyUploadPassword, incrementUploadViews, checkPasswordIsSet, getUploadTitle } from "@/lib/uploads";
+import { verifyUploadPassword, incrementUploadViews, checkPasswordIsSet, getUploadTitle, deleteUploadFromAccessID, checkUploadIsExpired } from "@/lib/uploads";
 import { decodeJWT, encodeJWT } from "@/lib/jwt";
 import { getUserUpdatedDate, getSessionUser } from "@/lib/users";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
-import { getFileMetadata } from "@/lib/storage";
+import { getFileMetadata, deleteFolder } from "@/lib/storage";
 
 const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/mfa", "/plus", "/checkout", "/verify"];
 
@@ -83,6 +83,13 @@ export async function proxy(request: NextRequest) {
 
 	const id = pathname.slice(1);
 	const password = request.headers.get("Share-Upload-Password");
+
+    const expired = await checkUploadIsExpired(id);
+
+    if (expired) {
+        await deleteFolder(`uploads/${id}/`);
+        await deleteUploadFromAccessID(id);
+    }
 
 	await incrementUploadViews(id);
 
