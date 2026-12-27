@@ -16,7 +16,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     let event;
 
     try {
-        event = stripe.webhooks.constructEvent(await request.text(), signature, process.env.STRIPE_WEBHOOK_SECRET);
+        event = await stripe.webhooks.constructEventAsync(await request.text(), signature, process.env.STRIPE_WEBHOOK_SECRET);
     } catch (ex: any) {
         console.error("Webhook signature verification failed:", ex.message);
         return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
@@ -29,10 +29,10 @@ export async function POST(request: Request): Promise<NextResponse> {
             case "invoice.paid":
                 const invoice = event.data.object;
 
-                if (invoice.billing_reason == "subscription_create" || invoice.billing_reason == "subscription_cycle") {
+                if (invoice.billing_reason === "subscription_create" || invoice.billing_reason === "subscription_cycle") {
                     const user = await getUserByStripeCustomerID(invoice.customer?.toString() ?? "");
 
-                    const subscribed = invoice.billing_reason == "subscription_create";
+                    const subscribed = invoice.billing_reason === "subscription_create";
 
                     if (user) {
                         await sendEmail({
