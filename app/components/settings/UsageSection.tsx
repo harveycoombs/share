@@ -61,7 +61,7 @@ export default function UsageSection({ onClose, onError }: any) {
                         <Divider />
 
                         <div className="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:justify-start max-sm:gap-3">
-                            <p>You have uploaded {total} items this month</p>
+                            <p>You have uploaded {total} item{total === 1 ? "" : "s"} this month</p>
                             <Button classes="max-sm:w-full" onClick={() => setHistoryIsVisible(true)}>View History</Button>
                         </div>
                     </>

@@ -41,7 +41,7 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
 
         setName(name);
         setEmailAddress(email_address);
-        setAvatar(avatar);
+        setAvatar(avatar ?? "");
 
         if (!status) {
             onWarning(<span>Your email address is unverified &mdash; <button className="underline cursor-pointer" disabled={resending} onClick={resendVerificationEmail}>Resend{resending && "ing..."}</button></span>);
@@ -155,7 +155,7 @@ export default function AccountSection({ onClose, onError, onWarning, onSuccess 
                                         draggable={false} 
                                     />
                                 ) : (
-                                    <div className="rounded-xs grid place-items-center text-3xl bg-gray-50 text-gray-300 dark:border-neutral-950 dark:bg-neutral-900 dark:text-neutral-600">
+                                    <div className="w-17.5 h-17.5 rounded-xs grid place-items-center text-3xl bg-gray-50 text-gray-300 dark:border-neutral-950 dark:bg-neutral-900 dark:text-neutral-600">
                                         <FontAwesomeIcon icon={faUser} />
                                     </div>
                                 )}
