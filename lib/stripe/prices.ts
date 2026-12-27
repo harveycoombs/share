@@ -5,6 +5,7 @@ export async function getPrices(productid: string, currency: string): Promise<an
 
     const prices = await stripe.prices.list({
         product: productid,
+        active: true,
         currency 
     });
 

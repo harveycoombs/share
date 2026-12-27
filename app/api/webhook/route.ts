@@ -51,12 +51,14 @@ export async function POST(request: Request): Promise<NextResponse> {
                 break;
             case "checkout.session.completed":
                 break;
-            case "customer.subscription.created":
+            case "customer.subscription.created": {
                 const { customer } = event.data.object;
-                await updateUserUpdatedDateByStripeCustomerID(customer?.toString());
+                await updateUserUpdatedDateByStripeCustomerID((typeof customer === "string") ? customer : customer.id);
                 break;
-            case "customer.subscription.deleted":
-                const subscriber = await getUserByStripeCustomerID(event.data.object.customer?.toString() ?? "");
+            }
+            case "customer.subscription.deleted": {
+                const { customer } = event.data.object;
+                const subscriber = await getUserByStripeCustomerID((typeof customer === "string") ? customer : customer.id);
 
                 if (subscriber) {
                     await sendEmail({
@@ -66,7 +68,15 @@ export async function POST(request: Request): Promise<NextResponse> {
                         html: await getTemplate("unsubscribed", { name: escapeHTML(subscriber.name) })
                     }).catch((ex: any) => console.error(ex));
                 }
+                
+                await updateUserUpdatedDateByStripeCustomerID(subscriber.id);
                 break;
+            }
+            case "customer.subscription.updated": {
+                const { customer } = event.data.object;
+                await updateUserUpdatedDateByStripeCustomerID((typeof customer === "string") ? customer : customer.id);
+                break;
+            }
         }
 
         return NextResponse.json({ received: true }, { status: 200 });
