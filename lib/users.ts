@@ -1,5 +1,5 @@
 import { db } from "@/lib/database";
-import { normalizeEmail, getPastTimestamp } from "@/lib/utils";
+import { normaliseEmail, getPastTimestamp } from "@/lib/utils";
 import { generateHash, verify } from "./passwords";
 
 interface User {
@@ -70,13 +70,13 @@ export async function verifyCredentials(emailAddress: string, password: string):
 }
 
 export async function emailExists(emailAddress: string, excludeUserId: string = ""): Promise<boolean> {
-    const name = emailAddress.split("@")[0];
-    const provider = emailAddress.split("@")[1];
+    const name = emailAddress.toLowerCase().split("@")[0];
+    const provider = emailAddress.toLowerCase().split("@")[1];
     const emailAddressNoDots = `${name.replaceAll(".", "")}@${provider}`;
 
     const statement = DOT_INSENSITIVE_DOMAINS.includes(provider) 
-        ? db().prepare("SELECT COUNT(*) AS total FROM users WHERE (lower(email_address) = lower(?) OR lower(email_address) = lower(?)) AND (? = '' OR user_id != ?) AND status < 2").bind(normalizeEmail(emailAddress), normalizeEmail(emailAddressNoDots), excludeUserId, excludeUserId)
-        : db().prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 2").bind(normalizeEmail(emailAddress), excludeUserId, excludeUserId);
+        ? db().prepare("SELECT COUNT(*) AS total FROM users WHERE (lower(email_address) = lower(?) OR lower(email_address) = lower(?)) AND (? = '' OR user_id != ?) AND status < 2").bind(normaliseEmail(emailAddress), normaliseEmail(emailAddressNoDots), excludeUserId, excludeUserId)
+        : db().prepare("SELECT COUNT(*) AS total FROM users WHERE lower(email_address) = lower(?) AND (? = '' OR user_id != ?) AND status < 2").bind(normaliseEmail(emailAddress), excludeUserId, excludeUserId);
 
     const total = await statement.first<number>("total");
     return !!total;
@@ -88,7 +88,7 @@ export async function createUser(name: string, emailAddress: string, password: s
 
     const { meta } = await db()
         .prepare("INSERT INTO users (user_id, created_at, name, email_address, auth_code, auth_code_updated_at, password, discord_id, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(userid, Date.now(), name, normalizeEmail(emailAddress), code, Date.now(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
+        .bind(userid, Date.now(), name, normaliseEmail(emailAddress), code, Date.now(), password, discordid, discordid?.length ? UserStatus.Verified : UserStatus.Unverified)
         .run();
 
     return { success: !!meta.changes, userid, code };
@@ -97,7 +97,7 @@ export async function createUser(name: string, emailAddress: string, password: s
 export async function updateUser(userid: string, name: string, emailAddress: string): Promise<boolean> {
      const { meta } = await db()
           .prepare("UPDATE users SET name = ?, email_address = ?, updated_at = ? WHERE user_id = ?")
-          .bind(name, normalizeEmail(emailAddress), Date.now(), userid)
+          .bind(name, normaliseEmail(emailAddress), Date.now(), userid)
           .run();
 
      return !!meta.changes;

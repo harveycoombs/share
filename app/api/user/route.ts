@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
 import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus, updateUserAuthCode } from "@/lib/users";
-import { normalizeEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited, escapeHTML } from "@/lib/utils";
+import { normaliseEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited, escapeHTML } from "@/lib/utils";
 import { insertNotificationPreferences, getNotificationPreferences } from "@/lib/notifications";
 import { deleteUpload, getUploadHistory } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
@@ -32,7 +32,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const data:any = await request.json();
     
     const name = (data.name ?? "").trim();
-    const email = normalizeEmail(data.email);
+    const email = normaliseEmail(data.email);
     const password = data.password ?? "";
     const captchaToken = data.captchaToken ?? "";
 
@@ -88,7 +88,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     if (!current) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
     const name = (data.name ?? "").trim() || current.name;
-    const email = normalizeEmail(data.emailAddress) || current.email_address;
+    const email = normaliseEmail(data.emailAddress) || current.email_address;
 
     if (!name?.length || !email?.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
 

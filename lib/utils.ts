@@ -47,7 +47,7 @@ export function formatTime(ms: number): string {
     }
 }
 
-export function normalizeEmail(emailAddress: string): string {
+export function normaliseEmail(emailAddress: string): string {
     return (emailAddress ?? "").trim().toLowerCase();
 }
 
