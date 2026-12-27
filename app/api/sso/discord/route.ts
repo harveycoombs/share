@@ -29,7 +29,6 @@ export async function GET(request: NextRequest) {
         const details: any = await tokenResponse.json();
 
         if (!tokenResponse.ok) return NextResponse.json({ error: "Unable to exchange code for access token.", details }, { status: 400 });
-
         if (!details?.access_token?.length) return NextResponse.json({ error: "Token not found.", details }, { status: 400 });
     
         const userResponse = await fetch("https://discord.com/api/users/@me", {
@@ -41,7 +40,6 @@ export async function GET(request: NextRequest) {
         const user: any = await userResponse.json();
     
         if (!userResponse.ok) return NextResponse.json({ error: "Unable to fetch user details.", details: user }, { status: 400 });
-
         if (!user?.id?.length) return NextResponse.json({ error: "User not found.", details: user }, { status: 400 });
     
         const response = NextResponse.redirect("https://share.surf/");
@@ -53,6 +51,8 @@ export async function GET(request: NextRequest) {
 
             if (existingid == user.id) {
                 const shareUser = await getUserByEmailAddress(user.email);
+
+                delete shareUser.totp_secret;
 
                 const credentials = await encodeJWT(shareUser);
 
@@ -76,6 +76,8 @@ export async function GET(request: NextRequest) {
                 }
 
                 const avatar = user.avatar?.length ? `https://uploads.share.surf/avatars/${createdUser.user_id}` : "/images/default.jpg";
+
+                delete createdUser.totp_secret;
 
                 const credentials = await encodeJWT({ ...createdUser, avatar });
 

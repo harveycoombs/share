@@ -52,6 +52,8 @@ export async function GET(request: Request): Promise<NextResponse> {
     const ip = determineIP(request.headers);
     const country = request.headers.get("cf-ipcountry") || await geolocateIP(ip)
     
+    delete user.totp_secret;
+
     const credentials = await encodeJWT({
         ...user,
         subscriptionStartDate: subscription ? new Date(subscription.created * 1000) : null,
