@@ -108,18 +108,14 @@ export async function PATCH(request: Request): Promise<NextResponse> {
             const updated = await updateUserAuthCode(email, code);
 
             if (updated) {
-                const preferences = await getNotificationPreferences(user.user_id);
+                const baseUrl = new URL(request.url).origin;
 
-                if (preferences?.email_address_changes) {
-                    const baseUrl = new URL(request.url).origin;
-
-                    await sendEmail({
-                        to: email,
-                        subject: "Share.surf - Verification",
-                        title: "Verify Your Email Address",
-                        html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}` })
-                    });
-                }
+                await sendEmail({
+                    to: email,
+                    subject: "Share.surf - Verification",
+                    title: "Verify Your Email Address",
+                    html: await getTemplate("verify-email", { name: escapeHTML(name), link: `${baseUrl}/verify?email=${encodeURIComponent(email)}&code=${code}` })
+                });
             }
         } catch (ex: any) {
             console.error(ex);
