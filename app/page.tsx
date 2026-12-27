@@ -91,7 +91,7 @@ export default function Home() {
             if (files.length > 1) {
                 const zip = new JSZip();
 
-                for (const file of files) zip.file(file.name, await file.arrayBuffer());
+                for (const file of files) zip.file(file.webkitRelativePath || file.name, await file.arrayBuffer());
                 const content = await zip.generateAsync({ type: "blob" });
 
                 file = new File([content], title, { type: contentType });

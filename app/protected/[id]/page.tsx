@@ -33,10 +33,9 @@ export default function Protected({ params }: any) {
             return;
         }
 
-        const response = await fetch(`/uploads/${id}`, {
+        const response = await fetch(`/${id}`, {
             headers: {
-                "Share-Upload-Password": password,
-                
+                "Share-Upload-Password": password
             }
         });
 
