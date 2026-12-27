@@ -47,7 +47,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const contentType = data.contentType ?? "";
     const password = data.password ?? "";
     const captchaToken = data.captchaToken ?? "";
-    const expiration = parseInt(data.expiration || "84600");
+    const expiration = parseInt(data.expiration || "86400");
 
     if (!user) {
         const validCaptcha = await verifyCaptcha(captchaToken);
