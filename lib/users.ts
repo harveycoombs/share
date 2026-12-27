@@ -1,4 +1,3 @@
-"use server";
 import { db } from "@/lib/database";
 import { normalizeEmail, getPastTimestamp } from "@/lib/utils";
 import { generateHash, verify } from "./passwords";
