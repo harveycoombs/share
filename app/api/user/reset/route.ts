@@ -20,6 +20,8 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     const validCaptcha = await verifyCaptcha(captchaToken);
     if (!validCaptcha) return NextResponse.json({ error: "Invalid captcha." }, { status: 401 });
 
+    if (password.length < 8) return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
+
     try {
         const updated = await resetPassword(email, code, password);
 

@@ -112,8 +112,10 @@ export async function DELETE(request: Request): Promise<NextResponse> {
 
         try {
             await deleteFolder(`uploads/${upload.access_id}/`);
+            success = true;
         } catch (ex: any) {
             console.error(`Unable to delete files for ${uploadid}: `, ex.message);
+            success = false;
         }
 
         success = (await deleteUpload(user.user_id, uploadid)) && success;

@@ -137,6 +137,8 @@ export async function DELETE(): Promise<NextResponse> {
 
     const deleted = await updateUserStatus(user.user_id, UserStatus.Deleted);
 
+    const response = NextResponse.json({ deleted }, { status: 200 });
+
     if (deleted) {
         const uploads = await getUploadHistory(user.user_id);
 
@@ -145,13 +147,15 @@ export async function DELETE(): Promise<NextResponse> {
             await deleteUpload(user.user_id, upload.upload_id ?? "");
         }
 
+        response.cookies.delete("token");
+
         await sendEmail({
             to: user.email_address,
             subject: "Share.surf - Account Deletion",
             title: "Account Deleted",
             html: await getTemplate("account-deleted", { name: escapeHTML(user.name) })
-        });
+        });        
     }
 
-    return NextResponse.json({ deleted });
+    return response;
 }
