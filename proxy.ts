@@ -91,14 +91,14 @@ export async function proxy(request: NextRequest) {
         await deleteUploadFromAccessID(id);
     }
 
-	await incrementUploadViews(id);
-
 	const passwordSet = await checkPasswordIsSet(id);
 
 	if (!password && passwordSet) return NextResponse.redirect(`https://share.surf/protected/${id}`);
 
 	const valid = await verifyUploadPassword(id, password ?? "");
 	if (!valid) return NextResponse.json({ error: "Invalid password." }, { status: 401 });
+
+    await incrementUploadViews(id);
 
 	const title = await getUploadTitle(id);
 	return NextResponse.redirect(`https://uploads.share.surf/uploads/${id}/${encodeURIComponent(title)}`);
