@@ -6,6 +6,8 @@ import { determineCurrency } from "@/lib/utils";
 import { getPrices } from "@/lib/stripe/prices";
 import { getCheckout, createCheckout } from "@/lib/stripe/checkout";
 import { createCustomer } from "@/lib/stripe/customers";
+import { getSubscriptions } from "@/lib/stripe/subscriptions";
+import { getSubscriptionProductID } from "@/lib/stripe/utils";
 import { getUserStripeCustomerID, updateUserStripeCustomerID } from "@/lib/users";
 
 export async function GET(request: Request) {
@@ -38,6 +40,9 @@ export async function POST(request: Request) {
 
         if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
         
+        const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
+        if (getSubscriptionProductID(subscriptions?.[0]) === process.env.STRIPE_PRODUCT_ID) return NextResponse.json({ error: "You already have an active subscription." }, { status: 409 });
+
         const currency = determineCurrency(user.country);
         const prices = await getPrices(process.env.STRIPE_PRODUCT_ID ?? "", currency);
 

@@ -4,6 +4,7 @@ import { getStripeClient } from "@/lib/stripe/stripe";
 import { updateUserUpdatedDateByStripeCustomerID, getUserByStripeCustomerID } from "@/lib/users";
 import sendEmail, { getTemplate } from "@/lib/email";
 import { escapeHTML, getCurrencySymbol } from "@/lib/utils";
+import { normaliseCustomerID } from "@/lib/stripe/utils";
 
 export async function POST(request: Request): Promise<NextResponse> {
     const signature = request.headers.get("stripe-signature");
@@ -53,12 +54,12 @@ export async function POST(request: Request): Promise<NextResponse> {
                 break;
             case "customer.subscription.created": {
                 const { customer } = event.data.object;
-                await updateUserUpdatedDateByStripeCustomerID((typeof customer === "string") ? customer : customer.id);
+                await updateUserUpdatedDateByStripeCustomerID(normaliseCustomerID(customer));
                 break;
             }
             case "customer.subscription.deleted": {
                 const { customer } = event.data.object;
-                const subscriber = await getUserByStripeCustomerID((typeof customer === "string") ? customer : customer.id);
+                const subscriber = await getUserByStripeCustomerID(normaliseCustomerID(customer));
 
                 if (subscriber) {
                     await sendEmail({
@@ -74,7 +75,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             }
             case "customer.subscription.updated": {
                 const { customer } = event.data.object;
-                await updateUserUpdatedDateByStripeCustomerID((typeof customer === "string") ? customer : customer.id);
+                await updateUserUpdatedDateByStripeCustomerID(normaliseCustomerID(customer));
                 break;
             }
         }
