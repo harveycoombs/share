@@ -11,3 +11,10 @@ export async function createCustomer(email: string, name: string, userid: string
 
     return id;
 }
+
+export async function deleteCustomer(customerid: string): Promise<boolean> {
+    const stripe = getStripeClient();
+    const { deleted } = await stripe.customers.del(customerid);
+
+    return deleted;
+}

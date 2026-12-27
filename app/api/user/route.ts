@@ -10,6 +10,7 @@ import { deleteFolder } from "@/lib/storage";
 import sendEmail, { getTemplate } from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
 import { generateHash } from "@/lib/passwords";
+import { deleteCustomer } from "@/lib/stripe/customers";
 
 export async function GET(): Promise<NextResponse> {
     const cookieJar = await cookies();
@@ -147,6 +148,8 @@ export async function DELETE(): Promise<NextResponse> {
             await deleteUpload(user.user_id, upload.upload_id ?? "");
         }
 
+        await deleteCustomer(user.stripe_customer_id);
+
         response.cookies.delete("token");
 
         await sendEmail({
@@ -154,7 +157,7 @@ export async function DELETE(): Promise<NextResponse> {
             subject: "Share.surf - Account Deletion",
             title: "Account Deleted",
             html: await getTemplate("account-deleted", { name: escapeHTML(user.name) })
-        });        
+        });     
     }
 
     return response;
