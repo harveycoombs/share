@@ -247,6 +247,8 @@ export default function Home() {
     }, [files, uploader, handleDragLeaveEvent]);
 
     function handlePaste(e: ClipboardEvent) {
+        if (e.target instanceof HTMLElement && (e.target.nodeName === "INPUT" || e.target.nodeName === "TEXTAREA")) return;
+
         const transfer = new DataTransfer();
 
         if (e.clipboardData?.files?.length) {
