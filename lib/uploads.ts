@@ -1,7 +1,8 @@
 import { db } from "@/lib/database";
 
 import { generateRandomString } from "@/lib/utils";
-import { generateHash, verify } from "@/lib/passwords";
+import { generateHash } from "@/lib/passwords";
+import { UPLOADS_PAGE_SIZE } from "@/lib/constants";
 
 interface Upload {
      upload_id?: string;
@@ -15,12 +16,22 @@ interface Upload {
      password?: string;
      views?: number;
      access_id?: string;
+     expires_at?: number;
 }
 
-export async function getUploadHistory(userid: string, search: string = ""): Promise<Upload[]> {
+export async function getUploadHistory(userid: string, search: string = "", page: number = 0): Promise<Upload[]> {
      const { results } = await db()
-          .prepare("SELECT upload_id, access_id, created_at AS upload_date, ip_address, user_id, title, files, size, content_type, views FROM uploads WHERE user_id = ? AND (title LIKE ? OR ? = '')")
-          .bind(userid, `%${search}%`, search)
+          .prepare("SELECT upload_id, access_id, created_at AS upload_date, ip_address, user_id, title, files, size, content_type, views FROM uploads WHERE user_id = ? AND (title LIKE ? OR ? = '') ORDER BY created_at DESC LIMIT ? OFFSET ?")
+          .bind(userid, `%${search}%`, search, UPLOADS_PAGE_SIZE, page * UPLOADS_PAGE_SIZE)
+          .all<Upload>();
+
+     return results || [];
+}
+
+export async function getAllUploads(userid: string): Promise<Upload[]> {
+     const { results } = await db()
+          .prepare("SELECT upload_id, access_id, created_at AS upload_date, ip_address, user_id, title, files, size, content_type, views FROM uploads WHERE user_id = ? ORDER BY created_at DESC")
+          .bind(userid)
           .all<Upload>();
 
      return results || [];
@@ -73,21 +84,11 @@ export async function renameUpload(userid: string, id: string, name: string): Pr
      return !!meta.changes;
 }
 
-export async function getUploadPasswordHash(id: string): Promise<string> {
-     const password = await db()
-          .prepare("SELECT password FROM uploads WHERE access_id = ?")
-          .bind(id)
-          .first<string>("password");
-
-     return password ?? "";
-}
-
-export async function verifyUploadPassword(id: string, password: string): Promise<boolean> {
-    const passwordHash = await getUploadPasswordHash(id);
-
-    if (!passwordHash.length) return true;
-
-    return await verify(password, passwordHash);
+export async function getUploadDetails(accessid: string): Promise<Upload|null> {
+     return await db()
+          .prepare("SELECT title, password, expires_at FROM uploads WHERE access_id = ?")
+          .bind(accessid)
+          .first<Upload>();
 }
 
 export async function incrementUploadViews(id: string): Promise<boolean> {
@@ -99,11 +100,6 @@ export async function incrementUploadViews(id: string): Promise<boolean> {
      return !!meta.changes;
 }
 
-export async function checkPasswordIsSet(id: string): Promise<boolean> {
-    const passwordHash = await getUploadPasswordHash(id);
-    return passwordHash.length > 0;
-}
-
 export async function checkAccessIDExists(accessid: string): Promise<boolean> {
      const total = await db()
           .prepare("SELECT COUNT(*) AS total FROM uploads WHERE access_id = ?")
@@ -113,14 +109,6 @@ export async function checkAccessIDExists(accessid: string): Promise<boolean> {
      return !!total;
 }
 
-export async function getUploadTitle(accessid: string): Promise<string> {
-     const title = await db()
-          .prepare("SELECT title FROM uploads WHERE access_id = ?")
-          .bind(accessid)
-          .first<string>("title");
-     
-     return title ?? "";
-}
 export async function getUserUpload(userid: string, id: string): Promise<{ access_id: string, title: string } | null> {
      return await db()
           .prepare("SELECT access_id, title FROM uploads WHERE user_id = ? AND upload_id = ?")
@@ -150,13 +138,4 @@ export async function getTotalUserUploadsThisMonth(userid: string): Promise<any>
         .first<{ total: number, size: number }>();
 
     return { ...result, currentMonth };
-}
-
-export async function checkUploadIsExpired(accessid: string): Promise<boolean> {
-    const total = await db()
-        .prepare("SELECT COUNT(*) AS total FROM uploads WHERE access_id = ? AND expires_at < ?") 
-        .bind(accessid, Date.now())
-        .first<{ total: number }>("total");
-
-    return !!total;
 }

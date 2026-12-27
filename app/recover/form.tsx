@@ -42,6 +42,9 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
 
         setLoading(false);
 
+        setCaptchaToken("");
+        captchaRef.current?.resetCaptcha();
+
         if (!response.ok) {
             setError(error || "An unexpected server error occurred.");
             return;
@@ -54,9 +57,6 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
 
         setSuccess("Recovery instructions have been sent to your email.");
         setSent(true);
-
-        setCaptchaToken("");
-        captchaRef.current?.resetCaptcha();
     }
 
     async function reset(e: any) {
@@ -72,6 +72,9 @@ export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: str
         const { success, error }: any = await response.json();
 
         setLoading(false);
+
+        setCaptchaToken("");
+        captchaRef.current?.resetCaptcha();
 
         if (!response.ok) {
             setError(error || "An unexpected server error occurred.");

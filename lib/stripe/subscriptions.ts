@@ -18,6 +18,11 @@ export async function getSubscription(subscriptionid?: string|null) {
     return subscription;
 }
 
+export async function updateSubscriptionRenewal(subscriptionid: string, autoRenew: boolean): Promise<void> {
+    const stripe = getStripeClient();
+    await stripe.subscriptions.update(subscriptionid, { cancel_at_period_end: !autoRenew });
+}
+
 export async function cancelSubscription(subscriptionid?: string|null): Promise<void> {
     if (!subscriptionid?.length) return;
 

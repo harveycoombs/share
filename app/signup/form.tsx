@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { motion, AnimatePresence } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -12,6 +12,8 @@ import Label from "@/app/components/common/Label";
 import Notice from "@/app/components/common/Notice";
 
 export default function RegistrationForm({ initialEmail = "" }: { initialEmail?: string }) {
+    const captchaRef = useRef<any>(null);
+
     const [proceed, setProceed] = useState<boolean>(false);
     
     const [name, setName] = useState<string>("");
@@ -98,6 +100,11 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
                 break;
         }
 
+        if (!response.ok) {
+            setCaptchaToken("");
+            captchaRef.current?.resetCaptcha();
+        }
+
         setLoading(false);
     }
 
@@ -127,6 +134,7 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
                     >
                         <div className="my-4 w-fit relative left-1/2 -translate-x-1/2 max-xs:scale-83">
                             <HCaptcha
+                                ref={captchaRef}
                        		sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"
                              	onVerify={(token: string, _: any) => setCaptchaToken(token)}
                             />

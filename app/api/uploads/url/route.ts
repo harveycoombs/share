@@ -1,33 +1,23 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 
-import { decodeJWT } from "@/lib/jwt";
-import { getSignedURL } from "@/lib/storage";
-import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT, MONTHLY_PLUS_LIMIT, MONTHLY_FREE_LIMIT, MONTHLY_GUEST_LIMIT } from "@/lib/constants";
-import { getTotalUploadsThisMonth } from "@/lib/uploads";
-import { determineIP } from "@/lib/utils";
+import { decodeUploadToken } from "@/lib/jwt";
+import { checkFileExists, getSignedURL } from "@/lib/storage";
+import { checkAccessIDExists } from "@/lib/uploads";
 
-export async function GET(request: Request): Promise<NextResponse> {
-    const cookieJar = await cookies();
-    const token = cookieJar.get("token")?.value;
-    const user = await decodeJWT(token ?? "");
+export async function POST(request: Request): Promise<NextResponse> {
+    const data: any = await request.json();
 
-    const maxIndividualSize = user?.subscriptionStartDate?.length ? INDIVIDUAL_PLUS_LIMIT : user ? INDIVIDUAL_FREE_LIMIT : INDIVIDUAL_GUEST_LIMIT;
-    const maxMonthlySize = user?.subscriptionStartDate?.length ? MONTHLY_PLUS_LIMIT : user ? MONTHLY_FREE_LIMIT : MONTHLY_GUEST_LIMIT;
+    const upload = await decodeUploadToken(data.token ?? "");
+    if (!upload) return NextResponse.json({ error: "Invalid upload token." }, { status: 401 });
 
-    const { searchParams } = new URL(request.url);
+    const exists = await checkAccessIDExists(upload.uploadid);
+    if (!exists) return NextResponse.json({ error: "Upload not found." }, { status: 404 });
 
-    const uploadid = searchParams.get("uploadid") ?? "";
-    const filename = searchParams.get("filename") ?? "";
-    const uploadSize = parseInt(searchParams.get("size") || "0");
+    const key = `uploads/${upload.uploadid}/${upload.title}`;
 
-    if (!uploadid.length) return NextResponse.json({ error: "Invalid upload ID." }, { status: 400 });
-    if (!filename.length) return NextResponse.json({ error: "Invalid filename." }, { status: 400 });
-    if (uploadSize > maxIndividualSize) return NextResponse.json({ error: "Invalid size." }, { status: 400 });
+    const uploaded = await checkFileExists(key);
+    if (uploaded) return NextResponse.json({ error: "This file has already been uploaded." }, { status: 409 });
 
-    const { size } = await getTotalUploadsThisMonth(user?.user_id ?? null, determineIP(request.headers));
-    if (size > maxMonthlySize) return NextResponse.json({ error: "You have reached your monthly upload size limit. Upgrade to Plus for more." }, { status: 413 });
-
-    const url = await getSignedURL(`uploads/${uploadid}/${filename}`, uploadSize);
+    const url = await getSignedURL(key, upload.size);
     return NextResponse.json({ url }, { status: 200 });
 }

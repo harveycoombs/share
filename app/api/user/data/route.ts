@@ -4,7 +4,7 @@ import AdmZip from "adm-zip";
 
 import { decodeJWT } from "@/lib/jwt";
 import { getUserDetails } from "@/lib/users";
-import { getUploadHistory } from "@/lib/uploads";
+import { getAllUploads } from "@/lib/uploads";
 import sendEmail, { getTemplate } from "@/lib/email";
 import { escapeHTML } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export async function GET(): Promise<NextResponse> {
     const zip = new AdmZip();
 
     const details = await getUserDetails(user.user_id);
-    const uploads = await getUploadHistory(user.user_id);
+    const uploads = await getAllUploads(user.user_id);
 
 	delete details.password;
 	delete details.totp_secret;

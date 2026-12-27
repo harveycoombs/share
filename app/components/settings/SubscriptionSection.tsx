@@ -38,12 +38,27 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
         }
 
         setSubscription(subscription);
+        setAutoRenew(!subscription?.cancel_at_period_end);
         setInvoices(invoices);
     }
 
     async function updateSubscription() {
         setUpdating(true);
 
+        const response = await fetch("/api/user/subscription", {
+            method: "PATCH",
+            body: JSON.stringify({ autoRenew })
+        });
+        const { error }: any = await response.json();
+
+        setUpdating(false);
+
+        if (!response.ok) {
+            onError(error);
+            return;
+        }
+
+        onSuccess("Subscription updated successfully.");
         getSubscription();
     }
 
@@ -84,7 +99,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
                             <strong className={`block font-semibold ${subscription ? "text-amber-400 text-shadow-lg text-shadow-amber-200 dark:text-shadow-amber-200/15" : "text-gray-800 dark:text-white"}`}>{subscription ? "Plus" : "Free"}</strong>
 
                             <p className="block text-sm font-medium">
-                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · Renews at ${formatMoney(subscription.items.data[0].plan.amount / 100)}/month` : "No active subscription"}
+                                {subscription ? `Subscribed on ${formatStripeDate(subscription.created)} · ${subscription.cancel_at_period_end ? `Ends on ${formatStripeDate(subscription.cancel_at)}` : `Renews at ${formatMoney(subscription.items.data[0].plan.amount / 100, undefined, subscription.items.data[0].plan.currency)}/month`}` : "No active subscription"}
                             </p>
                         </div>
 
@@ -127,7 +142,7 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
             </div>
 
             <div className="w-full flex gap-3">
-                <Button classes={subscription ? "w-1/3 max-sm:w-1/2" : "w-1/2"} loading={updating} onClick={updateSubscription}>Save<span className="max-sm:hidden"> Changes</span></Button>
+                <Button classes={subscription ? "w-1/3 max-sm:w-1/2" : "w-1/2"} loading={updating} disabled={!subscription} onClick={updateSubscription}>Save<span className="max-sm:hidden"> Changes</span></Button>
                 <Button variant="secondary" classes={subscription ? "w-1/3 max-sm:w-1/2" : "w-1/2"} onClick={onClose}>Close</Button>
                 {subscription && <Button variant="destructive" classes="w-1/3 max-sm:hidden" loading={cancelling} onClick={cancelSubscription}>Cancel Subscription</Button>}
             </div>
@@ -138,16 +153,16 @@ export default function SubscriptionSection({ onClose, onError, onWarning, onSuc
 }
 
 function Invoice({ url, amount, created, currency, status }: any) {
-    return (
-        <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">
-            <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97 dark:group-hover:bg-gray-800 dark:group-active:bg-gray-700">
-                <div>
-                    <strong className="block text-gray-800 font-semibold dark:text-white">{formatMoney(amount / 100)}</strong>
-                    <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
-                </div>
+    const details = (
+        <Panel classes="flex justify-between items-center duration-150 group-hover:bg-gray-50 group-active:bg-gray-100 group-active:scale-97 dark:group-hover:bg-gray-800 dark:group-active:bg-gray-700">
+            <div>
+                <strong className="block text-gray-800 font-semibold dark:text-white">{formatMoney(amount / 100, undefined, currency)}</strong>
+                <p className="block text-sm font-medium">{formatStripeDate(created)}</p>
+            </div>
 
-                <Pill text={status} color={(status === "paid") ? "green" : "gray"} />
-            </Panel>
-        </Link>
+            <Pill text={status} color={(status === "paid") ? "green" : "gray"} />
+        </Panel>
     );
+
+    return url?.length ? <Link href={url} target="_blank" rel="noopener noreferrer" className="block w-full group">{details}</Link> : details;
 }

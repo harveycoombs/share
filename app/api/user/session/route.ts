@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { decodeJWT } from "@/lib/jwt";
 import { getUserByEmailAddress, verifyCredentials, updateUserStripeCustomerID } from "@/lib/users";
 import { encodeJWT } from "@/lib/jwt";
-import { getFileMetadata } from "@/lib/storage";
+import { getAvatarURL } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
 import { determineIP, geolocateIP } from "@/lib/utils";
@@ -45,15 +45,15 @@ export async function POST(request: Request): Promise<NextResponse> {
             return response;
         }
 
-        try {
-            const metadata = await getFileMetadata(`avatars/${user.user_id}`);
-            user.avatar = metadata ? `https://uploads.share.surf/avatars/${user.user_id}` : "/images/default.jpg";
-        } catch {
-            user.avatar = null;
-        }
+        const [avatar, customerid, subscriptions] = await Promise.all([
+            getAvatarURL(user.user_id),
+            user.stripe_customer_id || createCustomer(user.email_address, user.name, user.user_id),
+            getSubscriptions(user.stripe_customer_id, { status: "active" })
+        ]);
+
+        user.avatar = avatar;
 
         if (!user.stripe_customer_id?.length) {
-            const customerid = await createCustomer(user.email_address, user.name, user.user_id);
             const updated = await updateUserStripeCustomerID(user.user_id, customerid);
             
             if (updated) {
@@ -61,7 +61,6 @@ export async function POST(request: Request): Promise<NextResponse> {
             }
         }
 
-        const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
         const subscription = subscriptions.length ? subscriptions[0] : null;
 
         const ip = determineIP(request.headers);

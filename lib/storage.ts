@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand, CopyObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, DeleteObjectCommand, DeleteObjectsCommand, HeadObjectCommand, CopyObjectCommand, ListObjectsV2Command, CreateMultipartUploadCommand, UploadPartCommand, ListPartsCommand, CompleteMultipartUploadCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import mime from "mime";
 
@@ -28,10 +28,53 @@ export async function getSignedURL(key: string, size: number): Promise<string> {
           Bucket: bucket(),
           Key: key,
           ContentType: mime.getType(key) || "application/octet-stream",
-          //ContentLength: size
+          ContentLength: size
      });
 
      return await getSignedUrl(client(), command, { expiresIn: 120 });
+}
+
+export async function createMultipartUpload(key: string): Promise<string> {
+     const { UploadId } = await client().send(new CreateMultipartUploadCommand({
+          Bucket: bucket(),
+          Key: key,
+          ContentType: mime.getType(key) || "application/octet-stream"
+     }));
+
+     return UploadId ?? "";
+}
+
+export async function getSignedPartURL(key: string, multipartid: string, part: number): Promise<string> {
+     const command = new UploadPartCommand({
+          Bucket: bucket(),
+          Key: key,
+          UploadId: multipartid,
+          PartNumber: part
+     });
+
+     return await getSignedUrl(client(), command, { expiresIn: 120 });
+}
+
+export async function completeMultipartUpload(key: string, multipartid: string, size: number): Promise<boolean> {
+     const { Parts } = await client().send(new ListPartsCommand({
+          Bucket: bucket(),
+          Key: key,
+          UploadId: multipartid
+     }));
+
+     const parts = Parts ?? [];
+     const uploadedSize = parts.reduce((total, part) => total + (part.Size ?? 0), 0);
+
+     if (uploadedSize !== size) return false;
+
+     await client().send(new CompleteMultipartUploadCommand({
+          Bucket: bucket(),
+          Key: key,
+          UploadId: multipartid,
+          MultipartUpload: { Parts: parts.map(({ PartNumber, ETag }) => ({ PartNumber, ETag })) }
+     }));
+
+     return true;
 }
 
 export async function uploadFile(body: ArrayBuffer | Uint8Array | Blob, destination: string) {
@@ -67,6 +110,25 @@ export async function getFileMetadata(key: string) {
      }));
 }
 
+export async function checkFileExists(key: string): Promise<boolean> {
+     try {
+          await getFileMetadata(key);
+          return true;
+     } catch (ex: any) {
+          if (ex.$metadata?.httpStatusCode === 404) return false;
+          throw ex;
+     }
+}
+
+export async function getAvatarURL(userid: string): Promise<string|null> {
+     try {
+          const metadata = await getFileMetadata(`avatars/${userid}`);
+          return metadata ? `https://uploads.share.surf/avatars/${userid}` : "/images/default.jpg";
+     } catch {
+          return null;
+     }
+}
+
 export async function deleteFolder(prefix: string) {
      let token: string | undefined;
 
@@ -77,8 +139,15 @@ export async function deleteFolder(prefix: string) {
                ContinuationToken: token
           }));
 
-          for (const object of page.Contents ?? []) {
-               if (object.Key) await deleteFile(object.Key);
+          const objects = (page.Contents ?? []).map(({ Key }) => ({ Key }));
+
+          if (objects.length) {
+               const { Errors } = await client().send(new DeleteObjectsCommand({
+                    Bucket: bucket(),
+                    Delete: { Objects: objects, Quiet: true }
+               }));
+
+               if (Errors?.length) throw new Error(Errors[0].Message ?? "Unable to delete files.");
           }
 
           token = page.IsTruncated ? page.NextContinuationToken : undefined;

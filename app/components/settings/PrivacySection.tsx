@@ -17,6 +17,7 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
 
     const [QRCode, setQRCode] = useState<string>("");
     const [TOTPSecret, setTOTPSecret] = useState<string>("");
+    const [TOTPCode, setTOTPCode] = useState<string>("");
 
     const [oldPassword, setOldPassword] = useState<string>("");
     const [newPassword, setNewPassword] = useState<string>("");
@@ -99,19 +100,59 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
         setUpdatingTOTP(true);
 
         const response = await fetch("/api/totp", { method: "POST" });
-        const { qr, secret }: any = await response.json();
+        const { qr, secret, error }: any = await response.json();
 
         setUpdatingTOTP(false);
+
+        if (!response.ok) {
+            onError(error);
+            return;
+        }
 
         setQRCode(qr);
         setTOTPSecret(secret);
     }
 
+    async function confirmTOTP() {
+        onError("");
+        setUpdatingTOTP(true);
+
+        const response = await fetch("/api/totp", {
+            method: "PATCH",
+            body: JSON.stringify({ secret: TOTPSecret, code: TOTPCode })
+        });
+        const { success, error }: any = await response.json();
+
+        setUpdatingTOTP(false);
+
+        if (!response.ok || !success) {
+            onError(error || "Unable to enable multi-factor authentication. Please try again later.");
+            return;
+        }
+
+        setQRCode("");
+        setTOTPSecret("");
+        setTOTPCode("");
+        setHasTOTP(true);
+
+        onSuccess("Multi-factor authentication has been enabled.");
+    }
+
     async function disableTOTP() {
         setUpdatingTOTP(true);
-        await fetch("/api/totp", { method: "DELETE" });
+
+        const response = await fetch("/api/totp", { method: "DELETE" });
+        const { disabled, error }: any = await response.json();
+
         setUpdatingTOTP(false);
+
+        if (!response.ok || !disabled) {
+            onError(error || "Unable to remove multi-factor authentication. Please try again later.");
+            return;
+        }
+
         setQRCode("");
+        setHasTOTP(false);
     }
 
     async function requestData() {
@@ -165,6 +206,8 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
                                 <Panel>
                                     <Image src={QRCode} alt="QR Code" width={160} height={160} className="block w-full aspect-square select-none cursor-pointer" draggable={false} />
                                     <Field defaultValue={TOTPSecret} readOnly={true} classes="block w-full" />
+                                    <Field classes="block w-full mt-2" placeholder="Authentication code" autoComplete="one-time-code" maxLength={6} value={TOTPCode} onChange={(e: any) => setTOTPCode(e.target.value.trim())} />
+                                    <Button classes="block w-full mt-2" loading={updatingTOTP} disabled={TOTPCode.length < 6} onClick={confirmTOTP}>Verify</Button>
                                 </Panel>
                             ) : hasTOTP ? <Button classes="block w-full" variant="destructive" loading={updatingTOTP} onClick={disableTOTP}>Remove TOTP</Button> : <Button classes="block w-full" loading={updatingTOTP} onClick={enableTOTP}>Add TOTP</Button>}
                         </FieldContainer>

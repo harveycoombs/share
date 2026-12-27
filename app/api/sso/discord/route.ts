@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import fetch from "node-fetch";
 
 import { createUser, emailExists, getUserByEmailAddress, getUserDiscordIDFromEmail } from "@/lib/users";
 import { encodeJWT } from "@/lib/jwt";
@@ -53,6 +52,19 @@ export async function GET(request: NextRequest) {
 
             if (existingid == user.id) {
                 const shareUser = await getUserByEmailAddress(user.email);
+
+                if (shareUser.totp_secret?.length) {
+                    const mfaResponse = NextResponse.redirect("https://share.surf/mfa");
+                    const signedEmail = await encodeJWT({ email: shareUser.email_address });
+
+                    mfaResponse.cookies.set("email", signedEmail, {
+                        httpOnly: true,
+                        secure: true,
+                        maxAge: 3600
+                    });
+
+                    return mfaResponse;
+                }
 
                 delete shareUser.totp_secret;
 

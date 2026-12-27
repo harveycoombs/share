@@ -20,3 +20,15 @@ export async function decodeJWT(token: string): Promise<any> {
 		});
 	});
 }
+
+export async function encodeUploadToken(uploadid: string, title: string, size: number): Promise<string> {
+    return jwt.sign({ uploadid, title, size }, `${process.env.JWT_SECRET!}:upload`, { expiresIn: "1d" });
+}
+
+export async function decodeUploadToken(token: string): Promise<any> {
+    try {
+        return jwt.verify(token, `${process.env.JWT_SECRET!}:upload`);
+    } catch {
+        return null;
+    }
+}

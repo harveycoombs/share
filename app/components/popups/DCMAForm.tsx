@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
@@ -16,6 +16,8 @@ interface Properties {
 }
 
 export default function DCMAForm({ onClose }: Properties) {
+    const captchaRef = useRef<any>(null);
+
     const [name, setName] = useState<string>("");
     const [email, setEmail] = useState<string>("");
     const [description, setDescription] = useState<string>("");
@@ -27,12 +29,12 @@ export default function DCMAForm({ onClose }: Properties) {
     const [countdown, setCountdown] = useState<number>(5);
 
     async function submit() {
-        if (!name.length || !email.length || !description.length || !captchaToken.length) {
+        if (!name.length || !email.length || !organisation.length || !description.length || !captchaToken.length) {
             setSuccess(false);
             return;
         }
 
-        setSuccess(false);
+        setSuccess(null);
         setLoading(true);
 
         const response = await fetch("/api/dmca", {
@@ -46,6 +48,8 @@ export default function DCMAForm({ onClose }: Properties) {
 
         if (!response.ok || !json.success) {
             setSuccess(false);
+            setCaptchaToken("");
+            captchaRef.current?.resetCaptcha();
             return;
         }
 
@@ -53,17 +57,19 @@ export default function DCMAForm({ onClose }: Properties) {
     }
 
     useEffect(() => {
-        if (success) {
-            const interval = setInterval(() => {
-                const newCountdown = countdown - 1;
-                setCountdown(newCountdown);
+        if (!success) return;
 
-                if (newCountdown <= 0) {
-                    clearInterval(interval);
-                    onClose();
-                }
-            }, 1000);
-        }
+        const interval = setInterval(() => {
+            const newCountdown = countdown - 1;
+            setCountdown(newCountdown);
+
+            if (newCountdown <= 0) {
+                clearInterval(interval);
+                onClose();
+            }
+        }, 1000);
+
+        return () => clearInterval(interval);
     }, [success, countdown]);
 
     return (
@@ -85,6 +91,7 @@ export default function DCMAForm({ onClose }: Properties) {
 
                 <div className="mt-5 mb-4.5 w-fit relative left-1/2 -translate-x-1/2 max-xs:scale-83">
                     <HCaptcha
+                        ref={captchaRef}
                         sitekey="5f2e9f82-e8bc-408a-b690-9e249948338c"
                         onVerify={(token: string, _: any) => setCaptchaToken(token)}
                     />

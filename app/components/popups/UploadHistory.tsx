@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -23,20 +23,46 @@ export default function UploadHistory({ onClose }: Properties) {
     const [feedback, setFeedback] = useState<string>("");
 
     const [search, setSearch] = useState<string>("");
+    const [page, setPage] = useState<number>(0);
+    const [more, setMore] = useState<boolean>(false);
+    const [loadingMore, setLoadingMore] = useState<boolean>(false);
+
+    const latestRequest = useRef<number>(0);
 
     useEffect(() => {
-        getUploadHistory();
+        const timeout = setTimeout(getUploadHistory, search.length ? 300 : 0);
+
+        return () => {
+            clearTimeout(timeout);
+            latestRequest.current++;
+        };
     }, [search]);
 
     async function getUploadHistory() {
         setLoading(true);
+        await loadPage(0);
+    }
+
+    async function loadMore() {
+        setLoadingMore(true);
+        await loadPage(page + 1);
+    }
+
+    async function loadPage(target: number) {
+        const current = ++latestRequest.current;
+
         setError("");
 
-        const response = await fetch(`/api/uploads?search=${search}`);
+        const response = await fetch(`/api/uploads?search=${encodeURIComponent(search)}&page=${target}`);
         const json: any = await response.json();
 
-        setUploads(json.uploads ?? []);
+        if (current !== latestRequest.current) return;
+
+        setUploads(target ? [...uploads, ...(json.uploads ?? [])] : json.uploads ?? []);
+        setMore(json.more ?? false);
+        setPage(target);
         setLoading(false);
+        setLoadingMore(false);
 
         if (response.ok) return;
 
@@ -68,6 +94,7 @@ export default function UploadHistory({ onClose }: Properties) {
         }
 
         setSelectedUploads([]);
+        getUploadHistory();
     }
 
     return (
@@ -121,7 +148,9 @@ export default function UploadHistory({ onClose }: Properties) {
                         bulkSelect={selecting} 
                         onSelect={updateSelection} 
                     />
-                ))}</div>
+                ))}
+                    {more && <Button variant="secondary" classes="block w-full mt-3" loading={loadingMore} onClick={loadMore}>Load More</Button>}
+                </div>
                 : <div className="w-full h-full pb-16 grid place-items-center select-none text-gray-400">You haven't uploaded anything yet</div>
             }</div>
         </Popup>
@@ -246,7 +275,7 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
             <motion.div 
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.05 }}
+                transition={{ duration: 0.3, ease: "easeOut", delay: Math.min(index, 10) * 0.05 }}
                 className={`w-full p-1.5 rounded border border-gray-300 flex justify-between items-center gap-3 cursor-pointer relative overflow-hidden duration-150 ${index ? "mt-3" : ""} dark:border-neutral-700`}
                 //onClick={openUpload}
             >
@@ -270,7 +299,7 @@ function Upload({ index, uploadID, accessID, title, contentType, files, size, up
                                    />
                               ) : <div className="font-semibold text-gray-800 dark:text-white max-sm:truncate">{uploadTitle.length > 22 ? uploadTitle.slice(0, 22) + "..." : uploadTitle}</div>}
 
-                            <div className={`ml-1 cursor-pointer duration-150`} title="Edit Name" onClick={() => setEditing(!editing)}>
+                            <div className={`ml-1 cursor-pointer duration-150`} title="Edit Name" onMouseDown={(e: any) => e.preventDefault()} onClick={() => setEditing(!editing)}>
                                 {editLoading ? <FontAwesomeIcon icon={faCircleNotch} className="animate-spin opacity-65" /> : editing ? <FontAwesomeIcon icon={faCheck} /> : <FontAwesomeIcon icon={faPenToSquare} />}
                             </div>
                         </strong>

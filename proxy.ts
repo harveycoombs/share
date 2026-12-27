@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { verifyUploadPassword, incrementUploadViews, checkPasswordIsSet, getUploadTitle, deleteUploadFromAccessID, checkUploadIsExpired } from "@/lib/uploads";
+import { getUploadDetails, incrementUploadViews, deleteUploadFromAccessID } from "@/lib/uploads";
 import { decodeJWT, encodeJWT } from "@/lib/jwt";
 import { getUserUpdatedDate, getSessionUser } from "@/lib/users";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { getFileMetadata, deleteFolder } from "@/lib/storage";
+import { verify } from "@/lib/passwords";
 
-const RESERVED_PATHS = ["/api/", "/signin", "/signup", "/protected", "/recover", "/mfa", "/plus", "/checkout", "/verify"];
+const RESERVED_PATHS = ["/api", "/signin", "/signup", "/protected", "/recover", "/mfa", "/plus", "/checkout", "/verify"];
 
 const TOKEN_COOKIE_OPTIONS = {
 	httpOnly: true,
@@ -72,7 +73,7 @@ async function nextWithFreshToken(request: NextRequest) {
 export async function proxy(request: NextRequest) {
 	const { pathname } = request.nextUrl;
 
-	const isAppRoute = pathname === "/" || RESERVED_PATHS.some(rp => pathname === "/" || pathname.startsWith(rp + "/"));
+	const isAppRoute = pathname === "/" || RESERVED_PATHS.some(rp => pathname === rp || pathname.startsWith(rp + "/"));
 
 	if (isAppRoute) {
 		if (pathname.startsWith("/api/")) return NextResponse.next();
@@ -84,24 +85,24 @@ export async function proxy(request: NextRequest) {
 	const id = pathname.slice(1);
 	const password = request.headers.get("Share-Upload-Password");
 
-    const expired = await checkUploadIsExpired(id);
+	const upload = await getUploadDetails(id);
+	if (!upload) return NextResponse.next();
 
-    if (expired) {
-        await deleteFolder(`uploads/${id}/`);
-        await deleteUploadFromAccessID(id);
-    }
+	if (upload.expires_at && upload.expires_at < Date.now()) {
+		await deleteFolder(`uploads/${id}/`);
+		await deleteUploadFromAccessID(id);
 
-	const passwordSet = await checkPasswordIsSet(id);
+		return NextResponse.next();
+	}
 
-	if (!password && passwordSet) return NextResponse.redirect(`https://share.surf/protected/${id}`);
+	if (!password && upload.password?.length) return NextResponse.redirect(`https://share.surf/protected/${id}`);
 
-	const valid = await verifyUploadPassword(id, password ?? "");
+	const valid = !upload.password?.length || await verify(password ?? "", upload.password);
 	if (!valid) return NextResponse.json({ error: "Invalid password." }, { status: 401 });
 
     await incrementUploadViews(id);
 
-	const title = await getUploadTitle(id);
-	return NextResponse.redirect(`https://uploads.share.surf/uploads/${id}/${encodeURIComponent(title)}`);
+	return NextResponse.redirect(`https://uploads.share.surf/uploads/${id}/${encodeURIComponent(upload.title ?? "")}`);
 }
 
 export const config = {

@@ -6,7 +6,7 @@ import qrcode from "qrcode";
 import { decodeJWT } from "@/lib/jwt";
 import { getUserByEmailAddress, updateUserTOTPSettings, getUserTOTPSecret, updateUserStripeCustomerID } from "@/lib/users";
 import { encodeJWT } from "@/lib/jwt";
-import { getFileMetadata } from "@/lib/storage";
+import { getAvatarURL } from "@/lib/storage";
 import { getSubscriptions } from "@/lib/stripe/subscriptions";
 import { createCustomer } from "@/lib/stripe/customers";
 import { geolocateIP, determineIP } from "@/lib/utils";
@@ -35,19 +35,19 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     const user = await getUserByEmailAddress(decoded.email ?? "");
 
-    try {
-        const metadata = await getFileMetadata(`avatars/${user.user_id}`);
-        user.avatar = metadata ? `https://uploads.share.surf/avatars/${user.user_id}` : "/images/default.jpg";
-    } catch {
-        user.avatar = null;
-    }
+    const [avatar, customerid, subscriptions] = await Promise.all([
+        getAvatarURL(user.user_id),
+        user.stripe_customer_id || createCustomer(user.email_address, user.name, user.user_id),
+        getSubscriptions(user.stripe_customer_id, { status: "active" })
+    ]);
+
+    user.avatar = avatar;
 
     if (!user.stripe_customer_id?.length) {
-        user.stripe_customer_id = await createCustomer(user.email_address, user.name, user.user_id);
+        user.stripe_customer_id = customerid;
         await updateUserStripeCustomerID(user.user_id, user.stripe_customer_id);
     }
 
-    const subscriptions = await getSubscriptions(user.stripe_customer_id, { status: "active" });
     const subscription = subscriptions.length ? subscriptions[0] : null;
 
     const ip = determineIP(request.headers);
@@ -82,6 +82,26 @@ export async function POST(): Promise<NextResponse> {
     const otpauth = authenticator.keyuri(user.email_address, "Share.surf", secret);
     const qr = await qrcode.toDataURL(otpauth);
 
+    return NextResponse.json({ qr, secret });
+}
+
+export async function PATCH(request: Request): Promise<NextResponse> {
+    const cookieJar = await cookies();
+    const token = cookieJar.get("token")?.value;
+    const user = await decodeJWT(token ?? "");
+
+    if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
+
+    const data: any = await request.json();
+
+    const secret = data.secret ?? "";
+    const code = data.code ?? "";
+
+    if (!secret.length || !code.length) return NextResponse.json({ error: "One or more fields were not provided." }, { status: 400 });
+
+    const valid = authenticator.verify({ token: code, secret });
+    if (!valid) return NextResponse.json({ error: "Invalid code. Please check and try again." }, { status: 400 });
+
     const updated = await updateUserTOTPSettings(user.user_id, secret);
 
     if (updated) {
@@ -97,7 +117,7 @@ export async function POST(): Promise<NextResponse> {
         }
     }
 
-    return NextResponse.json({ qr, secret });
+    return NextResponse.json({ success: updated }, { status: 200 });
 }
 
 export async function DELETE(): Promise<NextResponse> {

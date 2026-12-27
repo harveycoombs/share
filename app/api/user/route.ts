@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { createUser, updateUserStatus, emailExists, getUserDetails, updateUser, checkUserPasswordUsage, UserStatus, updateUserAuthCode } from "@/lib/users";
 import { normaliseEmail, checkEmailFormatIsValid, checkEmailDomainIsProhibited, escapeHTML } from "@/lib/utils";
 import { insertNotificationPreferences, getNotificationPreferences } from "@/lib/notifications";
-import { deleteUpload, getUploadHistory } from "@/lib/uploads";
+import { deleteUpload, getAllUploads } from "@/lib/uploads";
 import { deleteFolder } from "@/lib/storage";
 import sendEmail, { getTemplate } from "@/lib/email";
 import { verifyCaptcha } from "@/lib/captcha";
@@ -137,7 +137,7 @@ export async function DELETE(): Promise<NextResponse> {
     const response = NextResponse.json({ deleted }, { status: 200 });
 
     if (deleted) {
-        const uploads = await getUploadHistory(user.user_id);
+        const uploads = await getAllUploads(user.user_id);
 
         for (const upload of uploads) {
             await deleteFolder(`uploads/${upload.access_id}/`).catch((ex: any) => console.error(ex.message));

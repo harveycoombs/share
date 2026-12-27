@@ -17,7 +17,7 @@ import Menu from "@/app/components/common/Menu";
 import AccountPrompt from "@/app/components/popups/AccountPrompt";
 import { formatTime, formatBytes } from "@/lib/utils";
 import { UserContext } from "./context/UserContext";
-import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT } from "@/lib/constants";
+import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT, ZIP_LIMIT, MULTIPART_THRESHOLD, MULTIPART_PART_SIZE } from "@/lib/constants";
 
 export default function Home() {
     const user = useContext(UserContext);
@@ -51,9 +51,12 @@ export default function Home() {
         const maxSize = user?.subscriptionStartDate?.length ? INDIVIDUAL_PLUS_LIMIT : user ? INDIVIDUAL_FREE_LIMIT : INDIVIDUAL_GUEST_LIMIT;
 
         if (size > maxSize) {
-            setError(`Upload is too large, it must be ${formatBytes(maxSize, true)} or below, in total.`);
-            setInserting(false);
-            setUploading(false);
+            handleFailure(`Upload is too large, it must be ${formatBytes(maxSize, true)} or below, in total.`);
+            return;
+        }
+
+        if (files.length > 1 && size > ZIP_LIMIT) {
+            handleFailure(`Multiple files must be ${formatBytes(ZIP_LIMIT, true)} or below, in total. Larger files can be uploaded individually.`);
             return;
         }
 
@@ -63,65 +66,29 @@ export default function Home() {
         const contentType = (files.length > 1) ? "application/zip" : files[0]?.type || "application/octet-stream";
 
         (async () => {
-            const uploadid = await insertUpload(title, contentType, captchaToken);
+            let uploadToken = "";
 
-            if (!uploadid.length) return;
-
-            const url = await getUploadURL(uploadid, title, size);
-
-            if (!url.length) return;
-    
+            setError("");
             setUploading(true);
 
-            const request = new XMLHttpRequest();
+            try {
+                const file = (files.length > 1) ? await zipFiles(files, title, contentType) : files[0];
+                const { accessid, token } = await insertUpload(title, contentType, file.size, files.length, captchaToken);
 
-            request.open("PUT", url, true);
-            request.setRequestHeader("Content-Type", contentType);
+                uploadToken = token;
 
-            let file;
-
-            if (files.length > 1) {
-                const zip = new JSZip();
-
-                for (const file of files) zip.file(file.webkitRelativePath || file.name, await file.arrayBuffer());
-                const content = await zip.generateAsync({ type: "blob" });
-
-                file = new File([content], title, { type: contentType });
-            } else {
-                file = files[0];
-            }
-
-            request.upload.addEventListener("progress", (e: ProgressEvent) => {
-                if (!e.lengthComputable) return;
-                setProgress((e.loaded / e.total) * 100);
-            });
-    
-            request.addEventListener("readystatechange", (e: any) => {
-                if (e.target.readyState != 4) return;
-    
-                setUploading(false);
-    
-                const end = Date.now();
-                setUploadTime(formatTime(end - start));
-    
-                switch (e.target.status) {
-                    case 200:
-                    case 201:
-                        setID(uploadid);
-                        break;
-                    case 413:
-                        setError("File is too large");
-                        break;
-                    case 408:
-                        setError("Server timed out");
-                        break;
-                    default:
-                        setError("Something went wrong");
-                        break;
+                if (file.size > MULTIPART_THRESHOLD) {
+                    await uploadParts(file, token);
+                } else {
+                    await sendFile(await getUploadURL(token), file, 0, file.size, contentType);
                 }
-            });
 
-            request.send(file);
+                setUploading(false);
+                setUploadTime(formatTime(Date.now() - start));
+                setID(accessid);
+            } catch (ex: any) {
+                handleFailure(ex.message, uploadToken);
+            }
         })();
     }, [files, captchaToken]);
 
@@ -132,43 +99,132 @@ export default function Home() {
 
     useEffect(() => setPassword(""), [passwordFieldIsVisible]);
     
-    async function insertUpload(title: string, contentType: string, captcha: string): Promise<string> {
-        if (!files?.length) return "";
+    async function handleFailure(message: string, token: string = "") {
+        setError(message || "Something went wrong");
+        setInserting(false);
+        setSigning(false);
+        setUploading(false);
+        setProgress(0);
+        setFiles(null);
+        setCaptchaToken("");
 
+        if (uploader.current) {
+            uploader.current.value = "";
+        }
+
+        if (!token.length) return;
+
+        try {
+            await fetch("/api/uploads", {
+                method: "DELETE",
+                body: JSON.stringify({ token })
+            });
+        } catch (ex: any) {
+            console.error(ex);
+        }
+    }
+
+    async function zipFiles(files: FileList, title: string, contentType: string): Promise<File> {
+        const zip = new JSZip();
+
+        for (const file of files) zip.file(file.webkitRelativePath || file.name, await file.arrayBuffer());
+        const content = await zip.generateAsync({ type: "blob" });
+
+        return new File([content], title, { type: contentType });
+    }
+
+    async function insertUpload(title: string, contentType: string, size: number, total: number, captcha: string): Promise<{ accessid: string, token: string }> {
         setInserting(true);
-
-        const size = Array.from(files).reduce((total: number, file: File) => total + file.size, 0);
 
         const response = await fetch("/api/uploads", {
             method: "POST",
-            body: JSON.stringify({ title, size, contentType, password, total: files.length, captchaToken: captcha, expiration: customExpiration || expiration }),
+            body: JSON.stringify({ title, size, contentType, password, total, captchaToken: captcha, expiration: customExpiration || expiration }),
         });
-        const { accessid, error }: any = await response.json();
+        const { accessid, token, error }: any = await response.json();
 
         setInserting(false);
 
-        if (!response.ok) {
-            setError(error || "An internal server error occurred");
-            return "";
-        }
+        if (!response.ok) throw new Error(error || "An internal server error occurred");
 
-        return accessid ?? "";
+        return { accessid, token };
     }
 
-    async function getUploadURL(uploadid: string, filename: string, size: number) {
+    async function getUploadURL(token: string): Promise<string> {
         setSigning(true);
 
-        const response = await fetch(`/api/uploads/url?uploadid=${uploadid}&filename=${encodeURIComponent(filename)}&size=${size}`);
+        const response = await fetch("/api/uploads/url", {
+            method: "POST",
+            body: JSON.stringify({ token })
+        });
         const { url, error }: any = await response.json();
 
         setSigning(false);
 
-        if (!response.ok) {
-            setError(error || "An internal server error occurred");
-            return "";
+        if (!response.ok) throw new Error(error || "An internal server error occurred");
+
+        return url;
+    }
+
+    async function requestMultipart(method: string, body: any): Promise<any> {
+        const response = await fetch("/api/uploads/multipart", {
+            method,
+            body: JSON.stringify(body)
+        });
+        const json: any = await response.json();
+
+        if (!response.ok) throw new Error(json.error || "An internal server error occurred");
+
+        return json;
+    }
+
+    async function uploadParts(file: File, token: string): Promise<void> {
+        const { multipartid } = await requestMultipart("POST", { token });
+        const total = Math.ceil(file.size / MULTIPART_PART_SIZE);
+
+        for (let part = 1; part <= total; part++) {
+            const offset = (part - 1) * MULTIPART_PART_SIZE;
+            const { url } = await requestMultipart("POST", { token, multipartid, part });
+
+            await sendFile(url, file.slice(offset, offset + MULTIPART_PART_SIZE), offset, file.size);
         }
 
-        return url ?? "";
+        await requestMultipart("PATCH", { token, multipartid });
+    }
+
+    function sendFile(url: string, body: Blob, offset: number, total: number, contentType: string = ""): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const request = new XMLHttpRequest();
+
+            request.open("PUT", url, true);
+            if (contentType.length) request.setRequestHeader("Content-Type", contentType);
+
+            request.upload.addEventListener("progress", (e: ProgressEvent) => {
+                if (!e.lengthComputable) return;
+                setProgress(((offset + e.loaded) / total) * 100);
+            });
+
+            request.addEventListener("readystatechange", (e: any) => {
+                if (e.target.readyState != 4) return;
+
+                switch (e.target.status) {
+                    case 200:
+                    case 201:
+                        resolve();
+                        break;
+                    case 413:
+                        reject(new Error("File is too large"));
+                        break;
+                    case 408:
+                        reject(new Error("Server timed out"));
+                        break;
+                    default:
+                        reject(new Error("Something went wrong"));
+                        break;
+                }
+            });
+
+            request.send(body);
+        });
     }
 
     const resetUploader = useCallback(() => {

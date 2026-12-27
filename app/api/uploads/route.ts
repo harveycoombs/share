@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, getUserUpload, getTotalUploadsThisMonth } from "@/lib/uploads";
-import { decodeJWT } from "@/lib/jwt";
+import { insertUploadHistory, getUploadHistory, renameUpload, deleteUpload, deleteUploadFromAccessID, getUserUpload, getTotalUploadsThisMonth } from "@/lib/uploads";
+import { decodeJWT, encodeUploadToken, decodeUploadToken } from "@/lib/jwt";
 import { deleteFolder, moveFile } from "@/lib/storage";
 import { verifyCaptcha } from "@/lib/captcha";
 import { determineIP } from "@/lib/utils";
-import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT, MONTHLY_PLUS_LIMIT, MONTHLY_FREE_LIMIT, MONTHLY_GUEST_LIMIT } from "@/lib/constants";
+import { INDIVIDUAL_PLUS_LIMIT, INDIVIDUAL_FREE_LIMIT, INDIVIDUAL_GUEST_LIMIT, MONTHLY_PLUS_LIMIT, MONTHLY_FREE_LIMIT, MONTHLY_GUEST_LIMIT, EXPIRATION_PLUS_LIMIT, EXPIRATION_FREE_LIMIT, UPLOADS_PAGE_SIZE } from "@/lib/constants";
 
 export const maxRequestBodySize = "4gb";
 
@@ -17,10 +17,14 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
-    const search = new URL(request.url).searchParams.get("search") ?? "";
-    const uploads = await getUploadHistory(user.user_id, search);
+    const { searchParams } = new URL(request.url);
 
-    return NextResponse.json({ uploads }, { status: 200 }); 
+    const search = searchParams.get("search") ?? "";
+    const page = Math.max(parseInt(searchParams.get("page") || "0") || 0, 0);
+
+    const uploads = await getUploadHistory(user.user_id, search, page);
+
+    return NextResponse.json({ uploads, more: uploads.length === UPLOADS_PAGE_SIZE }, { status: 200 });
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -48,6 +52,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     const password = data.password ?? "";
     const captchaToken = data.captchaToken ?? "";
     const expiration = parseInt(data.expiration || "86400");
+    const maxExpiration = user?.subscriptionStartDate?.length ? EXPIRATION_PLUS_LIMIT : EXPIRATION_FREE_LIMIT;
+
+    if (!title.length) return NextResponse.json({ error: "Invalid upload name." }, { status: 400 });
+    if (password.length && !user?.subscriptionStartDate?.length) return NextResponse.json({ error: "Upgrade to Plus to password protect your uploads." }, { status: 403 });
+    if (!expiration || expiration < 1 || expiration > maxExpiration) return NextResponse.json({ error: `Uploads must expire within ${maxExpiration / 86400} day(s).` }, { status: 400 });
 
     if (!user) {
         const validCaptcha = await verifyCaptcha(captchaToken);
@@ -57,7 +66,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     const ip = determineIP(request.headers);
 
     const accessid = await insertUploadHistory(user?.user_id ?? null, title, ip, total, individualSize, password, contentType, expiration);
-    return NextResponse.json({ accessid }, { status: 200 });
+    if (!accessid.length) return NextResponse.json({ error: "Unable to create upload." }, { status: 500 });
+
+    const uploadToken = await encodeUploadToken(accessid, title, individualSize);
+    return NextResponse.json({ accessid, token: uploadToken }, { status: 200 });
 }
 
 export async function PATCH(request: Request): Promise<NextResponse> {
@@ -89,13 +101,29 @@ export async function PATCH(request: Request): Promise<NextResponse> {
 }
 
 export async function DELETE(request: Request): Promise<NextResponse> {
+    const data:any = await request.json();
+
+    if (data.token?.length) {
+        const upload = await decodeUploadToken(data.token);
+        if (!upload) return NextResponse.json({ error: "Invalid upload token." }, { status: 401 });
+
+        try {
+            await deleteFolder(`uploads/${upload.uploadid}/`);
+        } catch (ex: any) {
+            console.error(`Unable to delete files for ${upload.uploadid}: `, ex.message);
+            return NextResponse.json({ success: false }, { status: 500 });
+        }
+
+        const success = await deleteUploadFromAccessID(upload.uploadid);
+        return NextResponse.json({ success }, { status: 200 });
+    }
+
     const cookieJar = await cookies();
     const token = cookieJar.get("token")?.value;
     const user = await decodeJWT(token ?? "");
 
     if (!user) return NextResponse.json({ error: "Invalid session." }, { status: 401 });
 
-    const data:any = await request.json();
     const uploadids: string[] = data.uploadid ? [data.uploadid] : JSON.parse(data.uploads || "[]");
 
     if (!uploadids.length) return NextResponse.json({ error: "Invalid upload ID(s)." }, { status: 400 });
