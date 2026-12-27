@@ -10,7 +10,7 @@ import Notice from "@/app/components/common/Notice";
 export default function RecoveryForm({ initialEmail = "" }: { initialEmail?: string }) {
     const captchaRef = useRef<any>(null);
 
-    const [email, setEmail] = useState<string>("");
+    const [email, setEmail] = useState<string>(initialEmail);
     const [code, setCode] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const [captchaToken, setCaptchaToken] = useState<string>("");

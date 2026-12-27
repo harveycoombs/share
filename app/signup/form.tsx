@@ -15,7 +15,7 @@ export default function RegistrationForm({ initialEmail = "" }: { initialEmail?:
     const [proceed, setProceed] = useState<boolean>(false);
     
     const [name, setName] = useState<string>("");
-    const [email, setEmail] = useState<string>("");
+    const [email, setEmail] = useState<string>(initialEmail);
     const [password, setPassword] = useState<string>("");
     const [captchaToken, setCaptchaToken] = useState<string>("");
     const [consent, setConsent] = useState<boolean>(false);
