@@ -72,7 +72,7 @@ async function nextWithFreshToken(request: NextRequest) {
 export async function proxy(request: NextRequest) {
 	const { pathname } = request.nextUrl;
 
-	const isAppRoute = pathname === "/" || RESERVED_PATHS.some(rp => pathname.startsWith(rp));
+	const isAppRoute = pathname === "/" || RESERVED_PATHS.some(rp => pathname === "/" || pathname.startsWith(rp + "/"));
 
 	if (isAppRoute) {
 		if (pathname.startsWith("/api/")) return NextResponse.next();
