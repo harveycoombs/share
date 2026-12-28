@@ -34,17 +34,21 @@ const TEMPLATES = {
 export type TemplateName = keyof typeof TEMPLATES;
 
 export default async function sendEmail({ to, subject, title, html, attachments = [] }: EmailParameters): Promise<boolean> {
-    const preparedHTML = layout
-        .replaceAll("{{title}}", title)
-        .replace("{{year}}", new Date().getFullYear().toString())
-        .replace("{{body}}", html);
+    try {
+        const preparedHTML = layout
+            .replaceAll("{{title}}", title)
+            .replace("{{year}}", new Date().getFullYear().toString())
+            .replace("{{body}}", html);
 
-    const resend = new Resend(process.env.RESEND_API_KEY!);
-    const result = await resend.emails.send({ from: "noreply@share.surf", to, subject, attachments, html: preparedHTML });
-    
-    if (result.error?.message?.length) throw new Error(result.error.message);
+        const resend = new Resend(process.env.RESEND_API_KEY!);
+        const result = await resend.emails.send({ from: "noreply@share.surf", to, subject, attachments, html: preparedHTML });
 
-    return !!result?.data;
+        if (result.error?.message?.length) throw new Error(result.error.message);
+
+        return !!result?.data;
+    } catch (ex: any) {
+        throw new Error(`Unable to send email: ${ex.message}`);
+    }
 }
 
 export async function getTemplate(name: TemplateName, values: Record<string, string> = {}): Promise<string> {
