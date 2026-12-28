@@ -101,10 +101,12 @@ export default function Settings({ onClose }: Properties) {
             </Popup>
 
             {TOTPWarningOpen && (
-                <Popup title="Unconfirmed MFA Setup" onClose={() => setTOTPWarningOpen(true)}>
+                <Popup title="Unconfirmed MFA Setup" onClose={() => setTOTPWarningOpen(false)}>
                     <div className="w-80 max-w-full">
                         <strong className="block text-center text-lg font-semibold mt-5 text-gray-800 dark:text-white">Confirm your TOTP setup before continuing</strong>
-                        <p className="font-medium text-sm text-center text-gray-400 mt-1 mb-5 dark:text-zinc-500">To close settings, you must confirm your TOTP setup by entering the code shown on your device. By exiting, you risk losing access to your account.</p>
+
+                        <p className="font-medium text-sm text-center text-gray-400 mt-1 mb-5 dark:text-zinc-500">To close settings, you must confirm your TOTP setup by entering the code shown on your device.</p>
+                        <p className="font-medium text-sm text-center text-gray-400 dark:text-zinc-500">By exiting, you risk losing access to your account.</p>
                     </div>
                 </Popup>
             )}
