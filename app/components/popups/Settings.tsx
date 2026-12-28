@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleNotch, faChartPie, faReceipt, faBell, faLock, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
+import { AnimatePresence } from "motion/react";
 import Image from "next/image";
 
 import Popup from "@/app/components/common/Popup";
 import Panel from "@/app/components/common/Panel";
 import Notice from "@/app/components/common/Notice";
 import Pill from "@/app/components/common/Pill";
-import Button from "@/app/components/common/Button";
 import { UserContext } from "@/app/context/UserContext";
 
 import AccountSection from "@/app/components/settings/AccountSection";
@@ -100,16 +100,18 @@ export default function Settings({ onClose }: Properties) {
                 </div>
             </Popup>
 
-            {TOTPWarningOpen && (
-                <Popup title="Unconfirmed MFA Setup" onClose={() => setTOTPWarningOpen(false)}>
-                    <div className="w-80 max-w-full">
-                        <strong className="block text-center text-lg font-semibold mt-5 text-gray-800 dark:text-white">Confirm your TOTP setup before continuing</strong>
+            <AnimatePresence>
+                {TOTPWarningOpen && (
+                    <Popup title="Unconfirmed MFA Setup" onClose={() => setTOTPWarningOpen(false)}>
+                        <div className="w-80 max-w-full">
+                            <strong className="block text-center text-lg font-semibold mt-5 text-gray-800 dark:text-white">Confirm your TOTP setup before continuing</strong>
 
-                        <p className="font-medium text-sm text-center text-gray-400 mt-1 mb-5 dark:text-zinc-500">To close settings, you must confirm your TOTP setup by entering the code shown on your device.</p>
-                        <p className="font-medium text-sm text-center text-gray-400 dark:text-zinc-500">By exiting, you risk losing access to your account.</p>
-                    </div>
-                </Popup>
-            )}
+                            <p className="font-medium text-sm text-center text-gray-400 my-1 dark:text-zinc-500">To close settings, you must confirm your TOTP setup by entering the code shown on your device.</p>
+                            <p className="font-medium text-sm text-center text-gray-400 dark:text-zinc-500">By exiting, you risk losing access to your account.</p>
+                        </div>
+                    </Popup>
+                )}
+            </AnimatePresence>
         </>
     ) : null;
 }
