@@ -10,7 +10,7 @@ import Panel from "@/app/components/common/Panel";
 import FieldContainer from "@/app/components/common/FieldContainer";
 import Divider from "@/app/components/common/Divider";
 
-export default function PrivacySection({ onClose, onError, onWarning, onSuccess }: any) {
+export default function PrivacySection({ onClose, onBlock, onError, onWarning, onSuccess }: any) {
     const [hasPassword, setHasPassword] = useState<boolean>(false);
     const [hasTOTP, setHasTOTP] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
@@ -18,6 +18,7 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
     const [QRCode, setQRCode] = useState<string>("");
     const [TOTPSecret, setTOTPSecret] = useState<string>("");
     const [TOTPCode, setTOTPCode] = useState<string>("");
+    const [TOTPConfirmed, setTOTPConfirmed] = useState<boolean>(false);
 
     const [oldPassword, setOldPassword] = useState<string>("");
     const [newPassword, setNewPassword] = useState<string>("");
@@ -175,6 +176,11 @@ export default function PrivacySection({ onClose, onError, onWarning, onSuccess 
             onSuccess("");
         }, 4000);
     }
+
+    useEffect(() => {
+        if (!QRCode.length || TOTPConfirmed || hasTOTP) return;
+        onBlock(true);
+    }, [QRCode, TOTPConfirmed, hasTOTP]);
 
     return (
         <div className="flex flex-col justify-between gap-3 h-full">
