@@ -136,6 +136,8 @@ export default function PrivacySection({ onClose, onBlock, onError, onWarning, o
         setTOTPCode("");
         setHasTOTP(true);
 
+        setTOTPConfirmed(true);
+
         onSuccess("Multi-factor authentication has been enabled.");
     }
 
