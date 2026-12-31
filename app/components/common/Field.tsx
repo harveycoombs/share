@@ -17,12 +17,15 @@ export default function Field({ type, padding = "p-3", classes, warning, error, 
     const [textVisible, setTextVisible] = useState<boolean>(false);
     
     return (type === "password") ? (
-        <div className="relative w-fit">
+        <div className="relative">
             <input type={textVisible ? "text" : "password"} className={classList} {...rest} />
 
-            <button onClick={() => setTextVisible(!textVisible)} className="absolute top-1/2 -translate-y-1/2 right-3 text-sm text-gray-500 cursor-pointer dark:text-neutral-500">
+            <div 
+                className="absolute top-1/2 -translate-y-1/2 right-3 text-sm text-gray-400 cursor-pointer hover:text-gray-400/80 active:text-gray-400/60 active:scale-97 dark:text-neutral-400 dark:hover:text-neutral-400/80 dark:active:text-neutral-400/60"
+                onClick={() => setTextVisible(!textVisible)}     
+            >
                 <FontAwesomeIcon icon={textVisible ? faEyeSlash : faEye} />
-            </button>
+            </div>
         </div>
     ) : <input type={type ?? "text"} className={classList} {...rest} />;
 }
