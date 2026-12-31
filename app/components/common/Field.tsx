@@ -21,7 +21,8 @@ export default function Field({ type, padding = "p-3", classes, warning, error, 
             <input type={textVisible ? "text" : "password"} className={classList} {...rest} />
 
             <div 
-                className="absolute top-1/2 -translate-y-1/2 right-3 text-sm text-gray-400 cursor-pointer hover:text-gray-400/80 active:text-gray-400/60 active:scale-97 dark:text-neutral-400 dark:hover:text-neutral-400/80 dark:active:text-neutral-400/60"
+                className="absolute top-1/2 -translate-y-1/2 right-3 text-sm text-gray-400 cursor-pointer duration-150 hover:text-gray-400/80 active:text-gray-400/60 active:scale-97 dark:text-neutral-400 dark:hover:text-neutral-400/80 dark:active:text-neutral-400/60"
+                draggable={false}
                 onClick={() => setTextVisible(!textVisible)}     
             >
                 <FontAwesomeIcon icon={textVisible ? faEyeSlash : faEye} />
