@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 
@@ -19,6 +19,9 @@ export default function LoginForm() {
     const [error, setError] = useState<string>("");
     const [warning, setWarning] = useState<string>("");
     const [validEmail, setValidEmail] = useState<boolean>(false);
+
+    const emailRef = useRef<HTMLInputElement>(null);
+    const passwordRef = useRef<HTMLInputElement>(null);
 
     function resetFeedback() {
         setError("");
@@ -56,6 +59,11 @@ export default function LoginForm() {
         }
 
         setValidEmail(exists);
+
+        if (validEmail) {
+            emailRef.current?.blur?.();
+            passwordRef.current?.focus?.();
+        }
 
         setLoading(false);
     }
@@ -101,6 +109,10 @@ export default function LoginForm() {
         }
     }
 
+    useEffect(() => {
+        emailRef.current?.focus?.();
+    }, []);
+
     return (
         <form className="w-75.5 max-xs:w-full" onSubmit={validEmail ? login : check} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
@@ -108,7 +120,7 @@ export default function LoginForm() {
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
 
             <Label classes="block mt-2.5 mb-1">Email Address</Label>
-            <Field type="email" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setEmailAddress(e.target.value)} />
+            <Field type="email" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setEmailAddress(e.target.value)} ref={emailRef} />
 
             {validEmail && (
                 <motion.div
@@ -117,7 +129,7 @@ export default function LoginForm() {
                     transition={{ duration: 0.5, ease: "easeInOut" }}
                 >
                     <Label classes="block mt-2.5 mb-1">Password</Label>
-                    <Field type="password" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setPassword(e.target.value)} />
+                    <Field type="password" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setPassword(e.target.value)} ref={passwordRef} />
                 </motion.div>
             )}
 
