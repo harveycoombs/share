@@ -62,7 +62,6 @@ export default function LoginForm() {
 
         if (validEmail) {
             emailRef.current?.blur?.();
-            passwordRef.current?.focus?.();
         }
 
         setLoading(false);
@@ -109,10 +108,6 @@ export default function LoginForm() {
         }
     }
 
-    useEffect(() => {
-        emailRef.current?.focus?.();
-    }, []);
-
     return (
         <form className="w-75.5 max-xs:w-full" onSubmit={validEmail ? login : check} onInput={resetFeedback}>
             {success.length > 0 && <Notice color="green" classes="mb-5">{success}</Notice>}
@@ -120,7 +115,7 @@ export default function LoginForm() {
             {error.length > 0 && <Notice color="red" classes="mb-5">{error}</Notice>}
 
             <Label classes="block mt-2.5 mb-1">Email Address</Label>
-            <Field type="email" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setEmailAddress(e.target.value)} ref={emailRef} />
+            <Field type="email" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setEmailAddress(e.target.value)} ref={emailRef} autofocus />
 
             {validEmail && (
                 <motion.div
@@ -129,7 +124,7 @@ export default function LoginForm() {
                     transition={{ duration: 0.5, ease: "easeInOut" }}
                 >
                     <Label classes="block mt-2.5 mb-1">Password</Label>
-                    <Field type="password" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setPassword(e.target.value)} ref={passwordRef} />
+                    <Field type="password" classes="block w-full" readOnly={success.length > 0} onInput={(e: any) => setPassword(e.target.value)} ref={passwordRef} autofocus />
                 </motion.div>
             )}
 
